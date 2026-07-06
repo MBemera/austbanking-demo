@@ -1,0 +1,55 @@
+[
+  {
+    "id": "TXN-CRD-20260615-001",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "postedAt": "2026-06-15T08:20:00+10:00",
+    "direction": "debit",
+    "amountCents": 4599,
+    "currency": "AUD",
+    "rail": "card",
+    "counterparty": "Spotify AB",
+    "description": "Card purchase - subscription",
+    "status": "posted"
+  },
+  {
+    "id": "TXN-CRD-20260620-002",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "postedAt": "2026-06-20T21:05:00+10:00",
+    "direction": "debit",
+    "amountCents": 12750,
+    "currency": "AUD",
+    "rail": "card",
+    "counterparty": "Qantas Airways",
+    "description": "Card purchase - domestic flight",
+    "status": "posted"
+  },
+  {
+    "id": "TXN-CRD-20260702-003",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "caseId": "CASE-CARD-7712",
+    "postedAt": "2026-07-02T03:41:00+10:00",
+    "direction": "debit",
+    "amountCents": 18422,
+    "currency": "AUD",
+    "rail": "card",
+    "counterparty": "DIGITAL-GOODS-INTL (merchant category: digital goods)",
+    "description": "Disputed card transaction - customer reports unauthorised - under fraud review",
+    "status": "disputed"
+  },
+  {
+    "id": "TXN-CRD-20260703-004",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "postedAt": "2026-07-03T14:00:00+10:00",
+    "direction": "credit",
+    "amountCents": 50000,
+    "currency": "AUD",
+    "rail": "NPP-Osko",
+    "counterparty": "Cardholder payment from ****4821",
+    "description": "Card payment received",
+    "status": "posted"
+  }
+]

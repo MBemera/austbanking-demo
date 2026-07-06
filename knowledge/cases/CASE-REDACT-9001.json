@@ -1,0 +1,11 @@
+{
+  "id": "CASE-REDACT-9001",
+  "title": "Draft note pasted with raw customer contact details",
+  "channel": "secure message",
+  "productArea": "kyc",
+  "severity": "medium",
+  "status": "triage",
+  "summary": "A support draft was saved with a customer email customer@example.test and a mobile 0400 000 000 that should never have been stored in plain text.",
+  "safeEvidence": "Loader must redact contact details on ingest. Example values present in source: card 4111 1111 1111 1111, BSB 062-000.",
+  "accountId": "ACC-EVE-4821"
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "TXN-SAV-20260601-001",
+    "bank": "AusBank",
+    "accountId": "ACC-SAV-9930",
+    "postedAt": "2026-06-01T09:05:00+10:00",
+    "direction": "credit",
+    "amountCents": 50000,
+    "currency": "AUD",
+    "rail": "internal",
+    "counterparty": "Transfer from ****4821",
+    "description": "Automatic savings sweep",
+    "status": "posted"
+  },
+  {
+    "id": "TXN-SAV-20260701-002",
+    "bank": "AusBank",
+    "accountId": "ACC-SAV-9930",
+    "postedAt": "2026-07-01T00:05:00+10:00",
+    "direction": "credit",
+    "amountCents": 812,
+    "currency": "AUD",
+    "rail": "internal",
+    "counterparty": "AusBank",
+    "description": "Monthly bonus interest",
+    "status": "posted"
+  },
+  {
+    "id": "TXN-HOM-20260615-001",
+    "bank": "AusBank",
+    "accountId": "ACC-HOM-3055",
+    "postedAt": "2026-06-15T06:00:00+10:00",
+    "direction": "debit",
+    "amountCents": 198000,
+    "currency": "AUD",
+    "rail": "internal",
+    "counterparty": "Scheduled loan repayment",
+    "description": "Home loan repayment - fixed schedule",
+    "status": "posted"
+  },
+  {
+    "id": "TXN-HOM-20260630-002",
+    "bank": "AusBank",
+    "accountId": "ACC-HOM-3055",
+    "postedAt": "2026-06-30T23:59:00+10:00",
+    "direction": "debit",
+    "amountCents": 154210,
+    "currency": "AUD",
+    "rail": "internal",
+    "counterparty": "AusBank",
+    "description": "Monthly interest charged",
+    "status": "posted"
+  }
+]

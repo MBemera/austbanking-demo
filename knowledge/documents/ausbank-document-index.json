@@ -1,0 +1,78 @@
+[
+  {
+    "id": "DOC-AUS-EVE-202606-STATEMENT",
+    "bank": "AusBank",
+    "accountId": "ACC-EVE-4821",
+    "docType": "account_statement",
+    "title": "AusBank Everyday Access Statement - June 2026",
+    "reference": "STMT-EVE-202606",
+    "issuedAt": "2026-07-01T08:00:00+10:00",
+    "summary": "Monthly statement for AusBank Everyday Access account ****4821 with salary credits, BECS direct debit return, BPAY, PayID and Osko activity.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-everyday-access-statement-2026-06.md"
+  },
+  {
+    "id": "DOC-AUS-OSKO-5501-TRACE",
+    "bank": "AusBank",
+    "accountId": "ACC-EVE-4821",
+    "caseId": "CASE-OSKO-5501",
+    "docType": "payment_trace",
+    "title": "AusBank NPP Osko Trace Summary - CASE-OSKO-5501",
+    "reference": "NPP-TRACE-5501",
+    "issuedAt": "2026-07-04T09:24:00+10:00",
+    "summary": "Read-only NPP/Osko trace showing sender success, pending beneficiary visibility, masked payee details and safe next checks.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-osko-trace-case-5501.md"
+  },
+  {
+    "id": "DOC-AUS-BECS-6620-RETURN",
+    "bank": "AusBank",
+    "accountId": "ACC-EVE-4821",
+    "caseId": "CASE-BECS-6620",
+    "docType": "direct_debit_return_advice",
+    "title": "AusBank BECS Direct Debit Return Advice - CASE-BECS-6620",
+    "reference": "BECS-RETURN-6620",
+    "issuedAt": "2026-06-05T09:30:00+10:00",
+    "summary": "Direct debit return advice for an AusBank Everyday Access account showing returned status, return category and biller-defined retry guidance.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-becs-return-advice-case-6620.md"
+  },
+  {
+    "id": "DOC-AUS-CRD-7712-DISPUTE",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "caseId": "CASE-CARD-7712",
+    "docType": "card_dispute_intake",
+    "title": "AusBank Card Dispute Intake - CASE-CARD-7712",
+    "reference": "CARD-DISPUTE-7712",
+    "issuedAt": "2026-07-02T09:15:00+10:00",
+    "summary": "Dispute intake record for a masked AusBank Platinum Card transaction under fraud review, with no full PAN, CVV or credential values.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-card-dispute-case-7712.md"
+  },
+  {
+    "id": "DOC-AUS-CDR-2201-CONSENT",
+    "bank": "AusBank",
+    "accountId": "ACC-EVE-4821",
+    "caseId": "CASE-CDR-2201",
+    "docType": "cdr_consent_record",
+    "title": "AusBank CDR Consent Record - CASE-CDR-2201",
+    "reference": "CDR-CONSENT-2201",
+    "issuedAt": "2026-07-03T11:10:00+10:00",
+    "summary": "Open Banking consent support record showing amended transaction scope and a read-only troubleshooting path for missing feed data.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-cdr-consent-case-2201.md"
+  },
+  {
+    "id": "DOC-AUS-HOM-3055-SCHEDULE",
+    "bank": "AusBank",
+    "accountId": "ACC-HOM-3055",
+    "docType": "loan_repayment_schedule",
+    "title": "AusBank Fixed Home Loan Repayment Schedule - 2026",
+    "reference": "LOAN-SCHEDULE-3055",
+    "issuedAt": "2026-06-01T08:00:00+10:00",
+    "summary": "Repayment schedule for AusBank Fixed Home Loan account ****3055 with masked account details and scheduled debit amounts.",
+    "sensitivity": "confidential",
+    "path": "knowledge/documents/ausbank-home-loan-schedule-2026.md"
+  }
+]

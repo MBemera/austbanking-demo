@@ -1,0 +1,324 @@
+import express from "express";
+import { z } from "zod";
+import type { AppSettings } from "../config/settings.js";
+import type { AppDatabase } from "../models/database.js";
+import type { BankDocument, Skill, SupportCase } from "../models/types.js";
+import { ClientTokenService } from "../services/clientTokenService.js";
+import { editBankDocument } from "../services/documentEditService.js";
+import { logger } from "../utils/logger.js";
+import {
+  getBankDocument,
+  getSupportCase,
+  listKnowledgeArticles,
+  listSkills,
+  listSupportCases,
+  listSupportTasks,
+  queryBankingData,
+  updateTaskStatus
+} from "../services/repository.js";
+import { readKnowledgeSourceFile } from "../services/sourceFileService.js";
+
+export type HttpRouteDependencies = {
+  clientTokenService: ClientTokenService;
+  database: AppDatabase;
+  settings: AppSettings;
+};
+
+const documentEditSchema = z.object({
+  body: z.string().trim().min(1).max(32_000),
+  reason: z.string().trim().min(3).max(300),
+  summary: z.string().trim().min(1).max(600).optional()
+});
+
+export function createHttpApp(dependencies: HttpRouteDependencies): express.Express {
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.use(logRequest);
+  app.use(express.json({ limit: "256kb" }));
+  app.use("/api", (_request, response, next) => {
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Pragma", "no-cache");
+    next();
+  });
+
+  app.get("/api/health", (_request, response) => {
+    response.json({
+      database: "ready",
+      model: dependencies.settings.openRouterModel,
+      ok: true,
+      settingsFileMode: dependencies.settings.settingsFileMode,
+      simulation: dependencies.settings.allowModelSimulation && !dependencies.settings.openRouterApiKey
+    });
+  });
+
+  app.get("/api/client-token", (_request, response) => {
+    response.json({ token: dependencies.clientTokenService.createToken() });
+  });
+
+  app.get("/api/bootstrap", (_request, response) => {
+    const articles = listKnowledgeArticles(dependencies.database).map((article) => ({
+      id: article.id,
+      title: article.title,
+      domain: article.domain,
+      summary: article.summary,
+      sourceList: article.sourceList,
+      sourcePath: article.sourcePath,
+      sensitivity: article.sensitivity
+    }));
+
+    response.json({
+      articles,
+      auditEvents: [],
+      cases: listSupportCases(dependencies.database).map(toCaseSummary),
+      model: {
+        name: dependencies.settings.openRouterModel,
+        provider: "OpenRouter",
+        simulation: dependencies.settings.allowModelSimulation && !dependencies.settings.openRouterApiKey,
+        zdr: dependencies.settings.openRouterProvider.zdr
+      },
+      security: {
+        bridge: "ephemeral token",
+        host: dependencies.settings.httpHost,
+        settingsFileMode: dependencies.settings.settingsFileMode
+      },
+      skills: listSkills(dependencies.database).map(toSkillSummary),
+      tasks: listSupportTasks(dependencies.database)
+    });
+  });
+
+  app.get("/api/cases/:caseId", (request, response) => {
+    if (request.params.caseId.length > 80) {
+      response.status(400).json({ error: "Invalid case id" });
+      return;
+    }
+
+    const supportCase = getSupportCase(dependencies.database, request.params.caseId);
+
+    if (!supportCase) {
+      response.status(404).json({ error: "Case not found" });
+      return;
+    }
+
+    response.json(supportCase);
+  });
+
+  app.get("/api/banking", (request, response) => {
+    response.json(
+      summarizeBankingData(
+        queryBankingData(dependencies.database, {
+          accountId: readQueryString(request.query.accountId),
+          caseId: readQueryString(request.query.caseId),
+          limit: readQueryNumber(request.query.limit),
+          query: readQueryString(request.query.query)
+        })
+      )
+    );
+  });
+
+  app.get("/api/banking/documents/:documentId", (request, response) => {
+    if (request.params.documentId.length > 80) {
+      response.status(400).json({ error: "Invalid document id" });
+      return;
+    }
+
+    const document = getBankDocument(dependencies.database, request.params.documentId);
+
+    if (!document) {
+      response.status(404).json({ error: "Document not found" });
+      return;
+    }
+
+    response.json(document);
+  });
+
+  app.put("/api/banking/documents/:documentId", (request, response) => {
+    if (request.params.documentId.length > 80) {
+      response.status(400).json({ error: "Invalid document id" });
+      return;
+    }
+
+    const parsedEdit = documentEditSchema.safeParse(request.body);
+
+    if (!parsedEdit.success) {
+      response.status(400).json({ error: "Edit needs a body (max 32000 chars) and a reason (3-300 chars)" });
+      return;
+    }
+
+    const result = editBankDocument(dependencies.database, {
+      documentId: request.params.documentId,
+      body: parsedEdit.data.body,
+      summary: parsedEdit.data.summary,
+      reason: parsedEdit.data.reason
+    });
+
+    if (!result.ok) {
+      response.status(result.status).json({ error: result.error });
+      return;
+    }
+
+    response.json({
+      document: result.document,
+      redactions: result.redactions,
+      revisionCount: result.revisionCount
+    });
+  });
+
+  app.get("/api/source-file", (request, response) => {
+    const sourcePath = readQueryString(request.query.path);
+
+    if (!sourcePath) {
+      response.status(400).json({ error: "Missing source path" });
+      return;
+    }
+
+    try {
+      response.json(readKnowledgeSourceFile(sourcePath));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not open source file";
+      response.status(400).json({ error: message });
+    }
+  });
+
+  app.post("/api/tasks/:taskId/status", (request, response) => {
+    const status = request.body?.status;
+
+    if (!["todo", "doing", "done"].includes(status)) {
+      response.status(400).json({ error: "Invalid task status" });
+      return;
+    }
+
+    const updated = updateTaskStatus(dependencies.database, request.params.taskId, status);
+
+    if (!updated) {
+      response.status(404).json({ error: "Task not found" });
+      return;
+    }
+
+    response.json({ tasks: listSupportTasks(dependencies.database) });
+  });
+
+  app.use(handleRequestError);
+
+  return app;
+}
+
+function logRequest(request: express.Request, response: express.Response, next: express.NextFunction): void {
+  const startedAt = Date.now();
+
+  response.on("finish", () => {
+    logger.info("http.request", {
+      method: request.method,
+      path: request.path,
+      status: response.statusCode,
+      durationMs: Date.now() - startedAt
+    });
+  });
+
+  next();
+}
+
+function handleRequestError(
+  error: unknown,
+  request: express.Request,
+  response: express.Response,
+  _next: express.NextFunction
+): void {
+  const status = readErrorStatus(error);
+  logger.error("http.error", {
+    method: request.method,
+    path: request.path,
+    status,
+    errorName: error instanceof Error ? error.name : "unknown",
+    errorMessage: error instanceof Error ? error.message : String(error)
+  });
+
+  if (response.headersSent) {
+    return;
+  }
+
+  response.status(status).json({ error: buildErrorMessage(status) });
+}
+
+function readErrorStatus(error: unknown): number {
+  if (error && typeof error === "object" && "status" in error && typeof error.status === "number") {
+    return error.status >= 400 && error.status < 600 ? error.status : 500;
+  }
+
+  return 500;
+}
+
+function buildErrorMessage(status: number): string {
+  if (status === 413) {
+    return "Request body too large";
+  }
+
+  if (status >= 400 && status < 500) {
+    return "Invalid request";
+  }
+
+  return "Internal server error";
+}
+
+function summarizeBankingData(data: ReturnType<typeof queryBankingData>) {
+  return {
+    accounts: data.accounts,
+    documents: data.documents.map(toDocumentSummary),
+    transactions: data.transactions
+  };
+}
+
+function toDocumentSummary(document: BankDocument) {
+  return {
+    accountId: document.accountId,
+    bank: document.bank,
+    caseId: document.caseId,
+    contentHash: document.contentHash,
+    docType: document.docType,
+    id: document.id,
+    issuedAt: document.issuedAt,
+    reference: document.reference,
+    sensitivity: document.sensitivity,
+    sourcePath: document.sourcePath,
+    summary: document.summary,
+    title: document.title
+  };
+}
+
+function toCaseSummary(supportCase: SupportCase) {
+  return {
+    id: supportCase.id,
+    productArea: supportCase.productArea,
+    severity: supportCase.severity,
+    status: supportCase.status,
+    title: supportCase.title
+  };
+}
+
+function toSkillSummary(skill: Skill) {
+  return {
+    command: skill.command,
+    description: skill.description,
+    id: skill.id,
+    name: skill.name,
+    riskLevel: skill.riskLevel
+  };
+}
+
+function readQueryString(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
+
+function readQueryNumber(value: unknown): number | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}

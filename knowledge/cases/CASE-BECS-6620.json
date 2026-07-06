@@ -1,0 +1,11 @@
+{
+  "id": "CASE-BECS-6620",
+  "title": "BECS direct debit returned unpaid",
+  "channel": "contact centre",
+  "productArea": "payments",
+  "severity": "low",
+  "status": "waiting",
+  "summary": "A recurring BECS direct debit was returned. Customer wants to know the safe next step before the biller retries.",
+  "safeEvidence": "Rail: BECS. Return reason category: insufficient funds. BSB and account intentionally excluded. Retry window: biller-defined.",
+  "accountId": "ACC-EVE-4821"
+}

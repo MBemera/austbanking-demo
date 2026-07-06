@@ -1,0 +1,90 @@
+{
+  "accounts": [
+    {
+      "bank": "AusBank",
+      "path": "knowledge/accounts/ausbank-accounts.json"
+    }
+  ],
+  "articles": [
+    {
+      "articleId": "KB-PAY-001",
+      "path": "knowledge/brain/australian-payment-rails.md",
+      "domain": "payments",
+      "sources": ["public:RBA New Payments Platform overview", "public:CDR banking API standards"]
+    },
+    {
+      "articleId": "KB-SEC-001",
+      "path": "knowledge/brain/security-and-privacy-baseline.md",
+      "domain": "security",
+      "sources": ["public:APRA CPS 234", "public:APRA CPS 230", "public:OAIC APPs", "public:OAIC NDB", "public:AUSTRAC record keeping"]
+    },
+    {
+      "articleId": "KB-SUP-001",
+      "path": "knowledge/brain/support-diagnostics-playbook.md",
+      "domain": "diagnostics",
+      "sources": ["synthetic:cleanroom support diagnostics"]
+    },
+    {
+      "articleId": "KB-CDR-001",
+      "path": "knowledge/brain/cdr-consent-support.md",
+      "domain": "open-banking",
+      "sources": ["public:Consumer Data Right", "public:CDR Data Standards"]
+    },
+    {
+      "articleId": "KB-DATA-001",
+      "path": "knowledge/brain/data-classification.md",
+      "domain": "data-protection",
+      "sources": ["synthetic:cleanroom data handling"]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "CASE-AML-3310",
+      "path": "knowledge/cases/CASE-AML-3310.json"
+    },
+    {
+      "caseId": "CASE-BECS-6620",
+      "path": "knowledge/cases/CASE-BECS-6620.json"
+    },
+    {
+      "caseId": "CASE-CARD-7712",
+      "path": "knowledge/cases/CASE-CARD-7712.json"
+    },
+    {
+      "caseId": "CASE-CDR-2201",
+      "path": "knowledge/cases/CASE-CDR-2201.json"
+    },
+    {
+      "caseId": "CASE-NPP-1042",
+      "path": "knowledge/cases/CASE-NPP-1042.json"
+    },
+    {
+      "caseId": "CASE-OSKO-5501",
+      "path": "knowledge/cases/CASE-OSKO-5501.json"
+    },
+    {
+      "caseId": "CASE-REDACT-9001",
+      "path": "knowledge/cases/CASE-REDACT-9001.json"
+    }
+  ],
+  "documents": [
+    {
+      "bank": "AusBank",
+      "path": "knowledge/documents/ausbank-document-index.json"
+    }
+  ],
+  "transactions": [
+    {
+      "bank": "AusBank",
+      "path": "knowledge/transactions/ausbank-card.json"
+    },
+    {
+      "bank": "AusBank",
+      "path": "knowledge/transactions/ausbank-everyday.json"
+    },
+    {
+      "bank": "AusBank",
+      "path": "knowledge/transactions/ausbank-saver-homeloan.json"
+    }
+  ]
+}

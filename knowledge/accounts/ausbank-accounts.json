@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ACC-EVE-4821",
+    "bank": "AusBank",
+    "product": "Everyday Access",
+    "displayName": "AusBank Everyday Access",
+    "maskedNumber": "****4821",
+    "status": "active"
+  },
+  {
+    "id": "ACC-SAV-9930",
+    "bank": "AusBank",
+    "product": "Bonus Saver",
+    "displayName": "AusBank Bonus Saver",
+    "maskedNumber": "****9930",
+    "status": "active"
+  },
+  {
+    "id": "ACC-CRD-7712",
+    "bank": "AusBank",
+    "product": "Platinum Credit Card",
+    "displayName": "AusBank Platinum Card",
+    "maskedNumber": "****7712",
+    "status": "active"
+  },
+  {
+    "id": "ACC-HOM-3055",
+    "bank": "AusBank",
+    "product": "Fixed Home Loan",
+    "displayName": "AusBank Fixed Home Loan",
+    "maskedNumber": "****3055",
+    "status": "active"
+  }
+]

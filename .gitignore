@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+web/dist/
+
+# Local database (synthetic, seeded locally)
+data/*.sqlite
+data/*.sqlite-*
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local knowledge inputs (may hold sensitive/proprietary docs)
+knowledge/sources/
+knowledge/cases/*.json
+!knowledge/cases/CASE-OSKO-5501.json
+!knowledge/cases/CASE-BECS-6620.json
+!knowledge/cases/CASE-REDACT-9001.json
+
+# Internal reference notes — proprietary, never publish
+IMG_*.jpg
+IMG_*.jpeg
+IMG_*.png
+*.HEIC
+*.heic
+CLEANROOM-REBUILD.md
+
+# Logs and runtime
+*.log
+logs/
+.run/
+
+# OS files
+.DS_Store

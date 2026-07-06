@@ -1,0 +1,11 @@
+{
+  "id": "CASE-OSKO-5501",
+  "title": "Osko payment delayed past expected near-real-time window",
+  "channel": "internet banking",
+  "productArea": "payments",
+  "severity": "medium",
+  "status": "triage",
+  "summary": "Customer sent an Osko payment that has not shown as received after 30 minutes. Rail confirmation returned success at the sending institution.",
+  "safeEvidence": "Rail: NPP/Osko. Masked PayID: [alias omitted]. Send timestamp: 2026-07-04T09:12:00+10:00. Status at sender: cleared. Beneficiary institution: masked.",
+  "accountId": "ACC-EVE-4821"
+}
