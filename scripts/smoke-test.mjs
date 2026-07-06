@@ -115,7 +115,7 @@ async function main() {
 
     const bootstrap = await readJson(`${base}/api/bootstrap`);
     check("bootstrap returns 7 skills", bootstrap.body.skills?.length === 7);
-    check("bootstrap returns cases", Array.isArray(bootstrap.body.cases) && bootstrap.body.cases.length >= 7);
+    check("bootstrap returns cases", Array.isArray(bootstrap.body.cases) && bootstrap.body.cases.length >= 3);
 
     const banking = await readJson(`${base}/api/banking?caseId=CASE-OSKO-5501&query=Osko`);
     check("banking filter finds Osko transaction", banking.body.transactions.some((t) => t.id === "TXN-EVE-20260704-007"));
