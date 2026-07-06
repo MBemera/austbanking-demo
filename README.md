@@ -34,14 +34,62 @@ It never moves money, changes records, or touches real customer data.
 - **Safety** — sensitive text is redacted, knowledge is treated as data (not
   instructions), and database reads use fixed, parameterized queries.
 
-## Quick start
+## Requirements
 
-```bash
-npm install
-npm run secure-settings   # creates secrets/settings.env (offline mode works with no key)
-npm run seed              # loads the synthetic sample data
-npm run dev               # open the local URL it prints
-```
+- Node.js 22 or newer (uses the built-in SQLite module).
+- npm.
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create your local settings file from the example:
+
+   ```bash
+   cp .env.example secrets/settings.env
+   ```
+
+3. Lock the file to owner-only and load the sample data:
+
+   ```bash
+   npm run secure-settings   # sets secrets/settings.env to permissions 600
+   npm run seed              # loads the synthetic sample data
+   ```
+
+4. Start the app and open the local URL it prints:
+
+   ```bash
+   npm run dev
+   ```
+
+The example file sets `ALLOW_MODEL_SIMULATION=true`, so the demo runs offline
+with built-in canned answers and no API key.
+
+## Add an OpenRouter API key (optional)
+
+To use a real model instead of the offline answers:
+
+1. Get a key from [openrouter.ai](https://openrouter.ai/keys).
+2. Open `secrets/settings.env` and set your key:
+
+   ```env
+   OPENROUTER_API_KEY=sk-or-your-key-here
+   ```
+
+3. Set `BRIDGE_AUTH_TOKEN` to your own long random value (24+ characters):
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+4. Restart with `npm run dev`.
+
+The key stays in `secrets/settings.env` on your machine only. It is never sent
+to the browser and is gitignored, so it is never committed.
 
 ## Notes
 
