@@ -1,0 +1,9 @@
+routes:
+  - customerId: CUST-001
+    routeId: payments-primary
+    keyRef: env:PDP_KEY_CUST_001
+    enabled: true
+  - customerId: CUST-002
+    routeId: payments-secondary
+    keyRef: env:PDP_KEY_CUST_002
+    enabled: true

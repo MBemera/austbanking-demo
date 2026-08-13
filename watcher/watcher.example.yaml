@@ -1,0 +1,42 @@
+version: 1
+pollIntervalMs: 2000
+correlationWindowMs: 60000
+dedupeWindowMs: 300000
+incidentLog: ./runtime/incidents.jsonl
+signalLog: ./runtime/signals.jsonl
+readExistingJsonlOnStart: false
+
+sources:
+  routingConfig: ./pdp-routing.example.yaml
+  logs:
+    - name: banking-server
+      path: ./runtime/server.jsonl
+      fieldMap:
+        customerId: customerId
+        routeId: routeId
+        keyRef: keyRef
+        traceId: traceId
+  traces:
+    - name: transaction-traces
+      path: ./runtime/traces.jsonl
+
+rules:
+  maxActiveKeysPerCustomer: 1
+  alertOnAnyConfigChange: true
+
+keyProbe:
+  mode: resolution-only
+
+alerting:
+  destinations:
+    - type: console
+    # Slack webhook values remain in secret storage, not YAML.
+    # - type: slack
+    #   webhookSecret: env:WATCHER_SLACK_WEBHOOK
+    # - type: email
+    #   recipient: ${WATCHER_ALERT_EMAIL}
+    #   endpoint: https://internal-mail-gateway.example.invalid/alerts
+    #   tokenSecret: env:WATCHER_EMAIL_TOKEN
+    # - type: webhook
+    #   url: https://internal-alert-gateway.example.invalid/incidents
+    #   tokenSecret: env:WATCHER_WEBHOOK_TOKEN

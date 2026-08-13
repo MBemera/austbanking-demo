@@ -13,7 +13,10 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke-test.mjs",
     "seed": "tsx server/src/cli/seed-database.ts",
-    "secure-settings": "tsx server/src/cli/secure-settings.ts"
+    "secure-settings": "tsx server/src/cli/secure-settings.ts",
+    "watcher": "tsx server/src/cli/network-watcher.ts daemon --config watcher/watcher.yaml",
+    "watcher:scan": "tsx server/src/cli/network-watcher.ts scan --config watcher/watcher.yaml",
+    "watcher:selftest": "tsx --test server/watcher-tests/network-watcher.selftest.ts"
   },
   "dependencies": {
     "concurrently": "^9.2.1",
