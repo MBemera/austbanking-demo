@@ -28,19 +28,28 @@ type ModelMessage = {
   content: string;
 };
 
-export async function* streamModelResponse(settings: AppSettings, request: ModelRequest): AsyncGenerator<string> {
+export async function* streamModelResponse(
+  settings: AppSettings,
+  request: ModelRequest,
+  onFallback?: () => void
+): AsyncGenerator<string> {
   if (!settings.openRouterApiKey) {
     yield* streamSimulatedResponse(request);
     return;
   }
 
   try {
-    yield* streamOpenRouterResponse(settings, request);
+    // Discard incomplete output if the provider fails mid-stream.
+    let answer = "";
+    for await (const token of streamOpenRouterResponse(settings, request)) answer += token;
+    if (!answer.trim()) throw Error();
+    yield answer;
   } catch (error) {
     if (!settings.allowModelSimulation) {
       throw error;
     }
 
+    onFallback?.();
     yield "Model provider unavailable. Using local simulation because ALLOW_MODEL_SIMULATION=true.\n\n";
     yield* streamSimulatedResponse(request);
   }
@@ -119,7 +128,10 @@ User request:
 ${request.redactedPrompt}`
   };
 
-  return [systemMessage, ...buildHistoryMessages(request.priorMessages), currentMessage].map(m=>({...m,content:redactSensitiveText(m.content).redactedText}));
+  return [systemMessage, ...buildHistoryMessages(request.priorMessages), currentMessage].map((m) => ({
+    ...m,
+    content: redactSensitiveText(m.content).redactedText
+  }));
 }
 
 function buildHistoryMessages(priorMessages: StoredMessage[]): ModelMessage[] {
@@ -131,6 +143,7 @@ function buildHistoryMessages(priorMessages: StoredMessage[]): ModelMessage[] {
 
 async function* streamOpenRouterResponse(settings: AppSettings, request: ModelRequest): AsyncGenerator<string> {
   const response = await fetch(`${settings.openRouterBaseUrl}/chat/completions`, {
+    signal: AbortSignal.timeout(60000),
     method: "POST",
     headers: {
       Authorization: `Bearer ${settings.openRouterApiKey}`,
@@ -171,17 +184,15 @@ async function* readServerSentEvents(response: Response): AsyncGenerator<string>
     const { done, value } = await reader.read();
 
     if (done) {
-      break;
+      throw Error("Incomplete provider response");
     }
 
     buffer += decoder.decode(value, { stream: true });
-    const events = buffer.split("\n\n");
+    const events = buffer.split(/\r?\n\r?\n/);
     buffer = events.pop() ?? "";
 
     for (const event of events) {
-      const dataLine = event
-        .split("\n")
-        .find((line) => line.startsWith("data: "));
+      const dataLine = event.split("\n").find((line) => line.startsWith("data: "));
 
       if (!dataLine) {
         continue;
@@ -238,12 +249,11 @@ Evidence: ${articleIds}.
 function buildSimulatedCaseResponse(request: ModelRequest): string {
   const articleIds = request.articles.map((article) => article.id).join(", ");
   const selectedCase = request.diagnosticContext.selectedCase;
-  const relatedCaseIds = request.diagnosticContext.relatedCases.map((supportCase) => supportCase.id).join(", ") || "none";
+  const relatedCaseIds =
+    request.diagnosticContext.relatedCases.map((supportCase) => supportCase.id).join(", ") || "none";
   const openTaskIds = request.diagnosticContext.openTasks.map((task) => task.id).join(", ") || "none";
   const redactionSentence =
-    request.redactionLabels.length > 0
-      ? `I redacted ${request.redactionLabels.join(", ")} before analysis. `
-      : "";
+    request.redactionLabels.length > 0 ? `I redacted ${request.redactionLabels.join(", ")} before analysis. ` : "";
   const caseSentence = selectedCase
     ? `I accessed the local SQLite diagnostic context for ${selectedCase.id}. `
     : "";

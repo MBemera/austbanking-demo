@@ -100,9 +100,29 @@ the evidence in Records and tick the two protocol checks. Resolve routine review
 or record an escalation for urgent cases. Reopening keeps the previous decision
 in the audit trail. Drafts and escalations stay in the demo. No messages are sent.
 Rotate the trace and select a node to inspect its timestamp and routing decision.
-The trace shows up to six recent events in the current chat. Records and Analytics
+The case trace shows the latest run in the current chat. Records and Analytics
 use up to 100 recent audit entries. Analytics covers the latest 100 transactions
 across all accounts, including pending and disputed entries.
+
+## Investigate a run
+
+Open **Logs → Needs attention** to see failed runs, offline fallbacks and runs
+with no terminal event after three minutes. An interrupted label is a time-based
+signal. It clears if a late completion arrives. The first page refreshes every
+eight seconds while visible with Live enabled. Older pages stay still.
+
+Search by case, command, provider, classification, knowledge ID, outcome code or
+run ID. The event timeline and 3D nodes share a selection. Times are cumulative
+milliseconds since the request began. Open the source links to read current
+knowledge files. **Open case** restores the command without replaying the prompt.
+**Copy trace link** works on the same local installation. After reconnecting
+ChatGPT, choose **Return to trace** in Settings.
+
+Export JSON for one run or match its run ID and event IDs in the local server
+log. Exports contain case references, routing, classifications and evidence IDs.
+Keep them private. They exclude prompts, responses, session IDs and credentials.
+The run index covers new accepted agent requests. Older events without run IDs
+remain in SQLite and appear in the recent audit list within its 100-event limit.
 
 ## Connect an eligible ChatGPT plan
 

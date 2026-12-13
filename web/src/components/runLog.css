@@ -1,0 +1,219 @@
+.logbook {
+  width: min(96%, 1440px);
+  margin: 22px auto;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+.logbook h1 {
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+.logActions,
+.logActions button,
+.tools,
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.tools label,
+.tools select,
+.tools button {
+  padding: 10px 12px;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-height: 44px;
+}
+.tools label {
+  flex: 1;
+  min-width: 250px;
+}
+.tools input {
+  border: 0;
+  min-width: 0;
+  flex: 1;
+}
+.logGrid {
+  display: grid;
+  grid-template-columns: minmax(305px, 31%) minmax(0, 1fr);
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.runIndex {
+  display: flex;
+  flex-direction: column;
+}
+.runRows,
+.runDetails {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.runRows {
+  flex: 1;
+}
+.runRows p {
+  padding: 22px;
+  color: var(--muted);
+}
+.runIndex > .line {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  gap: 4px;
+}
+.runIndex > .line:last-child {
+  border-top: 1px solid var(--border);
+}
+.logbook button {
+  font-size: 13px;
+}
+.logbook button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.runRow,
+.steps button:not(.link) {
+  display: block;
+  text-align: left;
+  border: 0;
+  background: white;
+  color: var(--text);
+  padding: 15px 17px;
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.65;
+}
+.runRow .line:nth-child(2),
+.logbook small,
+.logbook code {
+  color: var(--muted);
+  font-size: 12px;
+}
+.runRow:hover,
+.steps button:hover,
+.logbook .link:hover {
+  background: #f3faf8;
+}
+.runRow[aria-current="true"],
+.steps button[aria-pressed="true"],
+.runIndex button[aria-pressed="true"] {
+  background: #e5f6f0;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.outcome {
+  color: #006e60;
+  font-size: 12px;
+}
+.outcome.failed,
+.outcome.interrupted {
+  color: #ad331b;
+}
+.outcome.fallback {
+  color: #8f5900;
+}
+.outcome.running {
+  color: #2756a6;
+}
+.logDetail {
+  padding: 24px;
+  gap: 12px;
+}
+.logbook code {
+  user-select: all;
+}
+.logPair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(218px, 1fr);
+  gap: 18px;
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.steps h2 {
+  margin: 0 0 10px;
+}
+.steps h2:not(:first-child) {
+  margin-top: 16px;
+}
+.steps .link {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.logPair .trace {
+  padding: 12px;
+}
+.diagnosis {
+  background: #fff5e7;
+  color: #864313;
+  padding: 14px;
+  border-radius: 7px;
+}
+.diagnosis p {
+  margin: 6px 0 10px;
+  color: #6b4628;
+}
+@media (max-width: 1100px) {
+  .logPair {
+    grid-template-columns: 1fr;
+  }
+  .logDetail {
+    padding: 14px;
+  }
+  .desk nav button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 990px) {
+  .runRows {
+    max-height: 65dvh;
+  }
+}
+@media (max-width: 800px) {
+  .logGrid {
+    grid-template-columns: 100%;
+  }
+  .logbook {
+    width: 94%;
+  }
+  .runRows {
+    max-height: 32dvh;
+  }
+  .logbook h1 {
+    font-size: 19px;
+  }
+  .tools label {
+    flex-basis: 100%;
+  }
+  .tools select,
+  .tools button {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    padding: 5px;
+  }
+  .logActions {
+    gap: 5px;
+  }
+  .logActions button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .desk nav button {
+    padding-inline: 3px;
+  }
+  .logbook .line {
+    flex-wrap: wrap;
+  }
+  .tools input {
+    font-size: 16px;
+  }
+  .runDetails {
+    scroll-margin: 10px;
+  }
+}

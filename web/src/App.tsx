@@ -1,3 +1,5 @@
+import { RunLog } from "./components/RunLog";
+import { Activity } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   fetchBankDocument,
@@ -31,7 +33,30 @@ export function App() {
   const [infoDialog, setInfoDialog] = useState<InfoDialogContent | undefined>();
   const [tasks, setTasks] = useState<SupportTask[]>([]);
   const jobKey = selectedCase?.id ?? "general";
-  const [page, show] = useState(location.search.includes("plan=") ? "Settings" : "Cases");
+  const deepLink = /^#run=([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? "";
+  const [logQuery, setLogQuery] = useState(deepLink);
+  const [returnRun, setReturnRun] = useState(() => sessionStorage.getItem("reviewRun"));
+  function inspectSettings(id: string) {
+    sessionStorage.setItem("reviewRun", id);
+    setReturnRun(id);
+    show("Settings");
+  }
+  function inspect(id: string) {
+    setLogQuery(id);
+    show("Logs");
+  }
+  const [page, show] = useState(deepLink ? "Logs" : location.search.includes("plan=") ? "Settings" : "Cases");
+  useEffect(() => {
+    if (deepLink && (page !== "Logs" || logQuery !== deepLink)) history.replaceState(null, "", location.pathname);
+  }, [page, logQuery, deepLink]);
+  useEffect(() => {
+    function followTrace() {
+      const id = /^#run=([0-9a-f-]{36})$/i.exec(location.hash)?.[1];
+      if (id) inspect(id);
+    }
+    window.addEventListener("hashchange", followTrace);
+    return () => window.removeEventListener("hashchange", followTrace);
+  }, []);
   const [model, setModel] = useState("");
   const [error, fail] = useState("");
   const [compact, toggle] = useState(localStorage.getItem("compact") === "true");
@@ -167,13 +192,13 @@ export function App() {
     });
   }
 
-  async function handleSelectCase(supportCase: SupportCaseSummary) {
+  async function handleSelectCase(supportCase: SupportCaseSummary, command = "/ask") {
     const id = ++request.current;
     try {
       const next = await fetchSupportCase(supportCase.id);
       if (request.current === id) {
         setSelectedCase(next);
-        setSelectedSkill(bootstrapData?.skills.find((s) => s.command === "/ask"));
+        setSelectedSkill(bootstrapData?.skills.find((s) => s.command === command));
         show("Cases");
       }
     } catch {
@@ -247,10 +272,14 @@ export function App() {
           AusBank
         </b>
         <nav>
-          {["Cases", "Records", "Controls", "Analytics", "Settings"].map((name, i) => {
-            const Icon = [Inbox, FolderOpen, ListChecks, ChartColumn, Settings2][i];
+          {["Cases", "Records", "Controls", "Analytics", "Logs", "Settings"].map((name, i) => {
+            const Icon = [Inbox, FolderOpen, ListChecks, ChartColumn, Activity, Settings2][i];
             return (
-              <button aria-current={page === name ? "page" : undefined} key={name} onClick={() => show(name)}>
+              <button
+                aria-current={page === name ? "page" : undefined}
+                key={name}
+                onClick={() => (name === "Logs" ? inspect("") : show(name))}
+              >
                 <Icon size={17} />
                 {name}
               </button>
@@ -262,10 +291,43 @@ export function App() {
           {model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline" : "OpenRouter"} · Demo
         </button>
       </header>
-      {page === "Analytics" ? (
-        <Analytics data={bootstrapData} tasks={tasks} events={auditEvents} open={handleSelectCase} />
+      {page === "Logs" ? (
+        <RunLog
+          key={logQuery}
+          initial={logQuery}
+          source={handleOpenSourcePath}
+          data={bootstrapData}
+          settings={inspectSettings}
+          open={(ref, command) => {
+            search("");
+            const item = bootstrapData.cases.find((c) => c.id === ref);
+            if (item) void handleSelectCase(item, command);
+            else {
+              handleSelectGeneral();
+              show("Cases");
+              setSelectedSkill(bootstrapData.skills.find((s) => s.command === command));
+            }
+          }}
+        />
+      ) : page === "Analytics" ? (
+        <Analytics
+          inspect={() => inspect("")}
+          data={bootstrapData}
+          tasks={tasks}
+          events={auditEvents}
+          open={handleSelectCase}
+        />
       ) : page === "Settings" ? (
         <Settings
+          back={
+            returnRun
+              ? () => {
+                  inspect(returnRun);
+                  setReturnRun(null);
+                  sessionStorage.removeItem("reviewRun");
+                }
+              : undefined
+          }
           data={bootstrapData}
           model={model}
           compact={compact}
@@ -295,7 +357,7 @@ export function App() {
               evidence={agent.evidence}
               onOpenSourcePath={handleOpenSourcePath}
             />
-            <AuditTrail auditEvents={auditEvents} />
+            <AuditTrail auditEvents={auditEvents} inspect={inspect} />
           </div>
         </div>
       ) : (
@@ -342,6 +404,14 @@ export function App() {
               />
             )}
             <Trace events={agent.audits} />
+            {agent.audits[0]?.runId && (
+              <button className="link" onClick={() => inspect(agent.audits[0].runId!)}>
+                Inspect last run →
+              </button>
+            )}
+            <button className="link" onClick={() => inspect(selectedCase?.id ?? "General")}>
+              View run history →
+            </button>
             <button className="link" onClick={() => show("Records")}>
               View evidence and audit history →
             </button>

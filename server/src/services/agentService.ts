@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { logger } from "../utils/logger.js";
 import type { AppSettings } from "../config/settings.js";
 import type { AppDatabase } from "../models/database.js";
 import type { AuditEvent, KnowledgeArticle } from "../models/types.js";
@@ -65,6 +67,7 @@ export async function* runAgent(
   request: AgentRequest,
   plan?: ReturnType<typeof getPlan>
 ): AsyncGenerator<AgentFrame> {
+  const started = performance.now();
   const skill = getSkill(database, request.skillId);
 
   if (!skill) {
@@ -103,14 +106,22 @@ export async function* runAgent(
   const tag = (supportCase?.id ?? "General") + " · " + skill.command;
   insertMessage(database, sessionId, "user", reason ? "[Local review]" : redactedText);
 
-  const startEvent = insertAuditEvent(
-    database,
-    sessionId,
-    "agent.started",
-    tag + " · " + classification,
-    articleIds
-  );
-
+  const runId = randomUUID();
+  const record = (eventType: string, summary: string, code: string) => {
+    const metadata = {
+      runId,
+      caseRef: supportCase?.id ?? "General",
+      command: skill.command,
+      route,
+      elapsedMs: Math.round(performance.now() - started),
+      code
+    };
+    const event = insertAuditEvent(database, sessionId, eventType, summary, articleIds, metadata);
+    const level = eventType === "agent.failed" ? "error" : code === "offline_fallback" ? "warn" : "info";
+    logger[level](eventType === "agent.started" ? "ws.agentRun" : eventType, { ...metadata, eventId: event.id });
+    return event;
+  };
+  const startEvent = record("agent.started", tag + " · " + classification, classification);
   yield {
     type: "meta",
     articleIds,
@@ -123,14 +134,13 @@ export async function* runAgent(
 
   yield {
     type: "audit",
-    event: insertAuditEvent(
-      database,
-      sessionId,
+    event: record(
       "agent.routed",
       route + " · " + articleIds.length + " sources",
-      articleIds
+      reason ? "protected" : "selected"
     )
   };
+  let fallback = false;
   diagnosticContext.relatedCases = [];
   diagnosticContext.documents = diagnosticContext.documents.filter(
     (d) => supportCase && d.caseId === supportCase.id
@@ -187,16 +197,29 @@ export async function* runAgent(
     } else {
       if (request.usePlan && !plan) throw Error();
       const tokens =
-        request.usePlan && plan ? planAnswer(plan, buildMessages(input)) : streamModelResponse(settings, input);
+        request.usePlan && plan
+          ? planAnswer(plan, buildMessages(input))
+          : streamModelResponse(settings, input, () => {
+              fallback = true;
+            });
       for await (const token of tokens) answer += token;
     }
     if (!answer.trim()) throw Error();
-  } catch {
-    yield {
-      type: "audit",
-      event: insertAuditEvent(database, sessionId, "agent.failed", tag + " · provider unavailable", articleIds)
-    };
-    yield { type: "error", message: "Check your connection in Settings and retry." };
+  } catch (error) {
+    const code =
+      request.usePlan && !plan
+        ? "session_expired"
+        : error instanceof Error && error.name === "TimeoutError"
+          ? "timeout"
+          : "provider_error";
+    const message =
+      code === "session_expired"
+        ? "Reconnect ChatGPT in Settings."
+        : code === "timeout"
+          ? "Provider timed out. Check connectivity before retrying."
+          : "Provider unavailable. Check Settings and retry.";
+    yield { type: "audit", event: record("agent.failed", tag + " · " + message, code) };
+    yield { type: "error", message };
     return;
   }
   // Screen across token boundaries before returning any output.
@@ -204,7 +227,11 @@ export async function* runAgent(
   insertMessage(database, sessionId, "assistant", reason ? "[Local result]" : assistantContent);
   for (const content of assistantContent.match(/[\s\S]{1,120}/gu) ?? []) yield { type: "delta", content };
 
-  const completeEvent = insertAuditEvent(database, sessionId, "agent.completed", tag + " · " + route, articleIds);
+  const completeEvent = record(
+    "agent.completed",
+    tag + " · " + (fallback ? "Offline fallback" : route),
+    fallback ? "offline_fallback" : "ok"
+  );
 
   yield { type: "audit", event: completeEvent };
   yield { type: "done", content: assistantContent, sessionId };

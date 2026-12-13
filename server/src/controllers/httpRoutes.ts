@@ -1,3 +1,4 @@
+import { filterSchema, listRuns, readRun } from "../services/runLog.js";
 import { mountPlan } from "../services/chatgpt.js";
 import { protocol } from "../services/protocol.js";
 import { insertAuditEvent, listRecentAuditEvents } from "../services/repository.js";
@@ -54,6 +55,17 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
   });
 
   mountPlan(app);
+  app.get("/api/runs", (req, res) => {
+    const filters = filterSchema.safeParse(req.query);
+    if (!filters.success) return void res.sendStatus(400);
+    res.json(listRuns(dependencies.database, filters.data));
+  });
+  app.get("/api/runs/:id", (req, res) => {
+    if (!z.uuid().safeParse(req.params.id).success) return void res.sendStatus(400);
+    const events = readRun(dependencies.database, req.params.id);
+    if (!events.length) return void res.sendStatus(404);
+    res.json(events);
+  });
   app.get("/api/health", (_request, response) => {
     response.json({
       database: "ready",
@@ -246,6 +258,7 @@ function logRequest(request: express.Request, response: express.Response, next: 
   const startedAt = Date.now();
 
   response.on("finish", () => {
+    if (response.statusCode === 200 && request.path.startsWith("/api/runs")) return;
     logger.info("http.request", {
       method: request.method,
       path: request.path,

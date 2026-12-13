@@ -282,6 +282,23 @@ async function main() {
     await observe(auto, "CASE-OSKO-5501", "Suspected scam", true, true);
     await observe(auto, "CASE-OSKO-5501", "OTP 834217", true, true);
     await observe(auto, "CASE-OSKO-5501", "Review the payment", false, true);
+    const attention = await readJson(base + "/api/runs?state=attention&search=osko");
+    const failure = attention.body.runs[0];
+    check(
+      "expired session appears in filtered attention queue",
+      failure?.code === "session_expired" && attention.body.runs.length === 1
+    );
+    const trace = await readJson(base + "/api/runs/" + failure.runId);
+    check(
+      "trace groups ordered events for one run",
+      trace.body.map((e) => e.eventType).join(",") === "agent.failed,agent.routed,agent.started" &&
+        trace.body.every((e, i, rows) => e.runId === failure.runId && (!i || e.elapsedMs <= rows[i - 1].elapsedMs))
+    );
+    check(
+      "trace omits prompts and session IDs",
+      !JSON.stringify(trace.body).includes("Review the payment") && trace.body.every((e) => !("sessionId" in e))
+    );
+    check("invalid log filters rejected", (await fetch(base + "/api/runs?hours=invalid")).status === 400);
     const saved = await readJson(base + "/api/bootstrap");
     check(
       "audit events survive reload",
@@ -305,6 +322,11 @@ async function main() {
           .filter((line) => line.trim().length > 0)
       : [];
     const logEntries = logLines.map((line) => JSON.parse(line));
+    check(
+      "same event IDs in server log and trace",
+      trace.body.every((e) => logEntries.some((row) => row.eventId === e.id && row.runId === failure.runId))
+    );
+    check("sensitive input excluded from diagnostics", !logLines.some((line) => line.includes("834217")));
     check("diagnostic log file is written", logEntries.length > 0);
     check(
       "diagnostic log records http requests",

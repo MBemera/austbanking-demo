@@ -98,11 +98,22 @@ export function Review({
   );
 }
 
-export function Trace({ events }: { events: AuditEvent[] }) {
+export function Trace({
+  events,
+  activeId,
+  onSelect
+}: {
+  events: AuditEvent[];
+  activeId?: string;
+  onSelect?: (id: string) => void;
+}) {
   const [angle, rotate] = useState(25),
     [selected, select] = useState("");
-  const recent = events.slice(0, 6).reverse();
-  const active = recent.find((e) => e.id === selected) ?? recent.at(-1);
+  const recent = events
+    .filter((e) => e.runId === events[0]?.runId)
+    .slice(0, 6)
+    .reverse();
+  const active = recent.find((e) => e.id === (activeId ?? selected)) ?? recent.at(-1);
   if (!active)
     return (
       <section className="panel review">
@@ -143,7 +154,7 @@ export function Trace({ events }: { events: AuditEvent[] }) {
                 <button
                   aria-label={e.summary}
                   aria-pressed={active.id === e.id}
-                  onClick={() => select(e.id)}
+                  onClick={() => (onSelect ?? select)(e.id)}
                   style={{ transform: "rotateY(" + -angle + "deg) rotateX(16deg)" }}
                 >
                   {i + 1}
@@ -171,6 +182,7 @@ export function Trace({ events }: { events: AuditEvent[] }) {
 }
 
 export function Analytics({
+  inspect,
   data,
   tasks,
   events,
@@ -179,6 +191,7 @@ export function Analytics({
   data: BootstrapData;
   tasks: SupportTask[];
   events: AuditEvent[];
+  inspect: () => void;
   open: (c: SupportCaseSummary) => void;
 }) {
   const [rows, set] = useState<Transaction[]>(),
@@ -194,7 +207,10 @@ export function Analytics({
   for (const row of rows ?? []) counts.set(row.rail, 1 + (counts.get(row.rail) ?? 0));
   return (
     <div className="report">
-      <h1>Operations overview</h1>
+      <div className="line">
+        <h1>Operations overview</h1>
+        <button onClick={inspect}>Inspect runs →</button>
+      </div>
       <p>All synthetic cases and controls · Latest {events.length} audit events</p>
       <div className="stats">
         {[
@@ -251,6 +267,7 @@ export function Analytics({
 }
 
 export function Settings({
+  back,
   data,
   model,
   compact,
@@ -259,14 +276,23 @@ export function Settings({
   data: BootstrapData;
   model: string;
   compact: boolean;
+  back?: () => void;
   toggle: () => void;
 }) {
   const [error, set] = useState(
     location.search.includes("plan=failed") ? "Plan access was not granted. Check eligibility and retry." : ""
   );
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (model)
+      fetch("/api/plan")
+        .then((r) => r.json())
+        .then((d) => setExpired(!d.connected))
+        .catch(() => set("Unable to check plan access."));
+  }, [model]);
   async function connect() {
     try {
-      const response = await fetch("/api/plan/" + (model ? "disconnect" : "start"), {
+      const response = await fetch("/api/plan/" + (model && !expired ? "disconnect" : "start"), {
         method: "POST",
         headers: { "X-AusBank": "plan" }
       });
@@ -279,7 +305,10 @@ export function Settings({
   }
   return (
     <div className="report">
-      <h1>Settings</h1>
+      <div className="line">
+        <h1>Settings</h1>
+        {back && <button onClick={back}>Return to trace →</button>}
+      </div>
       <div className="split">
         <section className="panel review">
           <h2>{model ? "ChatGPT · " + model : "ChatGPT plan"}</h2>
@@ -288,7 +317,7 @@ export function Settings({
             OpenAI. Usage counts towards your plan. Sensitive prompts and urgent cases stay local.
           </p>
           <button className="solid" onClick={connect}>
-            {model ? "Disconnect" : "Sign in with ChatGPT"}
+            {expired ? "Reconnect ChatGPT" : model ? "Disconnect" : "Sign in with ChatGPT"}
           </button>
           {error && <p role="alert">{error}</p>}
           <small>

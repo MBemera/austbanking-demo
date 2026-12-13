@@ -58,8 +58,12 @@ export function attachWebSocketBridge(
     logger.info("ws.connected", {});
 
     webSocket.on("message", async (rawMessage) => {
+      if (busy) {
+        webSocket.send(JSON.stringify({ type: "error", message: "A request is already running." }));
+        return;
+      }
       try {
-        if (busy || !rateLimit.take()) {
+        if (!rateLimit.take()) {
           logger.warn("ws.rateLimited", {});
           webSocket.send(JSON.stringify({ type: "error", message: "Rate limit exceeded." }));
           return;
@@ -67,7 +71,6 @@ export function attachWebSocketBridge(
 
         busy = true;
         const frame = parseInboundFrame(rawMessage.toString("utf8"));
-        logger.info("ws.agentRun", { skillId: frame.skillId, caseId: frame.caseId });
 
         for await (const agentFrame of runAgent(
           dependencies.database,
