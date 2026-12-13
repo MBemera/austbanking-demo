@@ -267,6 +267,9 @@ export function Analytics({
 }
 
 export function Settings({
+  hints,
+  toggleHints,
+  coach,
   back,
   data,
   model,
@@ -276,6 +279,9 @@ export function Settings({
   data: BootstrapData;
   model: string;
   compact: boolean;
+  hints: boolean;
+  toggleHints: () => void;
+  coach: () => void;
   back?: () => void;
   toggle: () => void;
 }) {
@@ -327,6 +333,13 @@ export function Settings({
         </section>
         <section className="panel review">
           <h2>Workspace</h2>
+          <button className="link" onClick={coach}>
+            How to do this job
+          </button>
+          <label>
+            <input type="checkbox" checked={hints} onChange={toggleHints} />
+            Show coach hints while working cases
+          </label>
           <label>
             <input type="checkbox" checked={compact} onChange={toggle} />
             Compact case list

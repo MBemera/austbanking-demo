@@ -248,6 +248,7 @@
   left: 50%;
 }
 .space i {
+  pointer-events: none;
   height: 2px;
   background: #88dfd6;
   transform-origin: left center;

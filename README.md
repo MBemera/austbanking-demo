@@ -93,6 +93,24 @@ It never moves money, changes customer accounts, or touches real customer data. 
 The example file sets `ALLOW_MODEL_SIMULATION=true`, so the demo runs offline
 with built-in canned answers — no API key needed.
 
+## Learn the support role
+
+On the first ordinary visit in a browser profile, **How to do this job** offers
+seven practice steps. Run links and sign-in returns bypass the welcome screen.
+Choose **Coach**, select **/coach** from the chat command list or type `/coach`
+to resume. Pause saves the current step. Restarting a step resets its temporary
+controls. The recap lists decisions to revisit and offers another attempt.
+
+The lesson uses fixed synthetic examples with a practice trace and checklist.
+It makes no model requests and saves no case decisions. Only the step, pause
+state, missed topics and hint preference persist in browser storage. This demo
+has no separate operator identities. Shared browser profiles share progress.
+
+Choose **Work a case with hints** to continue in the normal demo, where the
+configured provider and audit trail apply. Hints respond to analysis, failed
+runs, evidence checks and handoffs. A new analysis requires a fresh evidence
+check. Operators still make the final decision. Toggle hints in Settings.
+
 ## Work a case
 
 Search Cases by reference, subject or priority. Select **Analyse case**, inspect

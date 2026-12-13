@@ -1,3 +1,6 @@
+import { JobCoach, CaseHint } from "./components/JobCoach";
+import { coachKey, restore, isCoachCommand, shouldWelcome, type Progress } from "./lib/jobCoach";
+import { GraduationCap } from "lucide-react";
 import { RunLog } from "./components/RunLog";
 import { Activity } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +28,21 @@ import { InfoDialog, type InfoDialogContent } from "./components/InfoDialog";
 import { TaskBoard } from "./components/TaskBoard";
 
 export function App() {
+  const [coach, setCoach] = useState(() => restore(localStorage.getItem(coachKey)));
+  const [training, train] = useState(() => shouldWelcome(coach, location.hash, location.search));
+  const [checkedRun, checkRun] = useState<Record<string, string>>({});
+  function saveCoach(p: Progress) {
+    setCoach(p);
+    try {
+      localStorage.setItem(coachKey, JSON.stringify(p));
+    } catch {
+      /* Continue in memory when storage is full. */
+    }
+  }
+  function openCoach() {
+    setInfoDialog(undefined);
+    train(true);
+  }
   const [bootstrapData, setBootstrapData] = useState<BootstrapData | null>(null);
   const [selectedCase, setSelectedCase] = useState<SupportCase | undefined>();
   const [selectedSkill, setSelectedSkill] = useState<Skill | undefined>();
@@ -140,6 +158,7 @@ export function App() {
 
   async function saveDocumentEdit(documentId: string, body: string, reason: string) {
     const result = await updateBankDocument(documentId, { body, reason });
+    checkRun({});
     setBankingData(await fetchBankingData({ caseId: selectedCase?.id, query: bankQuery || undefined }));
     setInfoDialog(buildEditSavedInfo(result));
   }
@@ -217,6 +236,10 @@ export function App() {
       return;
     }
 
+    if (isCoachCommand(rawMessage)) {
+      openCoach();
+      return;
+    }
     const resolution = resolveCommand(rawMessage, bootstrapData.skills, selectedSkill, selectedCase);
 
     if (!resolution.ok) {
@@ -246,6 +269,54 @@ export function App() {
       );
     } catch {
       fail("Review could not be saved. Reload to check the latest status.");
+    }
+  }
+
+  const analysisId = agent.audits.find((e) => e.command === "/auto" && e.eventType === "agent.completed")?.runId;
+  async function readCoachEvidence() {
+    if (!selectedCase || !analysisId) return;
+    const selection = request.current;
+    try {
+      const data = await fetchBankingData({ caseId: jobKey });
+      const doc = data.documents.find((d) => d.caseId === jobKey);
+      const record = doc ? await fetchBankDocument(doc.id) : undefined;
+      if (selection !== request.current) return;
+      const rows = data.transactions.filter((t) => t.caseId === jobKey);
+      setInfoDialog({
+        title: record?.title ?? selectedCase.title,
+        description:
+          "Compare the case summary with the available evidence. If a detail is missing or inconsistent, keep the review open.",
+        details: [
+          selectedCase.safeEvidence,
+          ...rows.map(
+            (t) => t.postedAt + " · " + t.currency + " " + (t.amountCents / 100).toFixed(2) + " · " + t.status
+          )
+        ],
+        bodyLabel: "Case record",
+        body: record?.body,
+        actions: [
+          {
+            label: "Something is unclear",
+            onClick: () =>
+              setInfoDialog({
+                title: "Keep this review open",
+                description:
+                  "Identify the missing or conflicting detail. Ask " +
+                  (selectedCase.protocol?.owner ?? "a specialist") +
+                  " to review it using only masked references. Do not confirm the checklist yet."
+              })
+          },
+          {
+            label: "I checked the evidence",
+            onClick: () => {
+              checkRun((old) => ({ ...old, [jobKey]: analysisId }));
+              setInfoDialog(undefined);
+            }
+          }
+        ]
+      });
+    } catch {
+      setInfoDialog({ title: "Evidence unavailable", description: "Check the local server and try again." });
     }
   }
 
@@ -286,10 +357,18 @@ export function App() {
             );
           })}
         </nav>
-        <button onClick={handleOpenHelp}>
-          <CircleHelp size={16} />
-          {model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline" : "OpenRouter"} · Demo
-        </button>
+        <div className="coachLinks">
+          <button className="coachLaunch" onClick={openCoach} title="How to do this job · /coach">
+            <GraduationCap size={18} />
+            {coach.paused && coach.step !== "Finished" && coach.step !== "Welcome" ? "Resume coach" : "Coach"}
+          </button>
+          <button aria-label="How the workspace works" onClick={handleOpenHelp}>
+            <CircleHelp size={16} />
+            <span className="providerText">
+              {model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline" : "OpenRouter"} · Demo
+            </span>
+          </button>
+        </div>
       </header>
       {page === "Logs" ? (
         <RunLog
@@ -319,6 +398,9 @@ export function App() {
         />
       ) : page === "Settings" ? (
         <Settings
+          hints={coach.tips}
+          toggleHints={() => saveCoach({ ...coach, tips: !coach.tips })}
+          coach={openCoach}
           back={
             returnRun
               ? () => {
@@ -381,6 +463,20 @@ export function App() {
             />
           </aside>
           <ChatPanel
+            coach={openCoach}
+            hint={
+              coach.tips && (
+                <CaseHint
+                  agent={agent}
+                  item={selectedCase}
+                  run={handleSendMessage}
+                  inspect={inspect}
+                  hide={() => saveCoach({ ...coach, tips: false })}
+                  verified={!!analysisId && checkedRun[jobKey] === analysisId}
+                  evidence={readCoachEvidence}
+                />
+              )
+            }
             key={jobKey}
             classification={agent.classification}
             isRunning={agent.isRunning}
@@ -417,6 +513,19 @@ export function App() {
             </button>
           </aside>
         </div>
+      )}
+      {training && (
+        <JobCoach
+          progress={coach}
+          save={saveCoach}
+          close={() => train(false)}
+          startWork={() => {
+            show("Cases");
+            search("");
+            const item = bootstrapData.cases.find((c) => !["resolved", "escalated"].includes(c.status));
+            if (item) void handleSelectCase(item);
+          }}
+        />
       )}
       <InfoDialog content={infoDialog} onClose={() => setInfoDialog(undefined)} />
     </main>

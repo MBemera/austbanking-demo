@@ -5,6 +5,8 @@ import type { ChatMessage, Skill, SupportCase } from "../lib/types";
 import { FormattedResponse } from "./FormattedResponse";
 
 type ChatPanelProps = {
+  hint?: React.ReactNode;
+  coach: () => void;
   classification: string;
   isRunning: boolean;
   messages: ChatMessage[];
@@ -18,6 +20,8 @@ type ChatPanelProps = {
 };
 
 export function ChatPanel({
+  hint,
+  coach,
   classification,
   isRunning,
   messages,
@@ -59,6 +63,10 @@ export function ChatPanel({
   }
 
   function handleSkillChange(skillId: string) {
+    if (skillId === "coach") {
+      coach();
+      return;
+    }
     const nextSkill = availableSkills.find((skill) => skill.id === skillId);
 
     if (!nextSkill) {
@@ -90,6 +98,7 @@ export function ChatPanel({
         </div>
       </div>
 
+      {hint}
       <div ref={list} className="message-list" aria-live="polite">
         {messages.length === 0 ? (
           <div className="empty-state">
@@ -146,6 +155,7 @@ export function ChatPanel({
               {skill.command} - {skill.name}
             </option>
           ))}
+          <option value="coach">/coach - How to do this job</option>
         </select>
       </div>
 

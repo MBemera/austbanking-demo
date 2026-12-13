@@ -1,0 +1,222 @@
+.training {
+  margin: auto;
+  padding: 0;
+  width: min(510px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: white;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 30px 90px #0625294d;
+}
+.training::backdrop {
+  background: #061f28aa;
+  backdrop-filter: blur(3px);
+}
+.trainBar,
+.trainBar span,
+.trainBar button,
+.lesson .choice,
+.lesson .link,
+.lesson .replay,
+.trainNotes b,
+.desk header .coachLaunch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trainBar {
+  justify-content: space-between;
+  padding: 14px 22px;
+  background: #0b3439;
+  color: white;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.trainBar svg {
+  color: #78e2c9;
+}
+.trainBar button,
+.lesson .replay {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 7px;
+  font-size: 13px;
+}
+.training progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  accent-color: var(--accent);
+}
+.training progress::-webkit-progress-bar {
+  background: #e1eeeb;
+}
+.training progress::-webkit-progress-value {
+  background: #19bc9b;
+}
+.lesson,
+.trainNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.lesson {
+  padding: 26px 30px;
+  line-height: 1.5;
+}
+.lesson h1 {
+  font-size: 25px;
+  line-height: 1.18;
+  letter-spacing: -0.65px;
+  outline: none;
+}
+.lesson p {
+  color: #3a565b;
+  font-size: 15px;
+}
+.lesson small {
+  color: #50686e;
+  font-size: 12px;
+}
+.lesson .choice,
+.traceKeys button {
+  border: 1px solid #ccdfdb;
+  background: white;
+  color: #134f4b;
+  padding: 13px;
+  border-radius: 9px;
+  text-align: left;
+  justify-content: space-between;
+  line-height: 1.45;
+}
+.lesson .choice svg {
+  flex: none;
+}
+.lesson .choice:hover,
+.traceKeys button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #e3f5ef;
+}
+.lesson .link,
+.lesson .replay {
+  justify-content: center;
+}
+.trainNotes,
+.feedback {
+  background: #edf7f4;
+  border-radius: 10px;
+  padding: 16px;
+  gap: 10px;
+  line-height: 1.5;
+}
+.feedback {
+  color: #78400d;
+  background: #fff2dc;
+}
+.traceKeys {
+  display: flex;
+  gap: 4px;
+}
+.traceKeys button {
+  flex: 1;
+  font-size: 12px;
+  padding: 7px;
+  text-align: center;
+}
+.training .trace {
+  padding: 10px;
+}
+.training .trace .stage {
+  height: 185px;
+}
+.desk header .coachLaunch {
+  padding: 10px;
+  color: #83ebd0;
+}
+.desk .coachLinks {
+  display: flex;
+  align-items: center;
+}
+.guideTip {
+  background: #ecfaf6;
+  border: 1px solid #b2dcd0;
+  border-radius: 9px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+.guideTip button {
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .desk header .providerText {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .lesson {
+    padding: 19px 16px;
+    gap: 11px;
+  }
+  .trainBar {
+    padding: 10px 14px;
+  }
+  .training {
+    max-height: 95dvh;
+  }
+  .lesson h1 {
+    font-size: 22px;
+  }
+  .lesson .choice {
+    min-height: 48px;
+  }
+  .desk .coachLaunch {
+    font-size: 13px;
+  }
+}
+.chat-panel .guideTip {
+  margin: 10px 14px 0;
+  flex-shrink: 0;
+}
+.chat-panel:has(.guideTip) .empty-state {
+  margin: auto;
+  gap: 7px;
+}
+@media (max-height: 820px), (max-width: 720px) {
+  .chat-panel:has(.guideTip) .empty-state svg {
+    display: none;
+  }
+  .chat-panel:has(.guideTip) .empty-state strong {
+    font-size: 17px;
+  }
+  .chat-panel:has(.guideTip) .empty-state {
+    padding: 0;
+  }
+  .chat-panel:has(.guideTip) .suggest {
+    margin: 0;
+  }
+  .chat-panel .guideTip {
+    padding: 8px;
+    gap: 4px;
+  }
+  .chat-panel .guideTip button {
+    padding: 5px;
+  }
+}
+@media (max-width: 720px) {
+  .desk .chat-panel:has(.guideTip) {
+    height: auto;
+    min-height: 665px;
+    max-height: 100dvh;
+  }
+}
