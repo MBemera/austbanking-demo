@@ -9,46 +9,21 @@ import type {
   Transaction
 } from "../lib/types";
 
-export function Orb() {
-  return (
-    <svg width="62" height="62" viewBox="-32 -32 64 64" aria-hidden="true">
-      <defs>
-        <radialGradient id="sea" cx=".32" cy=".22" r=".85">
-          <stop stopColor="#92fce5" />
-          <stop offset=".52" stopColor="#13af9a" />
-          <stop offset="1" stopColor="#043740" />
-        </radialGradient>
-      </defs>
-      <circle r="30" fill="url(#sea)" />
-      {Array.from({ length: 9 }, (_, i) => (
-        <ellipse
-          key={i}
-          rx="13"
-          ry="27"
-          fill="none"
-          stroke="white"
-          opacity=".57"
-          transform={"rotate(" + i * 20 + ")"}
-        />
-      ))}
-      <rect x="-16" y="-10" width="32" height="20" rx="10" fill="#063841" />
-      <path d="M-6 -2v4M6 -2v4" stroke="#cefff2" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function Review({
   item,
   run,
   busy,
+  progress,
   record
 }: {
+  progress?: { checks: boolean[]; set: (checks: boolean[]) => void };
   record: (status: string, checks: boolean[]) => Promise<void>;
   item: SupportCase;
   run: (text: string) => void;
   busy: boolean;
 }) {
-  const [checks, set] = useState<boolean[]>([]);
+  const [local, setLocal] = useState<boolean[]>([]);
+  const { checks, set } = progress ?? { checks: local, set: setLocal };
   const [saving, save] = useState(false);
   const closed = ["escalated", "resolved"].includes(item.status);
   const p = item.protocol;

@@ -182,11 +182,11 @@ export async function* runAgent(
               ? "Investigation note"
               : "Case assessment";
       answer = [
-        heading + " — " + supportCase.id,
+        "## " + heading + " — " + supportCase.id,
         supportCase.summary,
-        "Evidence",
+        "## Evidence",
         supportCase.safeEvidence,
-        "Next steps",
+        "## Next steps",
         ...steps.map((step, i) => i + 1 + ". " + step),
         (urgent ? "Urgent human review" : "Escalation team") + " — " + owner + ". No action taken.",
         "Sources · " + articleIds.join(", ")

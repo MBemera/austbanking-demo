@@ -1,9 +1,10 @@
+import { AgentVisual } from "./AgentVisual";
 import type { AgentSocket } from "../hooks/useAgentSocket";
 import type { SupportCase } from "../lib/types";
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Pause, RotateCcw } from "lucide-react";
-import { Orb, Review, Trace } from "./Workbench";
+import { Review, Trace } from "./Workbench";
 import { card, initial, lessons, mark, practiceTrace, reminders, steps, type Progress } from "../lib/jobCoach";
 import "./jobCoach.css";
 
@@ -77,7 +78,7 @@ export function JobCoach({ progress: p, save, close, startWork }: Props) {
       </div>
       {!welcome && <progress max={steps.length - 2} value={index - 1} aria-label="Practice completed" />}
       <div className="lesson">
-        {(welcome || finished) && <Orb />}
+        {(welcome || finished) && <AgentVisual />}
         <div className="kicker">
           {welcome ? "Guided practice" : finished ? "7 of 7 complete" : index + " / 7   ·   " + p.step}
         </div>
@@ -285,6 +286,7 @@ export function JobCoach({ progress: p, save, close, startWork }: Props) {
 }
 
 export function CaseHint({
+  review,
   agent,
   item,
   hide,
@@ -293,6 +295,7 @@ export function CaseHint({
   evidence,
   verified
 }: {
+  review: () => void;
   agent: AgentSocket;
   item?: SupportCase;
   hide: () => void;
@@ -312,8 +315,6 @@ export function CaseHint({
     );
   const assessment = done("/auto"),
     handoff = done("/handoff");
-  const review = () =>
-    document.querySelector(".inspector .review")?.scrollIntoView({ block: "center", behavior: "smooth" });
   function tip(text: string, action?: string, go?: () => void) {
     return (
       <aside className="guideTip" aria-label="Case coach">

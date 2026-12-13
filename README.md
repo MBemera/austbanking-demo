@@ -7,6 +7,12 @@ questions, works through sample cases, shows the evidence behind each answer,
 hides sensitive text, and keeps an audit trail. It uses only synthetic data.
 It never moves money, changes customer accounts, or touches real customer data. Operators can edit demo documents, track controls and record review decisions.
 
+## Working a case
+
+Start with Coach for a guided practice case. In Cases, choose **Analyse case**, open the sources on the reply and check the suggested steps against the evidence. **Trace** opens the run in Logs. Return with **Open case** to draft a handoff and record the review. On a phone, switch between Queue, Agent and Review.
+
+Use Ctrl+K or ⌘K to find cases, pages and skills. Type `/` in chat to pick a skill with the arrow keys and Enter. Drafts and unfinished checklists stay with each case until you reload the page. Recording a decision saves it to the demo database.
+
 ## Features
 
 - **Ask** — answer support questions from the built-in knowledge.
@@ -202,6 +208,8 @@ npm run smoke  # HTTP and WebSocket checks with disposable SQLite
 npm run verify # same checks plus Lean 4.19.0 on PATH (see lean-toolchain)
 ```
 
+
+For browser checks, stop the local demo to free ports 5173 and 8787. With Python Playwright installed, run `python -m playwright install chromium` and then `python scripts/check-workspace.py`. This starts temporary services with a disposable database and exercises the workspace and first-run coaching at three screen widths.
 
 The verification script translates observed frames and review outcomes into
 Lean examples checked against `verification/Workflow.lean`. The proofs cover

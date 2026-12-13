@@ -149,6 +149,8 @@ export type BootstrapData = {
 };
 
 export type ChatMessage = {
+  sources?: KnowledgeArticle[];
+  event?: AuditEvent;
   id: string;
   role: "user" | "assistant";
   content: string;

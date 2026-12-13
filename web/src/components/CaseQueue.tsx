@@ -1,97 +1,85 @@
-import { FileJson, MessagesSquare } from "lucide-react";
+import { useState } from "react";
+import { Search, MessagesSquare, CheckCheck, ArrowUpRight } from "lucide-react";
 import type { SupportCase, SupportCaseSummary } from "../lib/types";
-
-type CaseQueueProps = {
+type Props = {
   cases: SupportCaseSummary[];
   selectedCase?: SupportCase;
-  onSelectCase: (supportCase: SupportCaseSummary) => void;
+  onSelectCase: (c: SupportCaseSummary) => void;
   onSelectGeneral: () => void;
-  onOpenSourcePath: (sourcePath: string) => Promise<void>;
+  query: string;
+  search: (s: string) => void;
 };
-
-export function CaseQueue({
-  cases,
-  selectedCase,
-  onOpenSourcePath,
-  onSelectCase,
-  onSelectGeneral
-}: CaseQueueProps) {
+export function CaseQueue({ cases, selectedCase, onSelectCase, onSelectGeneral, query, search }: Props) {
+  const [filter, set] = useState("All");
+  const closed = (c: SupportCaseSummary) => ["resolved", "escalated"].includes(c.status);
+  const filtered = cases.filter(
+    (c) =>
+      Object.values(c).join(" ").toLowerCase().includes(query.trim().toLowerCase()) &&
+      (filter === "All" || (filter === "Urgent" ? c.severity === "high" && !closed(c) : closed(c)))
+  );
   return (
-    <section className="panel case-panel">
-      <div className="panel-heading">
-        <h2>Case Queue</h2>
-        <span>{cases.length}</span>
+    <aside className="queue">
+      <div className="queueHead">
+        <div className="between">
+          <h2>
+            Case queue <small>{cases.filter((c) => !closed(c)).length} open</small>
+          </h2>
+        </div>
+        <label className="findBox">
+          <Search size={16} />
+          <input
+            type="search"
+            aria-label="Find a case"
+            placeholder="Search cases"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </label>
+        <div className="queueFilter">
+          {["All", "Urgent", "Reviewed"].map((f) => (
+            <button aria-pressed={filter === f} key={f} onClick={() => set(f)}>
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
-
-      <div className="case-list">
-        <button
-          className={selectedCase ? "case-row general" : "case-row general selected"}
-          onClick={onSelectGeneral}
-          type="button"
-        >
-          <MessagesSquare size={16} />
-          <span className="case-body">
-            <strong>General business Q&amp;A</strong>
-            <small>Ask about AusBank without a case</small>
-          </span>
-        </button>
-
-        {cases.map((supportCase) => (
+      <div className="caseScroll">
+        {filtered.map((c) => (
           <button
-            className={supportCase.id === selectedCase?.id ? "case-row selected" : "case-row"}
-            key={supportCase.id}
-            onClick={() => onSelectCase(supportCase)}
-            type="button"
+            key={c.id}
+            className="ticket"
+            aria-current={c.id === selectedCase?.id}
+            onClick={() => onSelectCase(c)}
           >
-            <span className={`severity ${supportCase.severity}`} aria-label={`${supportCase.severity} severity`} />
-            <span className="case-body">
-              <strong>{supportCase.id}</strong>
-              <small>{supportCase.title}</small>
-              {["resolved", "escalated"].includes(supportCase.status) && <strong>✓ {supportCase.status}</strong>}
+            <span className="between">
+              <small>{c.id}</small>
+              <span className={"priority " + (closed(c) ? "closed" : c.severity)}>
+                {closed(c) ? <CheckCheck size={13} /> : <i />}
+                {closed(c) ? c.status : c.severity}
+              </span>
             </span>
+            <strong>{c.title}</strong>
           </button>
         ))}
+        {!filtered.length && (
+          <div className="noMatches">
+            No matching cases.
+            <button
+              onClick={() => {
+                search("");
+                set("All");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
       </div>
-
-      {!selectedCase && (
-        <article className="case-detail general-detail">
-          <h3>General business Q&amp;A</h3>
-          <p>
-            No case selected. Ask the copilot about AusBank products, payments, controls or its synthetic company
-            profile and earnings. It declines anything outside AusBank banking.
-          </p>
-        </article>
-      )}
-
-      {selectedCase && (
-        <article className="case-detail">
-          <h3>{selectedCase.title}</h3>
-          <p>{selectedCase.summary}</p>
-          <dl>
-            <div>
-              <dt>Channel</dt>
-              <dd>{selectedCase.channel}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{selectedCase.status}</dd>
-            </div>
-            <div>
-              <dt>Account</dt>
-              <dd>{selectedCase.accountId ?? "Not linked"}</dd>
-            </div>
-          </dl>
-          <p className="safe-evidence">{selectedCase.safeEvidence}</p>
-          <button
-            className="source-button"
-            onClick={() => onOpenSourcePath(selectedCase.sourcePath)}
-            type="button"
-          >
-            <FileJson size={15} />
-            {selectedCase.sourcePath}
-          </button>
-        </article>
-      )}
-    </section>
+      <button className="generalChat" aria-current={!selectedCase} onClick={onSelectGeneral}>
+        <MessagesSquare size={17} />
+        General business Q&amp;A
+        <ArrowUpRight size={15} />
+      </button>
+    </aside>
   );
 }

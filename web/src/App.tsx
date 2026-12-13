@@ -1,3 +1,5 @@
+import { QuickFind } from "./components/QuickFind";
+import { Search, FileText, ChevronRight, PanelRight, MessageCircle, Layers3 } from "lucide-react";
 import { JobCoach, CaseHint } from "./components/JobCoach";
 import { coachKey, restore, isCoachCommand, shouldWelcome, type Progress } from "./lib/jobCoach";
 import { GraduationCap } from "lucide-react";
@@ -23,11 +25,43 @@ import { CaseQueue } from "./components/CaseQueue";
 import { ChatPanel } from "./components/ChatPanel";
 import { EvidencePanel } from "./components/EvidencePanel";
 import { Analytics, Settings, Trace, Review } from "./components/Workbench";
-import { Landmark, Inbox, ChartColumn, Settings2, FolderOpen, ListChecks, CircleHelp } from "lucide-react";
+import { Inbox, ChartColumn, Settings2, FolderOpen, ListChecks, CircleHelp } from "lucide-react";
 import { InfoDialog, type InfoDialogContent } from "./components/InfoDialog";
 import { TaskBoard } from "./components/TaskBoard";
 
 export function App() {
+  const [mobile, pane] = useState("Agent");
+  const [side, setSide] = useState("Brief");
+  const [quick, palette] = useState(false);
+  const [reviews, updateReviews] = useState<Record<string, boolean[]>>({});
+  const [drafts, write] = useState<Record<string, string>>({});
+  const pages = ["Cases", "Records", "Controls", "Analytics", "Logs", "Settings"];
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !document.querySelector("dialog[open],.dialog-backdrop")
+      ) {
+        e.preventDefault();
+        palette(true);
+      }
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
+  function navigate(name: string) {
+    if (name === "Cases") pane("Agent");
+    if (name === "Logs") inspect("");
+    else show(name);
+  }
+  function reviewPane() {
+    pane("Review");
+    setSide("Brief");
+    requestAnimationFrame(() =>
+      document.querySelector(".inspector .review")?.scrollIntoView({ block: "nearest" })
+    );
+  }
   const [coach, setCoach] = useState(() => restore(localStorage.getItem(coachKey)));
   const [training, train] = useState(() => shouldWelcome(coach, location.hash, location.search));
   const [checkedRun, checkRun] = useState<Record<string, string>>({});
@@ -82,15 +116,9 @@ export function App() {
   const [auditEvents, setEvents] = useState<BootstrapData["auditEvents"]>([]);
   const request = useRef(0),
     bankRequest = useRef(0);
-  const agent = useAgentSocket(jobKey, !!model);
-  useEffect(() => {
-    if (agent.audits.length)
-      setEvents((old) =>
-        [...agent.audits, ...old.filter((e) => !agent.audits.some((a) => a.id === e.id))]
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-          .slice(0, 100)
-      );
-  }, [agent.audits]);
+  const agent = useAgentSocket(jobKey, !!model, (event) => {
+    setEvents((old) => [event, ...old.filter((e) => e.id !== event.id)].slice(0, 100));
+  });
 
   useEffect(() => {
     let live = true;
@@ -201,10 +229,15 @@ export function App() {
           label: "Ask copilot about this control",
           onClick: () => {
             setInfoDialog(undefined);
+            const risk = bootstrapData?.skills.find((s) => s.command === "/risk");
+            if (!risk || agent.isRunning) {
+              fail("Wait for the current run to finish before starting a control review.");
+              return;
+            }
+            handleSelectGeneral();
             show("Cases");
-            void handleSendMessage(
-              `/risk Review control task ${task.id} (${task.title}). Control family: ${task.controlFamily}. Notes: ${task.notes}`
-            );
+            const prompt = `Review control task ${task.id} (${task.title}). Control family: ${task.controlFamily}. Notes: ${task.notes}`;
+            void agent.runAgent(prompt, risk, undefined, "/risk " + prompt);
           }
         }
       ]
@@ -217,6 +250,8 @@ export function App() {
       const next = await fetchSupportCase(supportCase.id);
       if (request.current === id) {
         setSelectedCase(next);
+        pane("Agent");
+        setSide("Brief");
         setSelectedSkill(bootstrapData?.skills.find((s) => s.command === command));
         show("Cases");
       }
@@ -228,6 +263,8 @@ export function App() {
   function handleSelectGeneral() {
     request.current++;
     setSelectedCase(undefined);
+    pane("Agent");
+    setSide("Brief");
     setSelectedSkill(bootstrapData?.skills.find((s) => s.command === "/ask"));
   }
 
@@ -247,6 +284,7 @@ export function App() {
       return;
     }
 
+    pane("Agent");
     // Quick actions apply to this turn only.
     await agent.runAgent(resolution.content, resolution.skill, selectedCase, resolution.display);
   }
@@ -338,19 +376,15 @@ export function App() {
   return (
     <main className={"desk " + (compact ? "compact" : "")}>
       <header>
-        <b>
-          <Landmark />
+        <b className="brand">
+          <img alt="" src="/ausbank.svg" />
           AusBank
         </b>
         <nav>
-          {["Cases", "Records", "Controls", "Analytics", "Logs", "Settings"].map((name, i) => {
+          {pages.map((name, i) => {
             const Icon = [Inbox, FolderOpen, ListChecks, ChartColumn, Activity, Settings2][i];
             return (
-              <button
-                aria-current={page === name ? "page" : undefined}
-                key={name}
-                onClick={() => (name === "Logs" ? inspect("") : show(name))}
-              >
+              <button aria-current={page === name ? "page" : undefined} key={name} onClick={() => navigate(name)}>
                 <Icon size={17} />
                 {name}
               </button>
@@ -358,15 +392,21 @@ export function App() {
           })}
         </nav>
         <div className="coachLinks">
+          <button
+            className="launchFind"
+            aria-label="Quick actions"
+            onClick={() => palette(true)}
+            title="Quick actions (Ctrl or ⌘ K)"
+          >
+            <Search size={16} />
+            <kbd>⌘ K</kbd>
+          </button>
           <button className="coachLaunch" onClick={openCoach} title="How to do this job · /coach">
             <GraduationCap size={18} />
             {coach.paused && coach.step !== "Finished" && coach.step !== "Welcome" ? "Resume coach" : "Coach"}
           </button>
           <button aria-label="How the workspace works" onClick={handleOpenHelp}>
             <CircleHelp size={16} />
-            <span className="providerText">
-              {model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline" : "OpenRouter"} · Demo
-            </span>
           </button>
         </div>
       </header>
@@ -443,76 +483,190 @@ export function App() {
           </div>
         </div>
       ) : (
-        <div className="board">
-          <aside className="queue">
-            <input
-              type="search"
-              aria-label="Find a case"
-              placeholder="Find a case or priority…"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
+        <>
+          <div className="mobileTabs">
+            {["Queue", "Agent", "Review"].map((t, i) => {
+              const Icon = [Layers3, MessageCircle, PanelRight][i];
+              return (
+                <button key={t} aria-pressed={mobile === t} onClick={() => pane(t)}>
+                  <Icon size={16} />
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+          <div className="board" data-pane={mobile}>
             <CaseQueue
-              cases={bootstrapData.cases.filter((c) =>
-                Object.values(c).join(" ").toLowerCase().includes(query.trim().toLowerCase())
-              )}
-              onOpenSourcePath={handleOpenSourcePath}
+              cases={bootstrapData.cases}
+              selectedCase={selectedCase}
               onSelectCase={handleSelectCase}
               onSelectGeneral={handleSelectGeneral}
-              selectedCase={selectedCase}
+              query={query}
+              search={search}
             />
-          </aside>
-          <ChatPanel
-            coach={openCoach}
-            hint={
-              coach.tips && (
-                <CaseHint
-                  agent={agent}
-                  item={selectedCase}
-                  run={handleSendMessage}
-                  inspect={inspect}
-                  hide={() => saveCoach({ ...coach, tips: false })}
-                  verified={!!analysisId && checkedRun[jobKey] === analysisId}
-                  evidence={readCoachEvidence}
+            <ChatPanel
+              inspect={inspect}
+              source={handleOpenSourcePath}
+              provider={model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline demo" : "OpenRouter"}
+              settings={() => show("Settings")}
+              message={drafts[jobKey] ?? ""}
+              setMessage={(text) => write((old) => ({ ...old, [jobKey]: text }))}
+              coach={openCoach}
+              hint={
+                coach.tips && (
+                  <CaseHint
+                    review={reviewPane}
+                    agent={agent}
+                    item={selectedCase}
+                    run={handleSendMessage}
+                    inspect={inspect}
+                    hide={() => saveCoach({ ...coach, tips: false })}
+                    verified={!!analysisId && checkedRun[jobKey] === analysisId}
+                    evidence={readCoachEvidence}
+                  />
+                )
+              }
+              key={jobKey}
+              isRunning={agent.isRunning}
+              messages={agent.messages}
+              onNewChat={agent.clearChat}
+              onSendMessage={handleSendMessage}
+              onSelectSkill={setSelectedSkill}
+              redactions={agent.redactions}
+              selectedCase={selectedCase}
+              selectedSkill={selectedSkill}
+              skills={bootstrapData.skills}
+            />
+            <aside className="inspector">
+              <div className="sideNav">
+                {["Brief", "Evidence", "Trace"].map((tab) => (
+                  <button key={tab} onClick={() => setSide(tab)} aria-pressed={side === tab}>
+                    {tab}
+                  </button>
+                ))}
+              </div>
+              <div className="sideScroll" hidden={side !== "Brief"}>
+                {selectedCase ? (
+                  <>
+                    <div className="metaCase">
+                      <div className="between">
+                        <h2>Case details</h2>
+                        <button
+                          aria-label="Open case source"
+                          onClick={() => handleOpenSourcePath(selectedCase.sourcePath)}
+                        >
+                          <FileText size={16} />
+                        </button>
+                      </div>
+                      <dl>
+                        {[
+                          ["Status", selectedCase.status],
+                          ["Priority", selectedCase.severity],
+                          ["Channel", selectedCase.channel],
+                          ["Account", selectedCase.accountId ?? "Unlinked"]
+                        ].map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd className={k === "Priority" ? "priority " + v : ""}>
+                              {k === "Priority" && <i />}
+                              {v}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                    <Review
+                      progress={{
+                        checks: reviews[jobKey] ?? [],
+                        set: (checks) => updateReviews((old) => ({ ...old, [jobKey]: checks }))
+                      }}
+                      record={recordReview}
+                      key={jobKey}
+                      item={selectedCase}
+                      busy={agent.isRunning}
+                      run={handleSendMessage}
+                    />
+                  </>
+                ) : (
+                  <div className="review">
+                    <h2>General support</h2>
+                    <p>Ask about products or select a case to start a review.</p>
+                  </div>
+                )}
+                <button className="sideLink" onClick={() => setSide("Evidence")}>
+                  <FileText size={16} />
+                  View evidence
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+              <div className="sideScroll" hidden={side !== "Evidence"}>
+                {selectedCase && (
+                  <div className="review">
+                    <h2>Case evidence</h2>
+                    <p>{selectedCase.safeEvidence}</p>
+                    {bankingData.documents
+                      .filter((d) => d.caseId === jobKey)
+                      .map((d) => (
+                        <button className="link" key={d.id} onClick={() => handleOpenDocument(d.id)}>
+                          {d.title}
+                        </button>
+                      ))}
+                  </div>
+                )}
+                <button className="sideLink" onClick={() => show("Records")}>
+                  Records and audit trail
+                  <ChevronRight size={15} />
+                </button>
+                <EvidencePanel
+                  allArticles={bootstrapData.articles}
+                  evidence={agent.evidence}
+                  onOpenSourcePath={handleOpenSourcePath}
                 />
-              )
-            }
-            key={jobKey}
-            classification={agent.classification}
-            isRunning={agent.isRunning}
-            messages={agent.messages}
-            onNewChat={agent.clearChat}
-            onSendMessage={handleSendMessage}
-            onSelectSkill={setSelectedSkill}
-            redactions={agent.redactions}
-            selectedCase={selectedCase}
-            selectedSkill={selectedSkill}
-            skills={bootstrapData.skills}
-          />
-          <aside className="inspector">
-            {selectedCase && (
-              <Review
-                record={recordReview}
-                key={jobKey}
-                item={selectedCase}
-                busy={agent.isRunning}
-                run={handleSendMessage}
-              />
-            )}
-            <Trace events={agent.audits} />
-            {agent.audits[0]?.runId && (
-              <button className="link" onClick={() => inspect(agent.audits[0].runId!)}>
-                Inspect last run →
-              </button>
-            )}
-            <button className="link" onClick={() => inspect(selectedCase?.id ?? "General")}>
-              View run history →
-            </button>
-            <button className="link" onClick={() => show("Records")}>
-              View evidence and audit history →
-            </button>
-          </aside>
-        </div>
+              </div>
+              <div className="sideScroll" hidden={side !== "Trace"}>
+                <Trace events={agent.audits} />
+                {agent.audits[0]?.runId && (
+                  <button className="sideLink" onClick={() => inspect(agent.audits[0].runId!)}>
+                    Inspect last run
+                    <ChevronRight size={15} />
+                  </button>
+                )}
+                <button className="sideLink" onClick={() => inspect(selectedCase?.id ?? "General")}>
+                  View run history
+                  <ChevronRight size={15} />
+                </button>
+              </div>
+            </aside>
+          </div>
+        </>
+      )}
+      {quick && (
+        <QuickFind
+          close={() => palette(false)}
+          items={[
+            ...bootstrapData.cases.map((c) => ({
+              label: c.title,
+              group: c.id,
+              go: () => {
+                search("");
+                void handleSelectCase(c);
+              }
+            })),
+            ...bootstrapData.skills.map((s) => ({
+              label: s.command + " " + s.name,
+              group: "Choose skill",
+              go: () => {
+                setSelectedSkill(s);
+                navigate("Cases");
+                requestAnimationFrame(() =>
+                  document.querySelector<HTMLTextAreaElement>(".promptBox textarea")?.focus()
+                );
+              }
+            })),
+            { label: "/coach · How to do this job", group: "Practice", go: openCoach },
+            ...pages.map((name) => ({ label: name, group: "Open", go: () => navigate(name) }))
+          ]}
+        />
       )}
       {training && (
         <JobCoach

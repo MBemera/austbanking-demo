@@ -35,7 +35,11 @@ const emptyConversation: AgentRunState = {
 // Each job (a selected case, or "general") keeps its own conversation in memory.
 // Switching jobKey shows that job's chat; it persists while the app is open.
 // Transcripts are not written to disk, so no sensitive chat text is stored at rest in the browser.
-export function useAgentSocket(jobKey: string, usePlan: boolean): AgentSocket {
+export function useAgentSocket(
+  jobKey: string,
+  usePlan: boolean,
+  onAudit: (event: AuditEvent) => void
+): AgentSocket {
   const [conversations, setConversations] = useState<Record<string, AgentRunState>>({});
   const conversationsRef = useRef(conversations);
   conversationsRef.current = conversations;
@@ -88,7 +92,7 @@ export function useAgentSocket(jobKey: string, usePlan: boolean): AgentSocket {
         return;
       }
 
-      const key = jobKeyRef.current;
+      const key = supportCase?.id ?? "general";
       isRunningRef.current = true;
       closeSocket();
 
@@ -145,6 +149,7 @@ export function useAgentSocket(jobKey: string, usePlan: boolean): AgentSocket {
 
       webSocket.addEventListener("message", (event) => {
         const frame = JSON.parse(event.data) as AgentFrame;
+        if (frame.type === "audit") onAudit(frame.event);
         applyFrame(patchConversation, key, assistantMessageId, frame);
 
         if (frame.type === "done" || frame.type === "error") {
@@ -180,7 +185,7 @@ export function useAgentSocket(jobKey: string, usePlan: boolean): AgentSocket {
         }));
       });
     },
-    [closeSocket, patchConversation, usePlan]
+    [closeSocket, patchConversation, usePlan, onAudit]
   );
 
   return {
@@ -216,11 +221,23 @@ function applyFrame(
     }
 
     if (frame.type === "evidence") {
-      return { ...conversation, evidence: frame.articles };
+      return {
+        ...conversation,
+        evidence: frame.articles,
+        messages: conversation.messages.map((m) =>
+          m.id === assistantMessageId ? { ...m, sources: frame.articles } : m
+        )
+      };
     }
 
     if (frame.type === "audit") {
-      return { ...conversation, audits: [frame.event, ...conversation.audits] };
+      return {
+        ...conversation,
+        audits: [frame.event, ...conversation.audits],
+        messages: conversation.messages.map((m) =>
+          m.id === assistantMessageId ? { ...m, event: frame.event } : m
+        )
+      };
     }
 
     if (frame.type === "delta") {
