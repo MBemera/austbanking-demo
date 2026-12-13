@@ -9,7 +9,7 @@ import type {
 } from "../models/types.js";
 import { businessProfile, formatBusinessProfile } from "./businessProfile.js";
 import { formatDiagnosticContext } from "./diagnosticContext.js";
-import { sleep } from "../utils/security.js";
+import { redactSensitiveText, sleep } from "../utils/security.js";
 
 export type ModelRequest = {
   articles: KnowledgeArticle[];
@@ -46,7 +46,7 @@ export async function* streamModelResponse(settings: AppSettings, request: Model
   }
 }
 
-function buildMessages(request: ModelRequest): ModelMessage[] {
+export function buildMessages(request: ModelRequest): ModelMessage[] {
   const articleBlocks = request.articles
     .map(
       (article) => `<knowledge id="${article.id}" domain="${article.domain}">
@@ -119,7 +119,7 @@ User request:
 ${request.redactedPrompt}`
   };
 
-  return [systemMessage, ...buildHistoryMessages(request.priorMessages), currentMessage];
+  return [systemMessage, ...buildHistoryMessages(request.priorMessages), currentMessage].map(m=>({...m,content:redactSensitiveText(m.content).redactedText}));
 }
 
 function buildHistoryMessages(priorMessages: StoredMessage[]): ModelMessage[] {
@@ -208,9 +208,9 @@ async function* streamSimulatedResponse(request: ModelRequest): AsyncGenerator<s
     ? buildSimulatedCaseResponse(request)
     : buildSimulatedBusinessResponse(request);
 
-  for (const token of response.split(/(\s+)/)) {
+  for (const token of response.match(/[\s\S]{1,50}/g) ?? []) {
     yield token;
-    await sleep(8);
+    await sleep(1);
   }
 }
 

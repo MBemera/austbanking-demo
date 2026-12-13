@@ -1,0 +1,11 @@
+{
+  "id": "CASE-CDR-2201",
+  "title": "Missing transaction feed",
+  "channel": "secure message",
+  "productArea": "cdr",
+  "severity": "medium",
+  "status": "triage",
+  "summary": "A recipient stopped showing transactions after a consent change.",
+  "safeEvidence": "Transactions read retained. Customer details removed. Last feed 2 July.",
+  "accountId": "ACC-EVE-4821"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CASE-SCAM-3450",
+  "title": "Urgent change of supplier details",
+  "channel": "secure message",
+  "productArea": "payments",
+  "severity": "high",
+  "status": "triage",
+  "summary": "An email requested a new payee and immediate payment.",
+  "safeEvidence": "Payee name differs. No payment submitted.",
+  "accountId": "ACC-EVE-4821"
+}

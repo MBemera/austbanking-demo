@@ -21,6 +21,7 @@ export type KnowledgeArticle = KnowledgeArticleSummary & {
 };
 
 export type SupportCase = {
+  protocol?:{owner:string;steps:string[];urgent:boolean};
   id: string;
   title: string;
   channel: string;

@@ -18,11 +18,11 @@ fi
 # The server writes its own structured diagnostic log to logs/server.log.
 # Its raw terminal mirror goes to logs/server.console.log so the two do not collide.
 echo "Starting API server (server/src/index.ts)..."
-nohup npx tsx server/src/index.ts > "${LOG_DIR}/server.console.log" 2>&1 &
+nohup node --import tsx server/src/index.ts > "${LOG_DIR}/server.console.log" 2>&1 &
 echo $! > "${RUN_DIR}/server.pid"
 
 echo "Starting web dev server (vite)..."
-nohup npx vite --host 127.0.0.1 > "${LOG_DIR}/web.log" 2>&1 &
+nohup node node_modules/vite/bin/vite.js --host 127.0.0.1 > "${LOG_DIR}/web.log" 2>&1 &
 echo $! > "${RUN_DIR}/web.pid"
 
 echo

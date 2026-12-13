@@ -43,7 +43,7 @@ export function listSessionMessages(database: AppDatabase, sessionId: string, li
   const recentMessages = database
     .prepare(
       `SELECT id, session_id AS sessionId, role, content, created_at AS createdAt
-       FROM messages WHERE session_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`
+       FROM messages WHERE session_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?`
     )
     .all(sessionId, limit) as ChatMessage[];
 
@@ -80,7 +80,7 @@ export function listRecentAuditEvents(database: AppDatabase, limit: number): Aud
     .prepare(
       `SELECT id, session_id AS sessionId, event_type AS eventType, summary,
         article_ids AS articleIds, created_at AS createdAt
-       FROM audit_events ORDER BY created_at DESC LIMIT ?`
+       FROM audit_events ORDER BY created_at DESC, rowid DESC LIMIT ?`
     )
     .all(limit) as AuditEvent[];
 }

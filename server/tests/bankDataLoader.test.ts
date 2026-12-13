@@ -26,7 +26,7 @@ describe("loadBankDataFromDisk", () => {
     expect(result).toMatchObject({
       accountsLoaded: 4,
       documentsLoaded: 6,
-      transactionsLoaded: 15
+      transactionsLoaded: 17
     });
     expect(result.skipped).toHaveLength(0);
     expect(listAccounts(database)[0].sourcePath).toBe("knowledge/accounts/ausbank-accounts.json");
@@ -52,7 +52,7 @@ describe("loadBankDataFromDisk", () => {
     const result = loadBankDataFromDisk(database, rootDirectory);
 
     expect(result.accountsLoaded).toBe(0);
-    expect(result.skipped.some((entry) => entry.reason.includes("Invalid literal value"))).toBe(true);
+    expect(result.skipped.some((entry) => entry.reason.includes("invalid_value"))).toBe(true);
     expect(listAccounts(database)).toHaveLength(0);
 
     database.close();

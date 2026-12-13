@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   fetchBankDocument,
   fetchBankingData,
@@ -9,14 +9,7 @@ import {
   updateTaskStatus
 } from "./lib/api";
 import { resolveCommand } from "./lib/commands";
-import {
-  buildCaseInfo,
-  buildDocumentInfo,
-  buildEditSavedInfo,
-  buildHowItWorksInfo,
-  buildSkillInfo,
-  buildSourceInfo
-} from "./lib/dialogContent";
+import { buildDocumentInfo, buildEditSavedInfo, buildHowItWorksInfo, buildSourceInfo } from "./lib/dialogContent";
 import type { BankingData, BootstrapData, Skill, SupportCase, SupportCaseSummary, SupportTask } from "./lib/types";
 import { useAgentSocket } from "./hooks/useAgentSocket";
 import { AuditTrail } from "./components/AuditTrail";
@@ -24,7 +17,8 @@ import { BankDataPanel } from "./components/BankDataPanel";
 import { CaseQueue } from "./components/CaseQueue";
 import { ChatPanel } from "./components/ChatPanel";
 import { EvidencePanel } from "./components/EvidencePanel";
-import { Header } from "./components/Header";
+import { Analytics, Settings, Trace, Review } from "./components/Workbench";
+import { Landmark, Inbox, ChartColumn, Settings2, FolderOpen, ListChecks, CircleHelp } from "lucide-react";
 import { InfoDialog, type InfoDialogContent } from "./components/InfoDialog";
 import { TaskBoard } from "./components/TaskBoard";
 
@@ -37,35 +31,64 @@ export function App() {
   const [infoDialog, setInfoDialog] = useState<InfoDialogContent | undefined>();
   const [tasks, setTasks] = useState<SupportTask[]>([]);
   const jobKey = selectedCase?.id ?? "general";
-  const agent = useAgentSocket(jobKey);
+  const [page, show] = useState(location.search.includes("plan=") ? "Settings" : "Cases");
+  const [model, setModel] = useState("");
+  const [error, fail] = useState("");
+  const [compact, toggle] = useState(localStorage.getItem("compact") === "true");
+  const [query, search] = useState("");
+  const [auditEvents, setEvents] = useState<BootstrapData["auditEvents"]>([]);
+  const request = useRef(0),
+    bankRequest = useRef(0);
+  const agent = useAgentSocket(jobKey, !!model);
+  useEffect(() => {
+    if (agent.audits.length)
+      setEvents((old) =>
+        [...agent.audits, ...old.filter((e) => !agent.audits.some((a) => a.id === e.id))]
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+          .slice(0, 100)
+      );
+  }, [agent.audits]);
 
   useEffect(() => {
-    fetchBootstrapData().then((data) => {
-      setBootstrapData(data);
-      setSelectedSkill(data.skills.find((skill) => skill.command === "/diagnose") ?? data.skills[0]);
-      setTasks(data.tasks);
-
-      if (data.cases[0]) {
-        fetchSupportCase(data.cases[0].id).then(setSelectedCase);
-      }
-    });
+    let live = true;
+    Promise.all([fetchBootstrapData(), fetch("/api/plan").then((r) => r.json())])
+      .then(async ([data, plan]) => {
+        const first = data.cases[0] ? await fetchSupportCase(data.cases[0].id) : undefined;
+        if (!live) return;
+        setModel(plan.model ?? "");
+        setEvents(data.auditEvents);
+        setSelectedCase(first);
+        setTasks(data.tasks);
+        setBootstrapData(data);
+        setSelectedSkill(data.skills.find((s) => s.command === "/ask") ?? data.skills[0]);
+      })
+      .catch(() => fail("Cannot load the workspace. Check the local server."));
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     setBankQuery("");
-    fetchBankingData({ caseId: selectedCase?.id }).then(setBankingData);
+    void handleBankSearch("");
   }, [selectedCase?.id]);
 
-  const auditEvents = useMemo(() => {
-    return [...agent.audits, ...(bootstrapData?.auditEvents ?? [])];
-  }, [agent.audits, bootstrapData?.auditEvents]);
-
   async function handleTaskStatusChange(taskId: string, status: SupportTask["status"]) {
-    setTasks(await updateTaskStatus(taskId, status));
+    try {
+      setTasks(await updateTaskStatus(taskId, status));
+    } catch {
+      fail("Task update failed.");
+    }
   }
 
   async function handleBankSearch(query: string) {
-    setBankingData(await fetchBankingData({ caseId: selectedCase?.id, query }));
+    const id = ++bankRequest.current;
+    try {
+      const result = await fetchBankingData({ caseId: selectedCase?.id, query });
+      if (id === bankRequest.current) setBankingData(result);
+    } catch {
+      if (id === bankRequest.current) fail("Cannot load bank data.");
+    }
   }
 
   async function handleOpenDocument(documentId: string) {
@@ -80,8 +103,12 @@ export function App() {
     } catch {
       setInfoDialog({
         title: "DB record unavailable",
-        description: "The app tried to open the selected local database record, but the server could not return it.",
-        details: ["No customer action was taken.", "Try another record or restart the local server if this repeats."]
+        description:
+          "The app tried to open the selected local database record, but the server could not return it.",
+        details: [
+          "No customer action was taken.",
+          "Try another record or restart the local server if this repeats."
+        ]
       });
     }
   }
@@ -105,8 +132,12 @@ export function App() {
     } catch {
       setInfoDialog({
         title: "Source file unavailable",
-        description: "The app tried to open the backing source file, but the server rejected or could not find the path.",
-        details: ["Only safe knowledge paths inside this cleanroom can be opened.", `Requested path: ${sourcePath}`]
+        description:
+          "The app tried to open the backing source file, but the server rejected or could not find the path.",
+        details: [
+          "Only safe knowledge paths inside this cleanroom can be opened.",
+          `Requested path: ${sourcePath}`
+        ]
       });
     }
   }
@@ -126,6 +157,7 @@ export function App() {
           label: "Ask copilot about this control",
           onClick: () => {
             setInfoDialog(undefined);
+            show("Cases");
             void handleSendMessage(
               `/risk Review control task ${task.id} (${task.title}). Control family: ${task.controlFamily}. Notes: ${task.notes}`
             );
@@ -136,41 +168,23 @@ export function App() {
   }
 
   async function handleSelectCase(supportCase: SupportCaseSummary) {
-    setInfoDialog({
-      title: `Opening ${supportCase.id}`,
-      description: "Loading the selected case details from the backend."
-    });
-
+    const id = ++request.current;
     try {
-      const nextCase = await fetchSupportCase(supportCase.id);
-      setSelectedCase(nextCase);
-      setInfoDialog(buildCaseInfo(nextCase));
+      const next = await fetchSupportCase(supportCase.id);
+      if (request.current === id) {
+        setSelectedCase(next);
+        setSelectedSkill(bootstrapData?.skills.find((s) => s.command === "/ask"));
+        show("Cases");
+      }
     } catch {
-      setInfoDialog({
-        title: "Case unavailable",
-        description: "The app tried to load this case from the backend, but the server could not return it.",
-        details: [`Case: ${supportCase.id}`]
-      });
+      fail("Could not open the case.");
     }
   }
 
   function handleSelectGeneral() {
+    request.current++;
     setSelectedCase(undefined);
-    setInfoDialog({
-      title: "General business Q&A",
-      description:
-        "No case is selected. You can ask the copilot general questions about the AusBank business - products, payments, controls, and its synthetic company profile and earnings.",
-      details: [
-        "The copilot stays on AusBank banking topics and declines anything unrelated.",
-        "It remains read-only and cannot move money or change records.",
-        "Select a case any time to focus on that case's evidence."
-      ]
-    });
-  }
-
-  function handleSelectSkill(skill: Skill) {
-    setSelectedSkill(skill);
-    setInfoDialog(buildSkillInfo(skill));
+    setSelectedSkill(bootstrapData?.skills.find((s) => s.command === "/ask"));
   }
 
   async function handleSendMessage(rawMessage: string) {
@@ -185,43 +199,89 @@ export function App() {
       return;
     }
 
-    setSelectedSkill(resolution.skill);
-    if (resolution.skill.id !== selectedSkill.id) {
-      setInfoDialog(buildSkillInfo(resolution.skill));
-    }
+    // Quick actions apply to this turn only.
     await agent.runAgent(resolution.content, resolution.skill, selectedCase, resolution.display);
   }
 
-  async function handleAutoDiagnose() {
-    await handleSendMessage("/auto");
+  async function recordReview(decision: string, checks: boolean[]) {
+    if (!selectedCase) return;
+    const id = selectedCase.id;
+    try {
+      const res = await fetch("/api/cases/" + encodeURIComponent(id) + "/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, checks })
+      });
+      if (!res.ok) throw Error();
+      const { event, status } = await res.json();
+      setEvents((old) => [event, ...old].slice(0, 100));
+      setSelectedCase((old) => (old?.id === id ? { ...old, status } : old));
+      setBootstrapData(
+        (old) => old && { ...old, cases: old.cases.map((c) => (c.id === id ? { ...c, status } : c)) }
+      );
+    } catch {
+      fail("Review could not be saved. Reload to check the latest status.");
+    }
   }
 
   function handleOpenHelp() {
     setInfoDialog(buildHowItWorksInfo());
   }
 
+  if (error)
+    return (
+      <main className="loading-screen" role="alert">
+        {error}
+        <button onClick={() => location.reload()}>Reload</button>
+      </main>
+    );
   if (!bootstrapData || !selectedSkill || !bankingData) {
     return <main className="loading-screen">Loading support copilot...</main>;
   }
 
   return (
-    <main className="app-shell">
-      <Header onOpenHelp={handleOpenHelp} />
-
-      <div className="workspace-grid">
-        <aside className="left-rail">
-          <div className="case-task-column">
-            <CaseQueue
-              cases={bootstrapData.cases}
-              onOpenSourcePath={handleOpenSourcePath}
-              onSelectCase={handleSelectCase}
-              onSelectGeneral={handleSelectGeneral}
-              selectedCase={selectedCase}
-            />
-            <TaskBoard onChangeStatus={handleTaskStatusChange} onOpenTask={handleOpenTask} tasks={tasks} />
-          </div>
-
-          <div className="file-column">
+    <main className={"desk " + (compact ? "compact" : "")}>
+      <header>
+        <b>
+          <Landmark />
+          AusBank
+        </b>
+        <nav>
+          {["Cases", "Records", "Controls", "Analytics", "Settings"].map((name, i) => {
+            const Icon = [Inbox, FolderOpen, ListChecks, ChartColumn, Settings2][i];
+            return (
+              <button aria-current={page === name ? "page" : undefined} key={name} onClick={() => show(name)}>
+                <Icon size={17} />
+                {name}
+              </button>
+            );
+          })}
+        </nav>
+        <button onClick={handleOpenHelp}>
+          <CircleHelp size={16} />
+          {model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline" : "OpenRouter"} · Demo
+        </button>
+      </header>
+      {page === "Analytics" ? (
+        <Analytics data={bootstrapData} tasks={tasks} events={auditEvents} open={handleSelectCase} />
+      ) : page === "Settings" ? (
+        <Settings
+          data={bootstrapData}
+          model={model}
+          compact={compact}
+          toggle={() => {
+            toggle(!compact);
+            localStorage.setItem("compact", String(!compact));
+          }}
+        />
+      ) : page === "Controls" ? (
+        <div className="report">
+          <TaskBoard onChangeStatus={handleTaskStatusChange} onOpenTask={handleOpenTask} tasks={tasks} />
+        </div>
+      ) : page === "Records" ? (
+        <div className="report">
+          <h1>{selectedCase?.id ?? "All records"}</h1>
+          <div className="records">
             <BankDataPanel
               bankingData={bankingData}
               onOpenDocument={handleOpenDocument}
@@ -237,23 +297,57 @@ export function App() {
             />
             <AuditTrail auditEvents={auditEvents} />
           </div>
-        </aside>
-
-        <ChatPanel
-          classification={agent.classification}
-          isRunning={agent.isRunning}
-          messages={agent.messages}
-          onAutoDiagnose={handleAutoDiagnose}
-          onNewChat={agent.clearChat}
-          onSendMessage={handleSendMessage}
-          onSelectSkill={handleSelectSkill}
-          redactions={agent.redactions}
-          selectedCase={selectedCase}
-          selectedSkill={selectedSkill}
-          skills={bootstrapData.skills}
-        />
-      </div>
-
+        </div>
+      ) : (
+        <div className="board">
+          <aside className="queue">
+            <input
+              type="search"
+              aria-label="Find a case"
+              placeholder="Find a case or priority…"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            <CaseQueue
+              cases={bootstrapData.cases.filter((c) =>
+                Object.values(c).join(" ").toLowerCase().includes(query.trim().toLowerCase())
+              )}
+              onOpenSourcePath={handleOpenSourcePath}
+              onSelectCase={handleSelectCase}
+              onSelectGeneral={handleSelectGeneral}
+              selectedCase={selectedCase}
+            />
+          </aside>
+          <ChatPanel
+            key={jobKey}
+            classification={agent.classification}
+            isRunning={agent.isRunning}
+            messages={agent.messages}
+            onNewChat={agent.clearChat}
+            onSendMessage={handleSendMessage}
+            onSelectSkill={setSelectedSkill}
+            redactions={agent.redactions}
+            selectedCase={selectedCase}
+            selectedSkill={selectedSkill}
+            skills={bootstrapData.skills}
+          />
+          <aside className="inspector">
+            {selectedCase && (
+              <Review
+                record={recordReview}
+                key={jobKey}
+                item={selectedCase}
+                busy={agent.isRunning}
+                run={handleSendMessage}
+              />
+            )}
+            <Trace events={agent.audits} />
+            <button className="link" onClick={() => show("Records")}>
+              View evidence and audit history →
+            </button>
+          </aside>
+        </div>
+      )}
       <InfoDialog content={infoDialog} onClose={() => setInfoDialog(undefined)} />
     </main>
   );

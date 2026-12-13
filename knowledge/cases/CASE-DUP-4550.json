@@ -1,0 +1,11 @@
+{
+  "id": "CASE-DUP-4550",
+  "title": "Two matching card entries",
+  "channel": "secure message",
+  "productArea": "cards",
+  "severity": "low",
+  "status": "triage",
+  "summary": "A traveller sees two identical fares in the app.",
+  "safeEvidence": "One pending authorisation and one posted fare. No second settled debit confirmed.",
+  "accountId": "ACC-CRD-7712"
+}

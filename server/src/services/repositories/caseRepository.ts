@@ -1,7 +1,10 @@
 import type { AppDatabase } from "../../models/database.js";
 import type { SupportCase } from "../../models/types.js";
 
-const caseColumns = `id, title, channel, product_area AS productArea, severity, status,
+const caseColumns = `id, title, channel, product_area AS productArea, severity,
+  COALESCE((SELECT substr(event_type,8) FROM audit_events
+    WHERE session_id=support_cases.id AND event_type IN ('review.resolved','review.escalated','review.reopened')
+    ORDER BY rowid DESC LIMIT 1),status) AS status,
   summary, safe_evidence AS safeEvidence, account_id AS accountId, source_path AS sourcePath`;
 
 // Synthetic support cases and their "related case" lookups.
@@ -28,7 +31,7 @@ export function upsertSupportCase(database: AppDatabase, supportCase: SupportCas
 
 export function listSupportCases(database: AppDatabase): SupportCase[] {
   return database
-    .prepare(`SELECT ${caseColumns} FROM support_cases ORDER BY severity DESC, id`)
+    .prepare(`SELECT ${caseColumns} FROM support_cases ORDER BY CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, id`)
     .all() as SupportCase[];
 }
 
@@ -49,7 +52,7 @@ export function listRelatedSupportCases(
 ): SupportCase[] {
   if (!supportCase) {
     return database
-      .prepare(`SELECT ${caseColumns} FROM support_cases ORDER BY severity DESC, id LIMIT ?`)
+      .prepare(`SELECT ${caseColumns} FROM support_cases ORDER BY CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, id LIMIT ?`)
       .all(limit) as SupportCase[];
   }
 

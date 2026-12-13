@@ -5,7 +5,7 @@ A demo banking support app, rebuilt from handwritten notes.
 It is a read-only helper for a made-up bank ("AusBank"). It answers support
 questions, works through sample cases, shows the evidence behind each answer,
 hides sensitive text, and keeps an audit trail. It uses only synthetic data.
-It never moves money, changes records, or touches real customer data.
+It never moves money, changes customer accounts, or touches real customer data. Operators can edit demo documents, track controls and record review decisions.
 
 ## Features
 
@@ -25,7 +25,7 @@ It never moves money, changes records, or touches real customer data.
   and tasks.
 - **Backend** — Node + Express on your own machine. It holds the settings,
   the database, redaction, and model calls.
-- **Model** — OpenRouter for the real path; a built-in offline mode runs the
+- **Model** — Optional ChatGPT plan access or OpenRouter. A built-in offline mode runs the
   demo without a key.
 - **Link** — the browser talks to the server over a token-checked WebSocket on
   localhost. The browser never sees the API key.
@@ -93,6 +93,34 @@ It never moves money, changes records, or touches real customer data.
 The example file sets `ALLOW_MODEL_SIMULATION=true`, so the demo runs offline
 with built-in canned answers — no API key needed.
 
+## Work a case
+
+Search Cases by reference, subject or priority. Select **Analyse case**, inspect
+the evidence in Records and tick the two protocol checks. Resolve routine reviews
+or record an escalation for urgent cases. Reopening keeps the previous decision
+in the audit trail. Drafts and escalations stay in the demo. No messages are sent.
+Rotate the trace and select a node to inspect its timestamp and routing decision.
+The trace shows up to six recent events in the current chat. Records and Analytics
+use up to 100 recent audit entries. Analytics covers the latest 100 transactions
+across all accounts, including pending and disputed entries.
+
+## Connect an eligible ChatGPT plan
+
+Run the demo locally at http://127.0.0.1:5173 with the example offline setting
+enabled. Choose **Settings → Sign in with ChatGPT** and approve plan access.
+Use the same computer and browser for the callback. This single-user demo uses
+[OpenAI public client registration](https://developers.openai.com/siwc/token-sharing-open-source)
+and the Agents SDK with the first listed account model. It uses the Responses API
+directly and grants no shell or Codex workspace tools. Authorisation is optional.
+
+The access token stays in server memory for up to one hour. Sign in again on
+expiry or restart. Disconnect clears the local session. Manage the grant in
+ChatGPT settings. A host ID, issued client ID and subject persist in the ignored
+owner-only file `secrets/plan.json`. Keep this installation private to one user.
+The app sends screened prompts, recent history and synthetic context for eligible
+runs. Detected restricted values, urgent cases, redaction and handoffs run locally.
+Filtering is heuristic. Never use real data. The demo retains local SQLite history.
+
 ## Add an OpenRouter API key (optional)
 
 To use a real model instead of the offline answers:
@@ -132,5 +160,13 @@ to the browser and is gitignored, so it is never committed.
 
 ```bash
 npm test       # unit tests (vitest)
-npm run smoke  # boots the server and runs an end-to-end check
+npm run smoke  # HTTP and WebSocket checks with disposable SQLite
+npm run verify # same checks plus Lean 4.19.0 on PATH (see lean-toolchain)
 ```
+
+
+The verification script translates observed frames and review outcomes into
+Lean examples checked against `verification/Workflow.lean`. The proofs cover
+the abstract routing and review rules. They do not establish correctness of
+arbitrary TypeScript executions or model answers. Provider tests simulate
+OAuth, signed identity tokens and streamed responses without spending plan usage.

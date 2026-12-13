@@ -1,3 +1,4 @@
+import { getPlan } from "../services/chatgpt.js";
 import http from "node:http";
 import { URL } from "node:url";
 import { WebSocketServer } from "ws";
@@ -21,9 +22,14 @@ export function attachWebSocketBridge(
   server: http.Server,
   dependencies: WebSocketBridgeDependencies
 ): WebSocketServer {
-  const webSocketServer = new WebSocketServer({ noServer: true });
+  const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 16384 });
 
   server.on("upgrade", (request, socket, head) => {
+    if (
+      !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(request.headers.host ?? "") ||
+      (request.headers.origin && request.headers.origin !== "http://" + request.headers.host)
+    )
+      return socket.destroy();
     const requestUrl = new URL(request.url ?? "", `http://${request.headers.host ?? "127.0.0.1"}`);
 
     if (requestUrl.pathname !== "/ws") {
@@ -46,28 +52,37 @@ export function attachWebSocketBridge(
     });
   });
 
-  webSocketServer.on("connection", (webSocket) => {
-    const rateLimit = createRateLimit();
+  const rateLimit = createRateLimit();
+  webSocketServer.on("connection", (webSocket, request) => {
+    let busy = false;
     logger.info("ws.connected", {});
 
     webSocket.on("message", async (rawMessage) => {
       try {
-        if (!rateLimit.take()) {
+        if (busy || !rateLimit.take()) {
           logger.warn("ws.rateLimited", {});
           webSocket.send(JSON.stringify({ type: "error", message: "Rate limit exceeded." }));
           return;
         }
 
+        busy = true;
         const frame = parseInboundFrame(rawMessage.toString("utf8"));
         logger.info("ws.agentRun", { skillId: frame.skillId, caseId: frame.caseId });
 
-        for await (const agentFrame of runAgent(dependencies.database, dependencies.settings, frame)) {
+        for await (const agentFrame of runAgent(
+          dependencies.database,
+          dependencies.settings,
+          frame,
+          getPlan(request.headers.cookie)
+        )) {
           webSocket.send(JSON.stringify(agentFrame));
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Unknown WebSocket error";
+        const message = "Could not run this request. Check the input and provider in Settings.";
         logger.error("ws.error", { errorMessage: message });
         webSocket.send(JSON.stringify({ type: "error", message }));
+      } finally {
+        busy = false;
       }
     });
   });

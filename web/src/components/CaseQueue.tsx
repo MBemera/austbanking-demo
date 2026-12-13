@@ -9,7 +9,13 @@ type CaseQueueProps = {
   onOpenSourcePath: (sourcePath: string) => Promise<void>;
 };
 
-export function CaseQueue({ cases, selectedCase, onOpenSourcePath, onSelectCase, onSelectGeneral }: CaseQueueProps) {
+export function CaseQueue({
+  cases,
+  selectedCase,
+  onOpenSourcePath,
+  onSelectCase,
+  onSelectGeneral
+}: CaseQueueProps) {
   return (
     <section className="panel case-panel">
       <div className="panel-heading">
@@ -41,6 +47,7 @@ export function CaseQueue({ cases, selectedCase, onOpenSourcePath, onSelectCase,
             <span className="case-body">
               <strong>{supportCase.id}</strong>
               <small>{supportCase.title}</small>
+              {["resolved", "escalated"].includes(supportCase.status) && <strong>✓ {supportCase.status}</strong>}
             </span>
           </button>
         ))}
@@ -75,7 +82,11 @@ export function CaseQueue({ cases, selectedCase, onOpenSourcePath, onSelectCase,
             </div>
           </dl>
           <p className="safe-evidence">{selectedCase.safeEvidence}</p>
-          <button className="source-button" onClick={() => onOpenSourcePath(selectedCase.sourcePath)} type="button">
+          <button
+            className="source-button"
+            onClick={() => onOpenSourcePath(selectedCase.sourcePath)}
+            type="button"
+          >
             <FileJson size={15} />
             {selectedCase.sourcePath}
           </button>

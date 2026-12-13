@@ -1,5 +1,6 @@
-import { Bot, PlusCircle, Send } from "lucide-react";
-import { FormEvent, KeyboardEvent, useState } from "react";
+import { Orb } from "./Workbench";
+import { PlusCircle, Send } from "lucide-react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { ChatMessage, Skill, SupportCase } from "../lib/types";
 import { FormattedResponse } from "./FormattedResponse";
 
@@ -11,7 +12,6 @@ type ChatPanelProps = {
   selectedCase?: SupportCase;
   selectedSkill: Skill;
   skills: Skill[];
-  onAutoDiagnose: () => Promise<void>;
   onNewChat: () => void;
   onSendMessage: (message: string) => Promise<void>;
   onSelectSkill: (skill: Skill) => void;
@@ -25,12 +25,15 @@ export function ChatPanel({
   selectedCase,
   selectedSkill,
   skills = [selectedSkill],
-  onAutoDiagnose,
   onNewChat,
   onSendMessage,
   onSelectSkill
 }: ChatPanelProps) {
-  const [message, setMessage] = useState("Customer sees a PayID name mismatch before sending an NPP payment.");
+  const [message, setMessage] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [messages]);
   const availableSkills = skills.length > 0 ? skills : [selectedSkill];
 
   async function submitMessage() {
@@ -49,7 +52,7 @@ export function ChatPanel({
   }
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (!event.nativeEvent.isComposing && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       void submitMessage();
     }
@@ -69,11 +72,11 @@ export function ChatPanel({
     <section className="panel chat-panel">
       <div className="panel-heading chat-heading">
         <div>
-          <h2>Copilot</h2>
+          <h2>Support agent</h2>
           <p>{selectedCase ? `${selectedCase.id} · ${selectedCase.productArea}` : "General business Q&A"}</p>
         </div>
         <div className="chat-heading-actions">
-          <span className="chat-classification">{classification}</span>
+          <span className="chat-classification">{messages.length ? classification : ""}</span>
           <button
             className="new-chat-button"
             disabled={isRunning || messages.length === 0}
@@ -86,6 +89,50 @@ export function ChatPanel({
           </button>
         </div>
       </div>
+
+      <div ref={list} className="message-list" aria-live="polite">
+        {messages.length === 0 ? (
+          <div className="empty-state">
+            <Orb />
+            <strong>{selectedCase?.title ?? "How can I help?"}</strong>
+            <span>{selectedCase?.summary ?? "Ask about AusBank products, controls or results."}</span>
+            <div className="suggest">
+              {(selectedCase
+                ? [
+                    ["Analyse case", "/auto"],
+                    ["Check risk", "/risk"],
+                    ["Draft note", "/investigate"]
+                  ]
+                : [["Business overview", "/ask Describe AusBank business results"]]
+              ).map(([label, prompt]) => (
+                <button key={label} disabled={isRunning} onClick={() => onSendMessage(prompt)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((chatMessage, index) => {
+            const isStreamingAssistant =
+              isRunning && chatMessage.role === "assistant" && index === messages.length - 1;
+
+            return (
+              <article className={`message ${chatMessage.role}`} key={chatMessage.id}>
+                <span>{chatMessage.role === "user" ? "You" : "AusBank agent"}</span>
+                {chatMessage.role === "assistant" ? (
+                  <FormattedResponse content={chatMessage.content} isStreaming={isStreamingAssistant} />
+                ) : (
+                  <p>{chatMessage.content}</p>
+                )}
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      {redactions.length > 0 && (
+        <p className="redaction-note">Redacted before analysis: {redactions.join(", ")}</p>
+      )}
 
       <div className="command-toolbar">
         <label htmlFor="command-select">Command</label>
@@ -102,56 +149,18 @@ export function ChatPanel({
         </select>
       </div>
 
-      <div className="message-list" aria-live="polite">
-        {messages.length === 0 ? (
-          <div className="empty-state">
-            <strong>{selectedSkill.name}</strong>
-            <span>{selectedSkill.description}</span>
-          </div>
-        ) : (
-          messages.map((chatMessage, index) => {
-            const isStreamingAssistant =
-              isRunning && chatMessage.role === "assistant" && index === messages.length - 1;
-
-            return (
-              <article className={`message ${chatMessage.role}`} key={chatMessage.id}>
-                <span>{chatMessage.role}</span>
-                {chatMessage.role === "assistant" ? (
-                  <FormattedResponse content={chatMessage.content} isStreaming={isStreamingAssistant} />
-                ) : (
-                  <p>{chatMessage.content}</p>
-                )}
-              </article>
-            );
-          })
-        )}
-      </div>
-
-      {redactions.length > 0 && (
-        <p className="redaction-note">Redacted before analysis: {redactions.join(", ")}</p>
-      )}
-
       <form className="composer" onSubmit={handleSubmit}>
         <textarea
           aria-label="Support prompt"
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={handleComposerKeyDown}
-          placeholder={`Type a message or /command, then press Enter to send (Shift+Enter for a new line). Active command: ${selectedSkill.command}`}
+          maxLength={12000}
+          placeholder="Ask the agent… Use synthetic details only."
           value={message}
         />
         <button disabled={isRunning || !message.trim()} type="submit" title="Send to copilot">
           <Send size={18} />
           Send
-        </button>
-        <button
-          className="secondary-action"
-          disabled={isRunning || !selectedCase}
-          onClick={onAutoDiagnose}
-          title="Diagnose selected case from the local database"
-          type="button"
-        >
-          <Bot size={18} />
-          Auto
         </button>
       </form>
     </section>

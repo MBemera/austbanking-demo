@@ -1,3 +1,6 @@
+import { mountPlan } from "../services/chatgpt.js";
+import { protocol } from "../services/protocol.js";
+import { insertAuditEvent, listRecentAuditEvents } from "../services/repository.js";
 import express from "express";
 import { z } from "zod";
 import type { AppSettings } from "../config/settings.js";
@@ -34,6 +37,14 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
   const app = express();
 
   app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    if (
+      !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(req.headers.host ?? "") ||
+      (req.headers.origin && req.headers.origin !== "http://" + req.headers.host)
+    )
+      return void res.sendStatus(403);
+    next();
+  });
   app.use(logRequest);
   app.use(express.json({ limit: "256kb" }));
   app.use("/api", (_request, response, next) => {
@@ -42,6 +53,7 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
     next();
   });
 
+  mountPlan(app);
   app.get("/api/health", (_request, response) => {
     response.json({
       database: "ready",
@@ -69,7 +81,7 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
 
     response.json({
       articles,
-      auditEvents: [],
+      auditEvents: listRecentAuditEvents(dependencies.database, 100),
       cases: listSupportCases(dependencies.database).map(toCaseSummary),
       model: {
         name: dependencies.settings.openRouterModel,
@@ -100,7 +112,34 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
       return;
     }
 
-    response.json(supportCase);
+    response.json({ ...supportCase, protocol: protocol(supportCase) });
+  });
+
+  // Append operator decisions separately so reseeding cannot overwrite them.
+  app.post("/api/cases/:caseId/review", (req, res) => {
+    const item = getSupportCase(dependencies.database, req.params.caseId);
+    if (!item) return void res.sendStatus(404);
+    const review = z
+      .object({ decision: z.enum(["resolved", "escalated", "reopened"]), checks: z.array(z.boolean()) })
+      .safeParse(req.body);
+    if (!review.success) return void res.sendStatus(400);
+    const { decision, checks } = review.data;
+    const closed = ["resolved", "escalated"].includes(item.status);
+    const policy = protocol(item);
+    if (
+      closed !== (decision === "reopened") ||
+      (decision === "resolved" && policy.urgent) ||
+      (decision !== "reopened" && (checks.length !== policy.steps.length || !checks.every(Boolean)))
+    )
+      return void res.sendStatus(409);
+    const event = insertAuditEvent(
+      dependencies.database,
+      item.id,
+      "review." + decision,
+      item.id + " · " + policy.owner,
+      []
+    );
+    res.json({ event, status: decision });
   });
 
   app.get("/api/banking", (request, response) => {
@@ -230,7 +269,7 @@ function handleRequestError(
     path: request.path,
     status,
     errorName: error instanceof Error ? error.name : "unknown",
-    errorMessage: error instanceof Error ? error.message : String(error)
+    errorMessage: "Request failed"
   });
 
   if (response.headersSent) {

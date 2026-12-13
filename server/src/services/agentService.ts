@@ -4,7 +4,9 @@ import type { AuditEvent, KnowledgeArticle } from "../models/types.js";
 import { classifySupportText, redactSensitiveText } from "../utils/security.js";
 import { buildDiagnosticContext } from "./diagnosticContext.js";
 import { searchKnowledgeArticles } from "./knowledgeSearch.js";
-import { streamModelResponse } from "./openRouterClient.js";
+import { getPlan, planAnswer } from "./chatgpt.js";
+import { localReason, protocol } from "./protocol.js";
+import { buildMessages, streamModelResponse } from "./openRouterClient.js";
 import {
   ensureSession,
   getSkill,
@@ -50,6 +52,7 @@ export type AgentFrame =
     };
 
 export type AgentRequest = {
+  usePlan?: boolean;
   caseId?: string;
   content: string;
   sessionId?: string;
@@ -59,7 +62,8 @@ export type AgentRequest = {
 export async function* runAgent(
   database: AppDatabase,
   settings: AppSettings,
-  request: AgentRequest
+  request: AgentRequest,
+  plan?: ReturnType<typeof getPlan>
 ): AsyncGenerator<AgentFrame> {
   const skill = getSkill(database, request.skillId);
 
@@ -68,8 +72,20 @@ export async function* runAgent(
     return;
   }
 
-  const sessionId = ensureSession(database, request.sessionId, skill.name);
   const supportCase = getSupportCase(database, request.caseId);
+  if ((request.caseId || skill.command === "/auto") && !supportCase) {
+    yield { type: "error", message: "Select a valid case first." };
+    return;
+  }
+  const contextKey = (supportCase?.id ?? "General") + " · " + (request.usePlan ? "ChatGPT" : "Default");
+  if (
+    request.sessionId &&
+    !database.prepare("SELECT id FROM sessions WHERE id=? AND title=?").get(request.sessionId, contextKey)
+  ) {
+    yield { type: "error", message: "Conversation changed. Start a new chat." };
+    return;
+  }
+  const sessionId = ensureSession(database, request.sessionId, contextKey);
   const classification = classifySupportText(request.content);
   const { redactedText, redactions } = redactSensitiveText(request.content);
   const articles = searchKnowledgeArticles(database, redactedText, supportCase);
@@ -79,13 +95,19 @@ export async function* runAgent(
   const diagnosticContext = buildDiagnosticContext(database, supportCase, workflowSteps);
   const priorMessages = listSessionMessages(database, sessionId, historyMessageLimit);
 
-  insertMessage(database, sessionId, "user", redactedText);
+  const safetyFlag = /\b(?:scam|fraud|unauthorised|unauthorized|stolen|compromised)\b/i.test(redactedText);
+  const reason =
+    localReason(skill.command, classification === "restricted", redactions.length > 0, supportCase) ??
+    (safetyFlag ? "Specialist review" : undefined);
+  const route = reason ?? (request.usePlan ? "ChatGPT" : settings.openRouterApiKey ? "OpenRouter" : "Offline");
+  const tag = (supportCase?.id ?? "General") + " · " + skill.command;
+  insertMessage(database, sessionId, "user", reason ? "[Local review]" : redactedText);
 
   const startEvent = insertAuditEvent(
     database,
     sessionId,
     "agent.started",
-    `${skill.command} started with ${classification} data`,
+    tag + " · " + classification,
     articleIds
   );
 
@@ -99,9 +121,24 @@ export async function* runAgent(
   yield { type: "evidence", articles: articles.map(toPublicKnowledgeArticle) };
   yield { type: "audit", event: startEvent };
 
-  let assistantContent = "";
-
-  for await (const token of streamModelResponse(settings, {
+  yield {
+    type: "audit",
+    event: insertAuditEvent(
+      database,
+      sessionId,
+      "agent.routed",
+      route + " · " + articleIds.length + " sources",
+      articleIds
+    )
+  };
+  diagnosticContext.relatedCases = [];
+  diagnosticContext.documents = diagnosticContext.documents.filter(
+    (d) => supportCase && d.caseId === supportCase.id
+  );
+  diagnosticContext.transactions = diagnosticContext.transactions.filter(
+    (t) => supportCase && t.caseId === supportCase.id
+  );
+  const input = {
     articles,
     classification,
     priorMessages,
@@ -111,20 +148,63 @@ export async function* runAgent(
     skill,
     supportCase,
     workflowSteps
-  })) {
-    assistantContent += token;
-    yield { type: "delta", content: token };
+  };
+  let answer = "";
+  try {
+    if (skill.command === "/redact") {
+      answer =
+        redactedText.startsWith("Redact sensitive values from the selected case") && supportCase
+          ? supportCase.safeEvidence
+          : redactedText;
+    } else if (reason === "Sensitive input") {
+      answer = "Kept on this device. Remove sensitive details and ask again with masked references only.";
+    } else if (safetyFlag && (!supportCase || !protocol(supportCase).urgent)) {
+      answer =
+        "Urgent human review — Fraud response. Pause the payment discussion and verify the report through an independent channel. No action taken.";
+    } else if (supportCase && (reason || (!request.usePlan && !settings.openRouterApiKey))) {
+      const { owner, steps, urgent } = protocol(supportCase);
+      const heading =
+        skill.command === "/handoff"
+          ? "Handoff draft"
+          : skill.command === "/risk"
+            ? "Risk review"
+            : skill.command === "/investigate"
+              ? "Investigation note"
+              : "Case assessment";
+      answer = [
+        heading + " — " + supportCase.id,
+        supportCase.summary,
+        "Evidence",
+        supportCase.safeEvidence,
+        "Next steps",
+        ...steps.map((step, i) => i + 1 + ". " + step),
+        (urgent ? "Urgent human review" : "Escalation team") + " — " + owner + ". No action taken.",
+        "Sources · " + articleIds.join(", ")
+      ].join("\n");
+    } else if (reason) {
+      answer =
+        "Handoff draft · Support review\n" + redactedText + "\nVerify the masked evidence before taking action.";
+    } else {
+      if (request.usePlan && !plan) throw Error();
+      const tokens =
+        request.usePlan && plan ? planAnswer(plan, buildMessages(input)) : streamModelResponse(settings, input);
+      for await (const token of tokens) answer += token;
+    }
+    if (!answer.trim()) throw Error();
+  } catch {
+    yield {
+      type: "audit",
+      event: insertAuditEvent(database, sessionId, "agent.failed", tag + " · provider unavailable", articleIds)
+    };
+    yield { type: "error", message: "Check your connection in Settings and retry." };
+    return;
   }
+  // Screen across token boundaries before returning any output.
+  const assistantContent = redactSensitiveText(answer).redactedText;
+  insertMessage(database, sessionId, "assistant", reason ? "[Local result]" : assistantContent);
+  for (const content of assistantContent.match(/[\s\S]{1,120}/gu) ?? []) yield { type: "delta", content };
 
-  insertMessage(database, sessionId, "assistant", assistantContent);
-
-  const completeEvent = insertAuditEvent(
-    database,
-    sessionId,
-    "agent.completed",
-    `${skill.command} completed with ${articleIds.length} cited article(s)`,
-    articleIds
-  );
+  const completeEvent = insertAuditEvent(database, sessionId, "agent.completed", tag + " · " + route, articleIds);
 
   yield { type: "audit", event: completeEvent };
   yield { type: "done", content: assistantContent, sessionId };
