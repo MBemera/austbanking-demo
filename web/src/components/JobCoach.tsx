@@ -14,7 +14,7 @@ export function JobCoach({ progress: p, save, close, startWork }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [feedback, tell] = useState("");
   const [opened, read] = useState(false);
-  const [draft, drafted] = useState(false);
+  const [draft, drafted] = useState("");
   const [point, select] = useState("started");
   const [title, hint] = lessons[p.step];
   const index = steps.indexOf(p.step);
@@ -36,7 +36,7 @@ export function JobCoach({ progress: p, save, close, startWork }: Props) {
   function next() {
     tell("");
     read(false);
-    drafted(false);
+    drafted("");
     select("started");
     save(mark(p, true));
   }
@@ -214,19 +214,12 @@ export function JobCoach({ progress: p, save, close, startWork }: Props) {
         )}
         {p.step === "Escalate" && (
           <>
-            {draft && (
-              <div className="trainNotes" role="status">
-                <b>Draft · Fraud response</b>Card ending 7712. Customer disputes A$184.22 on 2 July at
-                DIGITAL-GOODS-INTL. Possible credential exposure. Please review urgently.
-              </div>
-            )}
             <Review
               item={card}
               busy={false}
-              run={() => {
-                drafted(true);
-                tell("");
-              }}
+              note={draft}
+              edit={drafted}
+              back={close}
               record={async () => {
                 if (draft) next();
                 else miss("Draft the handoff first. Compare the note with the intake, then confirm both checks.");

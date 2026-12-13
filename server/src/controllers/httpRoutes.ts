@@ -1,3 +1,4 @@
+import { redactSensitiveText } from "../utils/security.js";
 import { filterSchema, listRuns, readRun } from "../services/runLog.js";
 import { mountPlan } from "../services/chatgpt.js";
 import { protocol } from "../services/protocol.js";
@@ -96,6 +97,7 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
       auditEvents: listRecentAuditEvents(dependencies.database, 100),
       cases: listSupportCases(dependencies.database).map(toCaseSummary),
       model: {
+        localChat: dependencies.settings.localChat,
         name: dependencies.settings.openRouterModel,
         provider: "OpenRouter",
         simulation: dependencies.settings.allowModelSimulation && !dependencies.settings.openRouterApiKey,
@@ -124,7 +126,13 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
       return;
     }
 
-    response.json({ ...supportCase, protocol: protocol(supportCase) });
+    const approval = dependencies.database.prepare(`
+      SELECT n.note, a.created_at AS signedAt FROM audit_events a
+      LEFT JOIN signed_notes n ON n.event_id = a.id
+      WHERE a.session_id = ? AND a.event_type IN ('review.resolved','review.escalated','review.reopened')
+      ORDER BY a.rowid DESC LIMIT 1
+    `).get(supportCase.id);
+    response.json({ ...supportCase, protocol: protocol(supportCase), approval: approval?.note ? approval : undefined });
   });
 
   // Append operator decisions separately so reseeding cannot overwrite them.
@@ -132,10 +140,12 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
     const item = getSupportCase(dependencies.database, req.params.caseId);
     if (!item) return void res.sendStatus(404);
     const review = z
-      .object({ decision: z.enum(["resolved", "escalated", "reopened"]), checks: z.array(z.boolean()) })
+      .object({ decision: z.enum(["resolved", "escalated", "reopened"]), checks: z.array(z.boolean()), note: z.string().max(8000).optional() })
       .safeParse(req.body);
     if (!review.success) return void res.sendStatus(400);
-    const { decision, checks } = review.data;
+    const { decision, checks, note } = review.data;
+    if (decision !== "reopened" && (!note?.trim() || redactSensitiveText(note).redactions.length))
+      return void res.status(400).json({ error: "Use a non-empty note with masked details only." });
     const closed = ["resolved", "escalated"].includes(item.status);
     const policy = protocol(item);
     if (
@@ -144,14 +154,18 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
       (decision !== "reopened" && (checks.length !== policy.steps.length || !checks.every(Boolean)))
     )
       return void res.sendStatus(409);
-    const event = insertAuditEvent(
-      dependencies.database,
-      item.id,
-      "review." + decision,
-      item.id + " · " + policy.owner,
-      []
-    );
-    res.json({ event, status: decision });
+    const db = dependencies.database;
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const event = insertAuditEvent(db, item.id, "review." + decision, item.id + " · " + policy.owner, []);
+      const approval = decision === "reopened" ? undefined : { note: note!, signedAt: event.createdAt };
+      if (approval) db.prepare("INSERT INTO signed_notes (event_id, note) VALUES (?, ?)").run(event.id, approval.note);
+      db.exec("COMMIT");
+      res.json({ event, status: decision, approval });
+    } catch (error) {
+      if (db.isTransaction) db.exec("ROLLBACK");
+      throw error;
+    }
   });
 
   app.get("/api/banking", (request, response) => {

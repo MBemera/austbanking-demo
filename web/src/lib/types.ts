@@ -21,6 +21,7 @@ export type KnowledgeArticle = KnowledgeArticleSummary & {
 };
 
 export type SupportCase = {
+  approval?: { note: string; signedAt: string };
   protocol?: { owner: string; steps: string[]; urgent: boolean };
   id: string;
   title: string;
@@ -136,6 +137,7 @@ export type BootstrapData = {
   model: {
     name: string;
     provider: string;
+    localChat?: boolean;
     simulation: boolean;
     zdr: boolean;
   };
@@ -178,6 +180,7 @@ export type AgentFrame =
     }
   | {
       type: "done";
+      draft?: string;
       content: string;
       sessionId: string;
     }

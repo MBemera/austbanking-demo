@@ -1,3 +1,4 @@
+import { prepareNote, reviseNote } from "../lib/caseNote";
 import { useState, useEffect } from "react";
 import { ArrowUpRight, ShieldCheck, RotateCcw } from "lucide-react";
 import type {
@@ -11,7 +12,7 @@ import type {
 
 export function Review({
   item,
-  run,
+  note, edit, back, prepare, suggestion, clearSuggestion,
   busy,
   progress,
   record
@@ -19,23 +20,74 @@ export function Review({
   progress?: { checks: boolean[]; set: (checks: boolean[]) => void };
   record: (status: string, checks: boolean[]) => Promise<void>;
   item: SupportCase;
-  run: (text: string) => void;
+  note: string;
+  prepare?: () => void;
+  suggestion?: string;
+  clearSuggestion?: () => void;
+  edit: (text: string) => void;
+  back: () => void;
   busy: boolean;
 }) {
   const [local, setLocal] = useState<boolean[]>([]);
   const { checks, set } = progress ?? { checks: local, set: setLocal };
   const [saving, save] = useState(false);
+  const [instruction, ask] = useState("");
+  const [manualProposal, setManualProposal] = useState<string>();
+  const proposal = suggestion ?? manualProposal;
+  function suggest(value?: string) {
+    clearSuggestion?.();
+    setManualProposal(value);
+  }
+  const [error, warn] = useState("");
   const closed = ["escalated", "resolved"].includes(item.status);
   const p = item.protocol;
   if (!p) return null;
   return (
     <section className="panel review">
-      <div className="kicker">
-        <ShieldCheck size={16} />
-        {p.urgent ? "Urgent review" : "Review plan"}
+      <div className="between">
+        <div className="kicker"><ShieldCheck size={16} />{closed ? "Signed off" : "Your review"}</div>
+        <button className="backChat" onClick={back}>Back to chat</button>
       </div>
-      <h2>{p.owner}</h2>
+      <h2>{item.title}</h2>
       <p>{item.safeEvidence}</p>
+      {closed ? (
+        <div className="signedNote">{item.approval?.note ?? "Previously reviewed"}
+          {item.approval && <small>Signed off {new Date(item.approval.signedAt).toLocaleString()}</small>}
+        </div>
+      ) : (
+        <div className="noteEditor">
+          <strong>Case note</strong>
+          <textarea aria-label="Case note" placeholder="Write your note or let the agent prepare it…" maxLength={8000}
+            value={note} disabled={busy || saving || proposal !== undefined}
+            onChange={e => { edit(e.target.value); warn(""); }} />
+          {!note.trim() ? <button className="solid" disabled={busy} onClick={prepare ?? (() => edit(prepareNote(item)))}>{busy ? "Checking records…" : "Handle this case"}</button>
+          : proposal !== undefined ? (
+            <div className="proposal">
+              <strong>Suggested revision</strong>
+              <p>{proposal}</p>
+              <button className="solid" onClick={() => { edit(proposal); suggest(undefined); ask(""); }}>Use revision</button>
+              <button onClick={() => { suggest(undefined); ask(""); }}>Keep original</button>
+            </div>
+          ) : (
+            <form onSubmit={e => {
+              e.preventDefault();
+              const next = reviseNote(note, instruction, item);
+              if (!next || next === note || next.length > 8000) {
+                warn("Try “make it shorter”, “use bullets”, “add …” or “replace X with Y”. You can also edit the note directly.");
+                return;
+              }
+              warn("");
+              suggest(next);
+            }}>
+              <input aria-label="Ask for changes" maxLength={500} disabled={saving} value={instruction}
+                onChange={e => { ask(e.target.value); warn(""); }} placeholder="Ask for changes, e.g. “Make it shorter”" />
+              <button disabled={saving || !instruction.trim()}>Suggest edits</button>
+            </form>
+          )}
+        </div>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <strong>{p.urgent ? "Urgent referral" : "Review"} · {p.owner}</strong>
       {p.steps.map((step, i) => (
         <label key={step}>
           <input
@@ -47,23 +99,24 @@ export function Review({
           {step}
         </label>
       ))}
-      <button className="solid" disabled={busy} onClick={() => run("/handoff")}>
-        Draft handoff <ArrowUpRight size={16} />
-      </button>
       <button
-        className="link"
-        disabled={busy || saving || (!closed && checks.filter(Boolean).length !== p.steps.length)}
+        className="solid"
+        disabled={busy || saving || (!closed && (!note.trim() || note.length > 8000 || !!instruction.trim() || proposal !== undefined || checks.filter(Boolean).length !== p.steps.length))}
         onClick={async () => {
           save(true);
           try {
             await record(closed ? "reopened" : p.urgent ? "escalated" : "resolved", checks);
+            if (closed && item.approval) edit(item.approval.note);
+            warn("");
             set([]);
+          } catch (err) {
+            warn(err instanceof Error ? err.message : "Could not save your review.");
           } finally {
             save(false);
           }
         }}
       >
-        {closed ? "Reopen review" : p.urgent ? "Record escalation" : "Resolve review"}
+        {closed ? "Reopen review" : p.urgent ? "Sign off and escalate" : "Sign off and resolve"}
       </button>
       <small>
         {closed ? item.status : checks.filter(Boolean).length + " of " + p.steps.length + " reviewed"} · Demo only.
@@ -319,7 +372,7 @@ export function Settings({
             <input type="checkbox" checked={compact} onChange={toggle} />
             Compact case list
           </label>
-          <p>Default provider · {data.model.simulation ? "Offline simulation" : data.model.name}</p>
+          <p>Default provider · {data.model.simulation ? (data.model.localChat ? "Local chat" : "Offline simulation") : data.model.name}</p>
           <p>Local bridge · {data.security.bridge}</p>
           <p>Demo only. Use synthetic data. Agents cannot change accounts or send payments.</p>
         </section>

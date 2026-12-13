@@ -216,3 +216,14 @@ Lean examples checked against `verification/Workflow.lean`. The proofs cover
 the abstract routing and review rules. They do not establish correctness of
 arbitrary TypeScript executions or model answers. Provider tests simulate
 OAuth, signed identity tokens and streamed responses without spending plan usage.
+
+### Optional offline chat on Linux x64
+
+For local conversations, install the CPU runtime under `~/.local/share/ausbank-chat` with
+`npm install --prefix "$HOME/.local/share/ausbank-chat" --ignore-scripts node-llama-cpp@3.22.4 @node-llama-cpp/linux-x64@3.22.4`.
+Save Qwen's Qwen2.5-1.5B-Instruct-GGUF Q4_K_M file there as `qwen.gguf`
+(SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`).
+Set `LOCAL_CHAT=true` alongside `ALLOW_MODEL_SIMULATION=true` in `secrets/settings.env` and restart the API.
+With no connected provider, Ask uses the local model and case facts. Other skills retain their demo workflows.
+The local model sees up to three recent turns in the same chat. It can make mistakes. Check statements
+against the evidence before signing off. Use synthetic data only.

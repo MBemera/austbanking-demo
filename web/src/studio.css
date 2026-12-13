@@ -942,3 +942,66 @@
 .sideScroll[hidden] {
   display: none !important;
 }
+
+/* Keep the active case in view while switching between chat and review. */
+.desk header .toolsMenu {
+  width: auto;
+  background: white;
+  font: 500 13px "Inter Variable", sans-serif;
+  color: #55546a;
+  border: 0;
+  padding: 9px;
+  cursor: pointer;
+}
+.desk .ticket strong { font-size: 14px; line-height: 1.4; }
+@media (min-width: 991px) {
+  .desk .board {
+    grid-template-columns: clamp(290px, 24vw, 360px) minmax(0, 1fr);
+  }
+  .desk .board:not([data-pane="Review"]) .inspector,
+  .desk .board[data-pane="Review"] .conversation { display: none; }
+  .desk .board .inspector { grid-column: 2; border: 0; }
+  .inspector > .sideScroll, .inspector > .sideNav {
+    width: min(100%, 800px);
+    margin-inline: auto;
+  }
+  .desk .welcomeAI .agentArt { max-height: 100px; }
+}
+@media (max-width: 990px) {
+  .desk header .desktopReview { display: none; }
+}
+
+.noteEditor, .proposal, .signedNote {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.noteEditor textarea, .noteEditor input {
+  color: var(--text);
+  font: 14px/1.55 "Inter Variable", sans-serif;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+}
+.noteEditor textarea { min-height: 170px; resize: vertical; field-sizing: content; }
+.noteEditor form { display: flex; gap: 8px; flex-wrap: wrap; }
+.noteEditor form input { flex: 1 1 210px; }
+.desk .noteEditor button:not(.solid), .desk .backChat, .desk .useAnswer {
+  color: var(--accent);
+  padding: 9px 12px;
+  background: var(--accent-soft);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.desk .useAnswer { display: inline-flex; align-items: center; gap: 6px; margin-block: 12px; }
+.signedNote, .proposal p { white-space: pre-wrap; line-height: 1.55; }
+.proposal { background: var(--accent-soft); }
+.review button:disabled { opacity: .5; }
+.desk .review [role="alert"] { color: #a22b40; }

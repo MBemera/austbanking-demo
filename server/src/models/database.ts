@@ -17,6 +17,11 @@ export function migrateDatabase(database: AppDatabase): void {
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
+    CREATE TABLE IF NOT EXISTS signed_notes (
+      event_id TEXT PRIMARY KEY REFERENCES audit_events(id),
+      note TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS skills (
       id TEXT PRIMARY KEY,
       command TEXT NOT NULL UNIQUE,

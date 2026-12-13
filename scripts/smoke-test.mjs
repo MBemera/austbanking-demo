@@ -77,7 +77,7 @@ function runAgentOverWebSocket(token, startFrame) {
     const timer = setTimeout(() => {
       socket.close();
       resolve(frames);
-    }, 15000);
+    }, startFrame.skillId === "skill-ask" ? 60000 : 15000);
 
     socket.on("open", () => {
       socket.send(JSON.stringify(startFrame));
@@ -174,16 +174,18 @@ async function main() {
       /AusBank/.test(generalAnswer) && /business/i.test(generalAnswer)
     );
 
-    async function review(id, decision, checks) {
+    async function review(id, decision, checks, note = "Checked the masked case evidence.") {
       return (
         await fetch(base + "/api/cases/" + id + "/review", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ decision, checks })
+          body: JSON.stringify({ decision, checks, note })
         })
       ).status;
     }
     const both = [true, true];
+    check("empty note rejected", (await review("CASE-DUP-4550", "resolved", both, " ")) === 400);
+    check("sensitive note rejected", (await review("CASE-DUP-4550", "resolved", both, "PIN 1234")) === 400);
     check("incomplete review rejected", (await review("CASE-DUP-4550", "resolved", [true, false])) === 409);
     check("urgent closure blocked", (await review("CASE-CARD-7712", "resolved", both)) === 409);
     check("urgent escalation recorded", (await review("CASE-CARD-7712", "escalated", both)) === 200);
@@ -192,6 +194,7 @@ async function main() {
       "resolution survives reload",
       (await readJson(base + "/api/cases/CASE-DUP-4550")).body.status === "resolved"
     );
+    check("approved note survives reload", (await readJson(base + "/api/cases/CASE-DUP-4550")).body.approval?.note === "Checked the masked case evidence.");
     check("duplicate blocked", (await review("CASE-DUP-4550", "resolved", both)) === 409);
     check("can reopen", (await review("CASE-DUP-4550", "reopened", [])) === 200);
     const proofs = [fs.readFileSync("verification/Workflow.lean", "utf8")];

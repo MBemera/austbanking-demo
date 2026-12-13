@@ -10,7 +10,7 @@ import {
   GitBranch,
   Globe,
   MessageSquarePlus,
-  ScanSearch,
+
   ShieldCheck,
   Sparkles,
   SquareSlash
@@ -20,6 +20,8 @@ import { FormattedResponse } from "./FormattedResponse";
 import { AgentVisual } from "./AgentVisual";
 
 type Props = {
+  openDraft: (answer?: string) => void;
+  hasNote: boolean;
   hint?: React.ReactNode;
   coach: () => void;
   provider: string;
@@ -38,11 +40,6 @@ type Props = {
   onSendMessage: (message: string) => Promise<void>;
   onSelectSkill: (skill: Skill) => void;
 };
-const actions = [
-  { name: "Analyse case", command: "/auto", Icon: ScanSearch },
-  { name: "Check risk", command: "/risk", Icon: ShieldCheck },
-  { name: "Draft note", command: "/investigate", Icon: FilePenLine }
-];
 function AnswerTools({
   item,
   inspect,
@@ -101,7 +98,7 @@ function AnswerTools({
 }
 export function ChatPanel({
   hint,
-  coach,
+  coach, openDraft, hasNote,
   message,
   setMessage,
   inspect,
@@ -162,6 +159,20 @@ export function ChatPanel({
     void send(text);
   }
   const inCase = !!item;
+  const actions = [
+    { name: item?.approval ? "View signed note" : hasNote ? "Review my draft" : "Handle this case", command: "draft", Icon: FilePenLine },
+    { name: "Talk it through", command: "talk", Icon: Sparkles },
+    { name: "Check risk", command: "/risk", Icon: ShieldCheck }
+  ];
+  function act(command: string) {
+    if (command === "draft") return openDraft();
+    if (command === "talk") {
+      if (!message) setMessage("What should I check first?");
+      field.current?.focus();
+      return;
+    }
+    void send(command);
+  }
   const canRun = inCase && selectedSkill.command !== "/ask" && selectedSkill.command !== "/redact";
   return (
     <section className="conversation">
@@ -197,7 +208,7 @@ export function ChatPanel({
                 ? actions
                 : [{ name: "Business overview", command: "/ask Describe AusBank business results", Icon: Globe }]
               ).map(({ name, command, Icon }) => (
-                <button key={name} disabled={isRunning} onClick={() => send(command)}>
+                <button key={name} disabled={isRunning} onClick={() => act(command)}>
                   <Icon size={17} />
                   {name}
                 </button>
@@ -223,10 +234,16 @@ export function ChatPanel({
                         : m.event?.route}
                   </small>
                 </div>
+                {!m.content && isRunning && <p role="status">Thinking…</p>}
                 <FormattedResponse
                   content={m.sources?.length ? m.content.replace(/\nSources · [\w, -]+$/, "") : m.content}
                   isStreaming={isRunning && i === messages.length - 1}
                 />
+                {item && !hasNote && !isRunning && m.event?.eventType === "agent.completed" && (
+                  <button className="useAnswer" onClick={() => openDraft(m.content.replace(/^## /gm, "").split("\nSources ·")[0])}>
+                    <FilePenLine size={15} /> Edit and review this answer
+                  </button>
+                )}
                 <AnswerTools item={m} inspect={inspect} source={source} />
               </article>
             )
@@ -238,7 +255,7 @@ export function ChatPanel({
         {messages.length > 0 && item && (
           <div className="followUps">
             {actions.map((a) => (
-              <button key={a.command} disabled={isRunning} onClick={() => send(a.command)}>
+              <button key={a.command} disabled={isRunning} onClick={() => act(a.command)}>
                 {a.name}
               </button>
             ))}
@@ -283,7 +300,7 @@ export function ChatPanel({
             aria-controls={visible ? "skill-list" : undefined}
             aria-activedescendant={visible ? "skill-" + cursor : undefined}
             placeholder={
-              inCase ? "Ask about this case or type / for skills…" : "Ask about AusBank or type / for skills…"
+              inCase ? "Ask a question or delegate a task, e.g. “Check the evidence and draft a reply”…" : "Ask about AusBank or type / for skills…"
             }
             maxLength={12000}
             value={message}

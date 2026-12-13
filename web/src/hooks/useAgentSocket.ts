@@ -17,7 +17,8 @@ export type AgentSocket = AgentRunState & {
     content: string,
     skill: Skill,
     supportCase: SupportCase | undefined,
-    displayText: string
+    displayText: string,
+    onDraft?: (draft: string) => void
   ) => Promise<void>;
   appendNote: (userText: string, note: string) => void;
   clearChat: () => void;
@@ -87,7 +88,7 @@ export function useAgentSocket(
   );
 
   const runAgent = useCallback(
-    async (content: string, skill: Skill, supportCase: SupportCase | undefined, displayText: string) => {
+    async (content: string, skill: Skill, supportCase: SupportCase | undefined, displayText: string, onDraft?: (draft: string) => void) => {
       if (isRunningRef.current) {
         return;
       }
@@ -152,6 +153,7 @@ export function useAgentSocket(
         if (frame.type === "audit") onAudit(frame.event);
         applyFrame(patchConversation, key, assistantMessageId, frame);
 
+        if (frame.type === "done" && frame.draft) onDraft?.(frame.draft);
         if (frame.type === "done" || frame.type === "error") {
           isRunningRef.current = false;
           closeSocket();

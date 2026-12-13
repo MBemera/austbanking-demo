@@ -1,3 +1,5 @@
+import { capabilities, caseAction, prepareCase } from "./caseWork.js";
+import { directAnswer, localAnswer } from "./localChat.js";
 import { randomUUID } from "node:crypto";
 import { logger } from "../utils/logger.js";
 import type { AppSettings } from "../config/settings.js";
@@ -45,6 +47,7 @@ export type AgentFrame =
     }
   | {
       type: "done";
+      draft?: string;
       content: string;
       sessionId: string;
     }
@@ -102,7 +105,13 @@ export async function* runAgent(
   const reason =
     localReason(skill.command, classification === "restricted", redactions.length > 0, supportCase) ??
     (safetyFlag ? "Specialist review" : undefined);
-  const route = reason ?? (request.usePlan ? "ChatGPT" : settings.openRouterApiKey ? "OpenRouter" : "Offline");
+  const offer = "[Offered case preparation]";
+  const action = skill.command === "/ask" ? caseAction(redactedText, priorMessages.at(-1)?.content === offer)
+    : skill.command === "/handoff" ? "prepare" : skill.command === "/risk" && supportCase ? "check" : undefined;
+  const runWork = action && reason !== "Sensitive input" && !(safetyFlag && (!supportCase || !protocol(supportCase).urgent));
+  const localChat = settings.localChat && skill.command === "/ask" && reason !== "Sensitive input" &&
+    (reason || (!request.usePlan && !settings.openRouterApiKey)) && !(safetyFlag && (!supportCase || !protocol(supportCase).urgent));
+  const route = runWork ? "Case assistant" : localChat ? "Local chat" : reason ?? (request.usePlan ? "ChatGPT" : settings.openRouterApiKey ? "OpenRouter" : "Offline");
   const tag = (supportCase?.id ?? "General") + " · " + skill.command;
   insertMessage(database, sessionId, "user", reason ? "[Local review]" : redactedText);
 
@@ -137,7 +146,7 @@ export async function* runAgent(
     event: record(
       "agent.routed",
       route + " · " + articleIds.length + " sources",
-      reason ? "protected" : "selected"
+      reason || runWork ? "protected" : "selected"
     )
   };
   let fallback = false;
@@ -160,6 +169,15 @@ export async function* runAgent(
     workflowSteps
   };
   let answer = "";
+  let draft: string | undefined;
+  let offered = false;
+  function work(kind: "check" | "reply" | "prepare") {
+    if (!supportCase) return "Select a case in the queue so I can check its records and prepare a draft.";
+    const result = prepareCase(supportCase, diagnosticContext, kind);
+    draft = result.draft;
+    offered = kind === "check" && !["resolved", "escalated"].includes(supportCase.status);
+    return result.answer;
+  }
   try {
     if (skill.command === "/redact") {
       answer =
@@ -171,17 +189,25 @@ export async function* runAgent(
     } else if (safetyFlag && (!supportCase || !protocol(supportCase).urgent)) {
       answer =
         "Urgent human review — Fraud response. Pause the payment discussion and verify the report through an independent channel. No action taken.";
+    } else if (action === "help") {
+      answer = capabilities;
+      offered = !!supportCase;
+    } else if (action === "approval") {
+      answer = "Only you can sign off. Open Review & sign off to check the note. Nothing has been submitted.";
+    } else if (action) {
+      answer = work(action);
+    } else if (localChat) {
+      answer = await localAnswer(sessionId, input);
+      // The model may only request read-only case preparation. It cannot write a decision.
+      const tool = answer.trim().match(/^<(prepare|check|reply)>$/);
+      if (tool) answer = work(tool[1] as "prepare" | "check" | "reply");
     } else if (supportCase && (reason || (!request.usePlan && !settings.openRouterApiKey))) {
       const { owner, steps, urgent } = protocol(supportCase);
-      const heading =
-        skill.command === "/handoff"
-          ? "Handoff draft"
-          : skill.command === "/risk"
-            ? "Risk review"
-            : skill.command === "/investigate"
-              ? "Investigation note"
-              : "Case assessment";
-      answer = [
+      const heading = skill.command === "/investigate" ? "Investigation note" : "Case assessment";
+      const direct = skill.command === "/ask" && directAnswer(redactedText, supportCase);
+      if (direct) {
+        answer = direct;
+      } else answer = [
         "## " + heading + " — " + supportCase.id,
         supportCase.summary,
         "## Evidence",
@@ -217,14 +243,20 @@ export async function* runAgent(
         ? "Reconnect ChatGPT in Settings."
         : code === "timeout"
           ? "Provider timed out. Check connectivity before retrying."
-          : "Provider unavailable. Check Settings and retry.";
+          : localChat ? "Local chat could not respond. Retry or check the local model installation." : "Provider unavailable. Check Settings and retry.";
     yield { type: "audit", event: record("agent.failed", tag + " · " + message, code) };
     yield { type: "error", message };
     return;
   }
   // Screen across token boundaries before returning any output.
+  if (supportCase && skill.command === "/ask" && !action && reason !== "Sensitive input" &&
+      /^(what (should|do) (i|we) (do|check) (first|next)|what.s next|next steps)\??$/i.test(redactedText.trim()) &&
+      !["resolved", "escalated"].includes(supportCase.status)) {
+    offered = true;
+    answer += "\n\nWould you like me to check the records and prepare a draft for sign-off?";
+  }
   const assistantContent = redactSensitiveText(answer).redactedText;
-  insertMessage(database, sessionId, "assistant", reason ? "[Local result]" : assistantContent);
+  insertMessage(database, sessionId, "assistant", offered ? offer : reason ? "[Local result]" : assistantContent);
   for (const content of assistantContent.match(/[\s\S]{1,120}/gu) ?? []) yield { type: "delta", content };
 
   const completeEvent = record(
@@ -234,7 +266,7 @@ export async function* runAgent(
   );
 
   yield { type: "audit", event: completeEvent };
-  yield { type: "done", content: assistantContent, sessionId };
+  yield { type: "done", content: assistantContent, sessionId, draft };
 }
 
 function toPublicKnowledgeArticle(article: KnowledgeArticle): PublicKnowledgeArticle {

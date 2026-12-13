@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 
 export type AppSettings = {
+  localChat?: boolean;
   allowModelSimulation: boolean;
   bridgeAuthToken: string;
   databasePath: string;
@@ -54,6 +55,7 @@ function parseBooleanFlag(value: string | undefined, defaultValue: boolean, cont
 }
 
 const settingsSchema = z.object({
+  LOCAL_CHAT: booleanFlag(false),
   ALLOW_MODEL_SIMULATION: booleanFlag(false),
   BRIDGE_AUTH_TOKEN: z.string().min(24),
   DATABASE_PATH: z.string().min(1).default("data/support-copilot.sqlite"),
@@ -93,6 +95,7 @@ export function loadSettings(rootDirectory = process.cwd()): AppSettings {
   }
 
   return {
+    localChat: values.LOCAL_CHAT,
     allowModelSimulation: values.ALLOW_MODEL_SIMULATION,
     bridgeAuthToken: values.BRIDGE_AUTH_TOKEN,
     databasePath: path.resolve(rootDirectory, values.DATABASE_PATH),

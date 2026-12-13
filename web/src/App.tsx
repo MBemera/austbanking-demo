@@ -1,10 +1,11 @@
+import { reviseNote } from "./lib/caseNote";
 import { QuickFind } from "./components/QuickFind";
 import { Search, FileText, ChevronRight, PanelRight, MessageCircle, Layers3 } from "lucide-react";
 import { JobCoach, CaseHint } from "./components/JobCoach";
-import { coachKey, restore, isCoachCommand, shouldWelcome, type Progress } from "./lib/jobCoach";
+import { coachKey, restore, isCoachCommand, type Progress } from "./lib/jobCoach";
 import { GraduationCap } from "lucide-react";
 import { RunLog } from "./components/RunLog";
-import { Activity } from "lucide-react";
+
 import { useEffect, useRef, useState } from "react";
 import {
   fetchBankDocument,
@@ -25,7 +26,7 @@ import { CaseQueue } from "./components/CaseQueue";
 import { ChatPanel } from "./components/ChatPanel";
 import { EvidencePanel } from "./components/EvidencePanel";
 import { Analytics, Settings, Trace, Review } from "./components/Workbench";
-import { Inbox, ChartColumn, Settings2, FolderOpen, ListChecks, CircleHelp } from "lucide-react";
+import { Inbox, CircleHelp } from "lucide-react";
 import { InfoDialog, type InfoDialogContent } from "./components/InfoDialog";
 import { TaskBoard } from "./components/TaskBoard";
 
@@ -63,7 +64,7 @@ export function App() {
     );
   }
   const [coach, setCoach] = useState(() => restore(localStorage.getItem(coachKey)));
-  const [training, train] = useState(() => shouldWelcome(coach, location.hash, location.search));
+  const [training, train] = useState(false);
   const [checkedRun, checkRun] = useState<Record<string, string>>({});
   function saveCoach(p: Progress) {
     setCoach(p);
@@ -85,6 +86,25 @@ export function App() {
   const [infoDialog, setInfoDialog] = useState<InfoDialogContent | undefined>();
   const [tasks, setTasks] = useState<SupportTask[]>([]);
   const jobKey = selectedCase?.id ?? "general";
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const note = notes[jobKey] ?? selectedCase?.approval?.note ?? "";
+  function editNote(value: string) {
+    setNotes(old => ({ ...old, [jobKey]: value }));
+    updateReviews(old => ({ ...old, [jobKey]: [] }));
+  }
+  const [suggestions, propose] = useState<Record<string, string | undefined>>({});
+  function receiveDraft(value: string) {
+    if (!selectedCase || selectedCase.approval) return;
+    if (note.trim() && value !== note) propose(old => ({ ...old, [jobKey]: value }));
+    else if (!note.trim()) editNote(value);
+    reviewPane();
+  }
+  function openDraft(answer?: string) {
+    if (!selectedCase) return;
+    if (note.trim() || selectedCase.approval) return reviewPane();
+    if (answer) return receiveDraft(answer);
+    void handleSendMessage("/handoff");
+  }
   const deepLink = /^#run=([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? "";
   const [logQuery, setLogQuery] = useState(deepLink);
   const [returnRun, setReturnRun] = useState(() => sessionStorage.getItem("reviewRun"));
@@ -277,6 +297,15 @@ export function App() {
       openCoach();
       return;
     }
+    if (selectedCase && note && !selectedCase.approval &&
+        /^(?:(?:can you|could you|please) )?(?:make (?:it|this|the (?:note|draft)) (?:shorter|brief|concise)|shorten|use bullets|add |include |append |replace )/i.test(rawMessage)) {
+      const revision = reviseNote(note, rawMessage.replace(/^(?:can you|could you) /i, ""), selectedCase);
+      if (revision && revision !== note && revision.length <= 8000) {
+        agent.appendNote(rawMessage, "I’ve suggested an edit. Compare it with your original before accepting.");
+        receiveDraft(revision);
+        return;
+      }
+    }
     const resolution = resolveCommand(rawMessage, bootstrapData.skills, selectedSkill, selectedCase);
 
     if (!resolution.ok) {
@@ -286,28 +315,29 @@ export function App() {
 
     pane("Agent");
     // Quick actions apply to this turn only.
-    await agent.runAgent(resolution.content, resolution.skill, selectedCase, resolution.display);
+    const selection = request.current;
+    const display = rawMessage === "/handoff" ? "Handle this case and prepare it for my sign-off." :
+      resolution.skill.command === "/ask" ? rawMessage : resolution.display;
+    await agent.runAgent(resolution.content, resolution.skill, selectedCase, display, value => {
+      if (selection === request.current) receiveDraft(value);
+    });
   }
 
   async function recordReview(decision: string, checks: boolean[]) {
     if (!selectedCase) return;
     const id = selectedCase.id;
-    try {
-      const res = await fetch("/api/cases/" + encodeURIComponent(id) + "/review", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision, checks })
-      });
-      if (!res.ok) throw Error();
-      const { event, status } = await res.json();
-      setEvents((old) => [event, ...old].slice(0, 100));
-      setSelectedCase((old) => (old?.id === id ? { ...old, status } : old));
-      setBootstrapData(
-        (old) => old && { ...old, cases: old.cases.map((c) => (c.id === id ? { ...c, status } : c)) }
-      );
-    } catch {
-      fail("Review could not be saved. Reload to check the latest status.");
-    }
+    const res = await fetch("/api/cases/" + encodeURIComponent(id) + "/review", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision, checks, note: decision === "reopened" ? undefined : note })
+    });
+    if (!res.ok) throw Error(res.status === 400 ? "Use masked details only. Remove sensitive values and try again." : "Could not save. Check the case status before retrying.");
+    const { event, status, approval } = await res.json();
+    setEvents((old) => [event, ...old].slice(0, 100));
+    setSelectedCase((old) => (old?.id === id ? { ...old, status, approval } : old));
+    setBootstrapData(
+      (old) => old && { ...old, cases: old.cases.map((c) => (c.id === id ? { ...c, status } : c)) }
+    );
   }
 
   const analysisId = agent.audits.find((e) => e.command === "/auto" && e.eventType === "agent.completed")?.runId;
@@ -381,15 +411,21 @@ export function App() {
           AusBank
         </b>
         <nav>
-          {pages.map((name, i) => {
-            const Icon = [Inbox, FolderOpen, ListChecks, ChartColumn, Activity, Settings2][i];
-            return (
-              <button aria-current={page === name ? "page" : undefined} key={name} onClick={() => navigate(name)}>
-                <Icon size={17} />
-                {name}
-              </button>
-            );
-          })}
+          <button aria-current={page === "Cases" && mobile !== "Review" ? "page" : undefined}
+            onClick={() => navigate("Cases")}>
+            <Inbox size={17} /> Cases
+          </button>
+          {page === "Cases" && (
+            <button className="desktopReview" aria-current={mobile === "Review" ? "page" : undefined}
+              onClick={reviewPane}>
+              <PanelRight size={17} /> Review &amp; sign off
+            </button>
+          )}
+          <select className="toolsMenu" aria-label="More tools" value={page === "Cases" ? "" : page}
+            onChange={(event) => navigate(event.target.value)}>
+            <option value="" disabled>More tools</option>
+            {pages.slice(1).map(name => <option key={name}>{name}</option>)}
+          </select>
         </nav>
         <div className="coachLinks">
           <button
@@ -505,9 +541,11 @@ export function App() {
               search={search}
             />
             <ChatPanel
+              openDraft={openDraft}
+              hasNote={!!note.trim()}
               inspect={inspect}
               source={handleOpenSourcePath}
-              provider={model ? "ChatGPT" : bootstrapData.model.simulation ? "Offline demo" : "OpenRouter"}
+              provider={model ? "ChatGPT" : bootstrapData.model.simulation ? (bootstrapData.model.localChat ? "Local chat" : "Offline demo") : "OpenRouter"}
               settings={() => show("Settings")}
               message={drafts[jobKey] ?? ""}
               setMessage={(text) => write((old) => ({ ...old, [jobKey]: text }))}
@@ -548,6 +586,22 @@ export function App() {
               <div className="sideScroll" hidden={side !== "Brief"}>
                 {selectedCase ? (
                   <>
+                    <Review
+                      progress={{
+                        checks: reviews[jobKey] ?? [],
+                        set: (checks) => updateReviews((old) => ({ ...old, [jobKey]: checks }))
+                      }}
+                      record={recordReview}
+                      key={jobKey}
+                      item={selectedCase}
+                      busy={agent.isRunning}
+                      note={note}
+                      prepare={() => openDraft()}
+                      suggestion={suggestions[jobKey]}
+                      clearSuggestion={() => propose(old => ({ ...old, [jobKey]: undefined }))}
+                      edit={editNote}
+                      back={() => pane("Agent")}
+                    />
                     <div className="metaCase">
                       <div className="between">
                         <h2>Case details</h2>
@@ -575,17 +629,6 @@ export function App() {
                         ))}
                       </dl>
                     </div>
-                    <Review
-                      progress={{
-                        checks: reviews[jobKey] ?? [],
-                        set: (checks) => updateReviews((old) => ({ ...old, [jobKey]: checks }))
-                      }}
-                      record={recordReview}
-                      key={jobKey}
-                      item={selectedCase}
-                      busy={agent.isRunning}
-                      run={handleSendMessage}
-                    />
                   </>
                 ) : (
                   <div className="review">
