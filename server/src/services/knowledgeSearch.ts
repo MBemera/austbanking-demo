@@ -61,6 +61,8 @@ function scoreArticle(article: KnowledgeArticle, terms: string[], supportCase: S
     score += 3;
   }
 
+  if (supportCase && article.id==="KB-BUS-001") score-=20;
+  if (supportCase?.productArea==="cdr" && article.id==="KB-CDR-001") score+=10;
   if (article.id === "KB-SEC-001") {
     score += 1;
   }

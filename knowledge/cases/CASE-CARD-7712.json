@@ -1,0 +1,11 @@
+{
+  "id": "CASE-CARD-7712",
+  "title": "Unrecognised card purchase",
+  "channel": "secure message",
+  "productArea": "cards",
+  "severity": "high",
+  "status": "triage",
+  "summary": "Customer disputes a digital purchase. Fraud review is open.",
+  "safeEvidence": "A$184.22 \u2022 2 July \u2022 disputed \u2022 case intake attached",
+  "accountId": "ACC-CRD-7712"
+}

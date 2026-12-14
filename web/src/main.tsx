@@ -8,3 +8,6 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <App />
   </React.StrictMode>
 );
+import "./workbench.css";
+import "@fontsource-variable/inter/index.css";
+import "./studio.css";

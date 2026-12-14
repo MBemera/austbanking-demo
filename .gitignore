@@ -41,3 +41,11 @@ logs/
 
 # OS files
 .DS_Store
+
+!knowledge/cases/CASE-CARD-7712.json
+
+!knowledge/cases/CASE-CDR-2201.json
+
+!knowledge/cases/CASE-SCAM-3450.json
+
+!knowledge/cases/CASE-DUP-4550.json

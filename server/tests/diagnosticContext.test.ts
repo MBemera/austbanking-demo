@@ -14,12 +14,12 @@ describe("diagnostic context", () => {
     const database = openDatabase(databasePath);
     seedDatabase(database);
 
-    const supportCase = getSupportCase(database, "CASE-NPP-1042");
+    const supportCase = getSupportCase(database, "CASE-SCAM-3450");
     const workflowSteps = listWorkflowSteps(database, "skill-auto-diagnose");
     const context = buildDiagnosticContext(database, supportCase, workflowSteps);
     const formattedContext = formatDiagnosticContext(context);
 
-    expect(context.selectedCase?.id).toBe("CASE-NPP-1042");
+    expect(context.selectedCase?.id).toBe("CASE-SCAM-3450");
     expect(context.databaseFacts[0]).toContain("fixed repository functions");
     expect(formattedContext).toContain("Related synthetic cases");
 

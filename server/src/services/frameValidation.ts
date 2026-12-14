@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const inboundFrameSchema = z.object({
-  caseId: z.string().optional(),
+  caseId: z.string().min(1).max(80).optional(),
+  usePlan: z.boolean().optional(),
   content: z.string().trim().min(1).max(12_000),
   sessionId: z.string().uuid().optional(),
   skillId: z.string().min(1),

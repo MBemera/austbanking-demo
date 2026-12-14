@@ -8,6 +8,9 @@ export type Redaction = {
 };
 
 const redactionRules = [
+  {label:"cvv", pattern:/\b(?:cvv2?|cvc2?|security code)\s*(?:is|[:=])?\s*\d{3,4}\b/gi},
+  {label:"account_number", pattern:/\b(?:account|acct)\s*(?:number|no\.?|#)?\s*[:=]?\s*\d(?:[ -]?\d){5,11}\b/gi},
+  {label:"api_key", pattern:/\b(?:sk-[\w-]{12,}|bearer\s+[\w.-]{12,})/gi},
   {
     label: "email",
     pattern: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi
@@ -38,7 +41,7 @@ const redactionRules = [
   },
   {
     label: "password",
-    pattern: /\b(?:password|passphrase|secret)\s*[:=]\s*\S+/gi
+    pattern: /\b(?:password|passphrase|secret)\s*(?:[:=]|\bis\b)\s*\S+/gi
   }
 ];
 

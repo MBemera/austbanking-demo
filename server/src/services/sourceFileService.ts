@@ -1,3 +1,4 @@
+import { redactSensitiveText } from "../utils/security.js";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -16,6 +17,7 @@ export function readKnowledgeSourceFile(sourcePath: string, rootDirectory = proc
     throw new Error("Source file not found");
   }
 
+  if (!fs.realpathSync(resolvedPath).startsWith(path.resolve(rootDirectory,"knowledge")+path.sep)) throw Error("Invalid source");
   const stats = fs.statSync(resolvedPath);
 
   if (!stats.isFile()) {
@@ -27,7 +29,7 @@ export function readKnowledgeSourceFile(sourcePath: string, rootDirectory = proc
   }
 
   return {
-    content: fs.readFileSync(resolvedPath, "utf8"),
+    content: redactSensitiveText(fs.readFileSync(resolvedPath, "utf8")).redactedText,
     path: toRepositoryPath(rootDirectory, resolvedPath),
     sizeBytes: stats.size
   };

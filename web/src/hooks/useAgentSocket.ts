@@ -13,7 +13,13 @@ export type AgentRunState = {
 };
 
 export type AgentSocket = AgentRunState & {
-  runAgent: (content: string, skill: Skill, supportCase: SupportCase | undefined, displayText: string) => Promise<void>;
+  runAgent: (
+    content: string,
+    skill: Skill,
+    supportCase: SupportCase | undefined,
+    displayText: string,
+    onDraft?: (draft: string) => void
+  ) => Promise<void>;
   appendNote: (userText: string, note: string) => void;
   clearChat: () => void;
 };
@@ -30,7 +36,11 @@ const emptyConversation: AgentRunState = {
 // Each job (a selected case, or "general") keeps its own conversation in memory.
 // Switching jobKey shows that job's chat; it persists while the app is open.
 // Transcripts are not written to disk, so no sensitive chat text is stored at rest in the browser.
-export function useAgentSocket(jobKey: string): AgentSocket {
+export function useAgentSocket(
+  jobKey: string,
+  usePlan: boolean,
+  onAudit: (event: AuditEvent) => void
+): AgentSocket {
   const [conversations, setConversations] = useState<Record<string, AgentRunState>>({});
   const conversationsRef = useRef(conversations);
   conversationsRef.current = conversations;
@@ -50,15 +60,12 @@ export function useAgentSocket(jobKey: string): AgentSocket {
 
   useEffect(() => closeSocket, [closeSocket]);
 
-  const patchConversation = useCallback(
-    (key: string, updater: (conversation: AgentRunState) => AgentRunState) => {
-      setConversations((current) => ({
-        ...current,
-        [key]: updater(current[key] ?? emptyConversation)
-      }));
-    },
-    []
-  );
+  const patchConversation = useCallback((key: string, updater: (conversation: AgentRunState) => AgentRunState) => {
+    setConversations((current) => ({
+      ...current,
+      [key]: updater(current[key] ?? emptyConversation)
+    }));
+  }, []);
 
   const clearChat = useCallback(() => {
     closeSocket();
@@ -81,12 +88,18 @@ export function useAgentSocket(jobKey: string): AgentSocket {
   );
 
   const runAgent = useCallback(
-    async (content: string, skill: Skill, supportCase: SupportCase | undefined, displayText: string) => {
+    async (
+      content: string,
+      skill: Skill,
+      supportCase: SupportCase | undefined,
+      displayText: string,
+      onDraft?: (draft: string) => void
+    ) => {
       if (isRunningRef.current) {
         return;
       }
 
-      const key = jobKeyRef.current;
+      const key = supportCase?.id ?? "general";
       isRunningRef.current = true;
       closeSocket();
 
@@ -94,6 +107,8 @@ export function useAgentSocket(jobKey: string): AgentSocket {
       patchConversation(key, (conversation) => ({
         ...conversation,
         isRunning: true,
+        redactions: [],
+        evidence: [],
         messages: [
           ...conversation.messages,
           { id: crypto.randomUUID(), role: "user", content: displayText },
@@ -110,7 +125,11 @@ export function useAgentSocket(jobKey: string): AgentSocket {
         patchConversation(key, (conversation) => ({
           ...conversation,
           isRunning: false,
-          messages: appendAssistantText(conversation.messages, assistantMessageId, "\nCould not reach the server to start a session.")
+          messages: appendAssistantText(
+            conversation.messages,
+            assistantMessageId,
+            "\nCould not reach the server to start a session."
+          )
         }));
         return;
       }
@@ -126,6 +145,7 @@ export function useAgentSocket(jobKey: string): AgentSocket {
         webSocket.send(
           JSON.stringify({
             caseId: supportCase?.id,
+            usePlan,
             content,
             sessionId,
             skillId: skill.id,
@@ -136,8 +156,10 @@ export function useAgentSocket(jobKey: string): AgentSocket {
 
       webSocket.addEventListener("message", (event) => {
         const frame = JSON.parse(event.data) as AgentFrame;
+        if (frame.type === "audit") onAudit(frame.event);
         applyFrame(patchConversation, key, assistantMessageId, frame);
 
+        if (frame.type === "done" && frame.draft) onDraft?.(frame.draft);
         if (frame.type === "done" || frame.type === "error") {
           isRunningRef.current = false;
           closeSocket();
@@ -145,8 +167,17 @@ export function useAgentSocket(jobKey: string): AgentSocket {
       });
 
       webSocket.addEventListener("close", () => {
+        if (socketRef.current !== webSocket) return;
         isRunningRef.current = false;
-        patchConversation(key, (conversation) => ({ ...conversation, isRunning: false }));
+        patchConversation(key, (conversation) => ({
+          ...conversation,
+          isRunning: false,
+          messages: appendAssistantText(
+            conversation.messages,
+            assistantMessageId,
+            "Connection interrupted. Please retry."
+          )
+        }));
       });
 
       webSocket.addEventListener("error", () => {
@@ -154,14 +185,24 @@ export function useAgentSocket(jobKey: string): AgentSocket {
         patchConversation(key, (conversation) => ({
           ...conversation,
           isRunning: false,
-          messages: appendAssistantText(conversation.messages, assistantMessageId, "\nSocket error. Check the server.")
+          messages: appendAssistantText(
+            conversation.messages,
+            assistantMessageId,
+            "\nSocket error. Check the server."
+          )
         }));
       });
     },
-    [closeSocket, patchConversation]
+    [closeSocket, patchConversation, usePlan, onAudit]
   );
 
-  return { ...active, runAgent, appendNote, clearChat };
+  return {
+    ...active,
+    isRunning: Object.values(conversations).some((c) => c.isRunning),
+    runAgent,
+    appendNote,
+    clearChat
+  };
 }
 
 function applyFrame(
@@ -172,19 +213,54 @@ function applyFrame(
 ): void {
   patchConversation(key, (conversation) => {
     if (frame.type === "meta") {
-      return { ...conversation, classification: frame.classification, redactions: frame.redactions, sessionId: frame.sessionId };
+      const messages =
+        frame.redactions.length || frame.classification === "restricted"
+          ? conversation.messages.map((m, i) =>
+              i === conversation.messages.length - 2 ? { ...m, content: "Sensitive message hidden" } : m
+            )
+          : conversation.messages;
+      return {
+        ...conversation,
+        messages,
+        classification: frame.classification,
+        redactions: frame.redactions,
+        sessionId: frame.sessionId
+      };
     }
 
     if (frame.type === "evidence") {
-      return { ...conversation, evidence: frame.articles };
+      return {
+        ...conversation,
+        evidence: frame.articles,
+        messages: conversation.messages.map((m) =>
+          m.id === assistantMessageId ? { ...m, sources: frame.articles } : m
+        )
+      };
     }
 
     if (frame.type === "audit") {
-      return { ...conversation, audits: [frame.event, ...conversation.audits] };
+      return {
+        ...conversation,
+        audits: [frame.event, ...conversation.audits],
+        messages: conversation.messages.map((m) =>
+          m.id === assistantMessageId
+            ? {
+                ...m,
+                event: frame.event,
+                steps: frame.event.eventType.startsWith("agent.tool.")
+                  ? [...(m.steps ?? []), frame.event]
+                  : m.steps
+              }
+            : m
+        )
+      };
     }
 
     if (frame.type === "delta") {
-      return { ...conversation, messages: appendAssistantText(conversation.messages, assistantMessageId, frame.content) };
+      return {
+        ...conversation,
+        messages: appendAssistantText(conversation.messages, assistantMessageId, frame.content)
+      };
     }
 
     if (frame.type === "done") {

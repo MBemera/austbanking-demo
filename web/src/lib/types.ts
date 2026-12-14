@@ -21,6 +21,8 @@ export type KnowledgeArticle = KnowledgeArticleSummary & {
 };
 
 export type SupportCase = {
+  approval?: { note: string; signedAt: string };
+  protocol?: { owner: string; steps: string[]; urgent: boolean };
   id: string;
   title: string;
   channel: string;
@@ -114,8 +116,14 @@ export type DiagnosticContext = {
 };
 
 export type AuditEvent = {
+  runId?: string;
+  caseRef?: string;
+  command?: string;
+  route?: string;
+  elapsedMs?: number;
+  code?: string;
   id: string;
-  sessionId: string;
+  sessionId?: string;
   eventType: string;
   summary: string;
   articleIds: string;
@@ -129,6 +137,7 @@ export type BootstrapData = {
   model: {
     name: string;
     provider: string;
+    localChat?: boolean;
     simulation: boolean;
     zdr: boolean;
   };
@@ -142,6 +151,9 @@ export type BootstrapData = {
 };
 
 export type ChatMessage = {
+  steps?: AuditEvent[];
+  sources?: KnowledgeArticle[];
+  event?: AuditEvent;
   id: string;
   role: "user" | "assistant";
   content: string;
@@ -169,6 +181,7 @@ export type AgentFrame =
     }
   | {
       type: "done";
+      draft?: string;
       content: string;
       sessionId: string;
     }

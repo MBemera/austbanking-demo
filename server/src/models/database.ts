@@ -17,6 +17,11 @@ export function migrateDatabase(database: AppDatabase): void {
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
+    CREATE TABLE IF NOT EXISTS signed_notes (
+      event_id TEXT PRIMARY KEY REFERENCES audit_events(id),
+      note TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS skills (
       id TEXT PRIMARY KEY,
       command TEXT NOT NULL UNIQUE,
@@ -176,6 +181,14 @@ export function migrateDatabase(database: AppDatabase): void {
     END;
   `);
 
+  for (const column of ["run_id", "case_ref", "command", "route", "code"])
+    addColumnIfMissing(database, "audit_events", column, "TEXT");
+  addColumnIfMissing(database, "audit_events", "elapsed_ms", "INTEGER");
+  database.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS audit_run_step ON audit_events(run_id,event_type) WHERE run_id IS NOT NULL;
+    CREATE INDEX IF NOT EXISTS audit_event_type ON audit_events(event_type);
+    CREATE INDEX IF NOT EXISTS audit_session ON audit_events(session_id);
+  `);
   addColumnIfMissing(database, "support_cases", "account_id", "TEXT");
   addColumnIfMissing(database, "support_cases", "source_path", "TEXT NOT NULL DEFAULT 'seed:legacy'");
   addColumnIfMissing(database, "knowledge_articles", "source_path", "TEXT NOT NULL DEFAULT 'seed:legacy'");
@@ -184,12 +197,7 @@ export function migrateDatabase(database: AppDatabase): void {
   addColumnIfMissing(database, "bank_documents", "locally_edited", "INTEGER NOT NULL DEFAULT 0");
 }
 
-function addColumnIfMissing(
-  database: AppDatabase,
-  table: string,
-  column: string,
-  definition: string
-): void {
+function addColumnIfMissing(database: AppDatabase, table: string, column: string, definition: string): void {
   const columns = database.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
   const exists = columns.some((entry) => entry.name === column);
 

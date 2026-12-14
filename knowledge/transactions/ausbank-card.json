@@ -51,5 +51,33 @@
     "counterparty": "Cardholder payment from ****4821",
     "description": "Card payment received",
     "status": "posted"
+  },
+  {
+    "id": "TXN-CRD-20260705-001",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "postedAt": "2026-07-05T08:20:00+10:00",
+    "direction": "debit",
+    "amountCents": 1850,
+    "currency": "AUD",
+    "rail": "card",
+    "counterparty": "Demo Transit",
+    "description": "Airport fare",
+    "status": "pending",
+    "caseId": "CASE-DUP-4550"
+  },
+  {
+    "id": "TXN-CRD-20260705-002",
+    "bank": "AusBank",
+    "accountId": "ACC-CRD-7712",
+    "postedAt": "2026-07-05T08:21:00+10:00",
+    "direction": "debit",
+    "amountCents": 1850,
+    "currency": "AUD",
+    "rail": "card",
+    "counterparty": "Demo Transit",
+    "description": "Airport fare",
+    "status": "posted",
+    "caseId": "CASE-DUP-4550"
   }
 ]

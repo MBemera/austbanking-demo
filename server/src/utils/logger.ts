@@ -19,6 +19,10 @@ const originalConsole = {
 const logFilePath = resolveLogFilePath();
 const logStream = openLogStream(logFilePath);
 
+export function flushLog(): Promise<void> {
+  return new Promise((resolve,reject) => logStream.write("", error => error ? reject(error) : resolve()));
+}
+
 export function getLogFilePath(): string {
   return logFilePath;
 }

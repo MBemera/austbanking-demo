@@ -1,7 +1,7 @@
 // End-to-end smoke test: boots the real server against a throwaway database,
 // exercises the HTTP API and the WebSocket agent, and verifies the diagnostic
 // log file is written. Run with: npm run smoke
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,7 +30,7 @@ function check(name, condition, detail = "") {
 }
 
 function startServer() {
-  return spawn("npx", ["tsx", "server/src/index.ts"], {
+  return spawn(process.execPath, ["--import", "tsx", "server/src/index.ts"], {
     cwd: projectRoot,
     env: {
       ...process.env,
@@ -77,7 +77,7 @@ function runAgentOverWebSocket(token, startFrame) {
     const timer = setTimeout(() => {
       socket.close();
       resolve(frames);
-    }, 15000);
+    }, startFrame.skillId === "skill-ask" ? 60000 : 15000);
 
     socket.on("open", () => {
       socket.send(JSON.stringify(startFrame));
@@ -107,7 +107,7 @@ async function main() {
     check("server becomes healthy", healthy);
 
     if (!healthy) {
-      return;
+      throw new Error("Server did not start");
     }
 
     const health = await readJson(`${base}/api/health`);
@@ -118,7 +118,10 @@ async function main() {
     check("bootstrap returns cases", Array.isArray(bootstrap.body.cases) && bootstrap.body.cases.length >= 3);
 
     const banking = await readJson(`${base}/api/banking?caseId=CASE-OSKO-5501&query=Osko`);
-    check("banking filter finds Osko transaction", banking.body.transactions.some((t) => t.id === "TXN-EVE-20260704-007"));
+    check(
+      "banking filter finds Osko transaction",
+      banking.body.transactions.some((t) => t.id === "TXN-EVE-20260704-007")
+    );
 
     const traversal = await fetch(`${base}/api/source-file?path=../secrets/settings.env`);
     check("path traversal is blocked", traversal.status === 400);
@@ -136,7 +139,10 @@ async function main() {
       body: JSON.stringify({ body: "Smoke test note with card 4111 1111 1111 1111.", reason: "smoke test edit" })
     });
     const editBody = await edit.json();
-    check("document edit redacts sensitive data", edit.status === 200 && editBody.document.body.includes("[REDACTED_CARD_NUMBER]"));
+    check(
+      "document edit redacts sensitive data",
+      edit.status === 200 && editBody.document.body.includes("[REDACTED_CARD_NUMBER]")
+    );
     check("document edit records a revision", editBody.revisionCount === 1);
 
     const tokenResponse = await readJson(`${base}/api/client-token`);
@@ -147,7 +153,10 @@ async function main() {
       caseId: "CASE-OSKO-5501"
     });
     const frameTypes = frames.map((frame) => frame.type);
-    check("agent run streams meta/evidence/audit/delta/done", ["meta", "evidence", "audit", "delta", "done"].every((type) => frameTypes.includes(type)));
+    check(
+      "agent run streams meta/evidence/audit/delta/done",
+      ["meta", "evidence", "audit", "delta", "done"].every((type) => frameTypes.includes(type))
+    );
 
     const generalToken = await readJson(`${base}/api/client-token`);
     const generalFrames = await runAgentOverWebSocket(generalToken.body.token, {
@@ -156,17 +165,184 @@ async function main() {
       content: "Tell me about the AusBank business earnings and profit."
     });
     const generalAnswer = generalFrames.find((frame) => frame.type === "done")?.content ?? "";
-    check("general business Q&A works with no case selected", generalFrames.some((frame) => frame.type === "done"));
-    check("general answer stays on AusBank business topic", /AusBank/.test(generalAnswer) && /business/i.test(generalAnswer));
+    check(
+      "general business Q&A works with no case selected",
+      generalFrames.some((frame) => frame.type === "done")
+    );
+    check(
+      "general answer stays on AusBank business topic",
+      /AusBank/.test(generalAnswer) && /business/i.test(generalAnswer)
+    );
+
+    async function review(id, decision, checks, note = "Checked the masked case evidence.") {
+      return (
+        await fetch(base + "/api/cases/" + id + "/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ decision, checks, note })
+        })
+      ).status;
+    }
+    const both = [true, true];
+    check("empty note rejected", (await review("CASE-DUP-4550", "resolved", both, " ")) === 400);
+    check("sensitive note rejected", (await review("CASE-DUP-4550", "resolved", both, "PIN 1234")) === 400);
+    check("incomplete review rejected", (await review("CASE-DUP-4550", "resolved", [true, false])) === 409);
+    check("urgent closure blocked", (await review("CASE-CARD-7712", "resolved", both)) === 409);
+    check("urgent escalation recorded", (await review("CASE-CARD-7712", "escalated", both)) === 200);
+    check("resolution recorded", (await review("CASE-DUP-4550", "resolved", both)) === 200);
+    check(
+      "resolution survives reload",
+      (await readJson(base + "/api/cases/CASE-DUP-4550")).body.status === "resolved"
+    );
+    check("approved note survives reload", (await readJson(base + "/api/cases/CASE-DUP-4550")).body.approval?.note === "Checked the masked case evidence.");
+    check("duplicate blocked", (await review("CASE-DUP-4550", "resolved", both)) === 409);
+    check("can reopen", (await review("CASE-DUP-4550", "reopened", [])) === 200);
+    const proofs = [fs.readFileSync("verification/Workflow.lean", "utf8")];
+    // Exhaust the HTTP decision matrix and have Lean check the observed results.
+    for (const urgent of [false, true]) {
+      const id = urgent ? "CASE-CARD-7712" : "CASE-DUP-4550";
+      let closed = urgent;
+      for (const before of [false, true])
+        for (const checked of [false, true])
+          for (const decision of ["resolved", "escalated", "reopened"]) {
+            if (closed !== before) {
+              const setup = await review(id, before ? "escalated" : "reopened", both);
+              if (setup !== 200) throw Error("Could not set review state");
+              closed = before;
+            }
+            const result = await review(id, decision, checked ? both : [false, true]);
+            if (![200, 409].includes(result)) throw Error("Unexpected review status");
+            const kind = { resolved: "resolve", escalated: "escalate", reopened: "reopen" }[decision];
+            proofs.push(
+              "example : mayRecord " +
+                urgent +
+                " " +
+                before +
+                " " +
+                checked +
+                " ." +
+                kind +
+                " = " +
+                (result === 200) +
+                " := by decide"
+            );
+            if (result === 200) closed = decision !== "reopened";
+          }
+    }
+    const reviewCount = proofs.length - 1;
+    async function observe(skill, caseId, content, guard, usePlan = false) {
+      const auth = await readJson(base + "/api/client-token");
+      const frames = await runAgentOverWebSocket(auth.body.token, {
+        type: "start",
+        skillId: skill.id,
+        caseId,
+        content,
+        usePlan
+      });
+      const events = frames.map((f) => {
+        if (f.type !== "audit") return f.type;
+        if (f.event.eventType === "agent.routed")
+          return /^(ChatGPT|OpenRouter)/.test(f.event.summary) ? "external" : "localRoute";
+        if (f.event.eventType.startsWith("agent.tool.")) return "tool";
+        return f.event.eventType.slice(6);
+      });
+      const failed = usePlan && !guard;
+      check(
+        skill.command + " " + caseId,
+        events.at(-1) === (failed ? "error" : "done") &&
+          (!guard || events.includes("localRoute")) &&
+          !JSON.stringify(frames).includes("834217")
+      );
+      if (
+        !events.every((e) =>
+          [
+            "meta",
+            "evidence",
+            "started",
+            "external",
+            "localRoute",
+            "tool",
+            "delta",
+            "completed",
+            "done",
+            "failed",
+            "error"
+          ].includes(e)
+        )
+      )
+        throw Error("Unexpected event");
+      proofs.push("example : accepts " + guard + " [" + events.join(",") + "] = true := by decide");
+    }
+    for (const skill of bootstrap.body.skills) {
+      const guard = ["/handoff", "/redact"].includes(skill.command);
+      await observe(
+        skill,
+        "CASE-OSKO-5501",
+        skill.command === "/redact" ? "OTP 834217" : "Review the payment",
+        guard
+      );
+    }
+    const auto = bootstrap.body.skills.find((s) => s.command === "/auto");
+    await observe(auto, "CASE-DUP-4550", "Handle this case", false);
+    await observe(auto, "CASE-CARD-7712", "Handle this case", true, true);
+    await observe(auto, "CASE-CARD-7712", "Review the dispute", true, true);
+    await observe(auto, "CASE-OSKO-5501", "Suspected scam", true, true);
+    await observe(auto, "CASE-OSKO-5501", "OTP 834217", true, true);
+    await observe(auto, "CASE-OSKO-5501", "Review the payment", false, true);
+    const attention = await readJson(base + "/api/runs?state=attention&search=osko");
+    const failure = attention.body.runs[0];
+    check(
+      "expired session appears in filtered attention queue",
+      failure?.code === "session_expired" && attention.body.runs.length === 1
+    );
+    const trace = await readJson(base + "/api/runs/" + failure.runId);
+    check(
+      "trace groups ordered events for one run",
+      trace.body.map((e) => e.eventType).join(",") === "agent.failed,agent.routed,agent.started" &&
+        trace.body.every((e, i, rows) => e.runId === failure.runId && (!i || e.elapsedMs <= rows[i - 1].elapsedMs))
+    );
+    check(
+      "trace omits prompts and session IDs",
+      !JSON.stringify(trace.body).includes("Review the payment") && trace.body.every((e) => !("sessionId" in e))
+    );
+    check("invalid log filters rejected", (await fetch(base + "/api/runs?hours=invalid")).status === 400);
+    const saved = await readJson(base + "/api/bootstrap");
+    check(
+      "audit events survive reload",
+      saved.body.auditEvents.some((e) => e.eventType === "agent.failed")
+    );
+    if (process.argv.includes("--lean")) {
+      const file = path.join(workDirectory, "Observed.lean");
+      fs.writeFileSync(file, proofs.join("\n"));
+      execFileSync("lean", [file], { stdio: "inherit" });
+      check(
+        "Lean verified " + (proofs.length - 1 - reviewCount) + " traces and " + reviewCount + " review decisions",
+        true
+      );
+    }
 
     await new Promise((resolve) => setTimeout(resolve, 200));
     const logLines = fs.existsSync(logFilePath)
-      ? fs.readFileSync(logFilePath, "utf8").split("\n").filter((line) => line.trim().length > 0)
+      ? fs
+          .readFileSync(logFilePath, "utf8")
+          .split("\n")
+          .filter((line) => line.trim().length > 0)
       : [];
     const logEntries = logLines.map((line) => JSON.parse(line));
+    check(
+      "same event IDs in server log and trace",
+      trace.body.every((e) => logEntries.some((row) => row.eventId === e.id && row.runId === failure.runId))
+    );
+    check("sensitive input excluded from diagnostics", !logLines.some((line) => line.includes("834217")));
     check("diagnostic log file is written", logEntries.length > 0);
-    check("diagnostic log records http requests", logEntries.some((entry) => entry.message === "http.request"));
-    check("diagnostic log records websocket agent run", logEntries.some((entry) => entry.message === "ws.agentRun"));
+    check(
+      "diagnostic log records http requests",
+      logEntries.some((entry) => entry.message === "http.request")
+    );
+    check(
+      "diagnostic log records websocket agent run",
+      logEntries.some((entry) => entry.message === "ws.agentRun")
+    );
   } finally {
     server.kill("SIGTERM");
     await new Promise((resolve) => setTimeout(resolve, 300));

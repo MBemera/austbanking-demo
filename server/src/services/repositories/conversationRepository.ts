@@ -43,7 +43,7 @@ export function listSessionMessages(database: AppDatabase, sessionId: string, li
   const recentMessages = database
     .prepare(
       `SELECT id, session_id AS sessionId, role, content, created_at AS createdAt
-       FROM messages WHERE session_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`
+       FROM messages WHERE session_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?`
     )
     .all(sessionId, limit) as ChatMessage[];
 
@@ -55,10 +55,12 @@ export function insertAuditEvent(
   sessionId: string,
   eventType: string,
   summary: string,
-  articleIds: string[]
+  articleIds: string[],
+  trace?: Required<Pick<AuditEvent, "runId" | "caseRef" | "command" | "route" | "elapsedMs" | "code">>
 ): AuditEvent {
   const event: AuditEvent = {
     id: crypto.randomUUID(),
+    ...trace,
     sessionId,
     eventType,
     summary,
@@ -68,9 +70,22 @@ export function insertAuditEvent(
 
   database
     .prepare(
-      "INSERT INTO audit_events (id, session_id, event_type, summary, article_ids, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT INTO audit_events (id, session_id, event_type, summary, article_ids, created_at,run_id,case_ref,command,route,elapsed_ms,code) VALUES (?, ?, ?, ?, ?, ?,?,?,?,?,?,?)"
     )
-    .run(event.id, event.sessionId, event.eventType, event.summary, event.articleIds, event.createdAt);
+    .run(
+      event.id,
+      event.sessionId,
+      event.eventType,
+      event.summary,
+      event.articleIds,
+      event.createdAt,
+      event.runId ?? null,
+      event.caseRef ?? null,
+      event.command ?? null,
+      event.route ?? null,
+      event.elapsedMs ?? null,
+      event.code ?? null
+    );
 
   return event;
 }
@@ -79,8 +94,8 @@ export function listRecentAuditEvents(database: AppDatabase, limit: number): Aud
   return database
     .prepare(
       `SELECT id, session_id AS sessionId, event_type AS eventType, summary,
-        article_ids AS articleIds, created_at AS createdAt
-       FROM audit_events ORDER BY created_at DESC LIMIT ?`
+        article_ids AS articleIds, created_at AS createdAt,run_id AS runId,case_ref AS caseRef,command,route,elapsed_ms AS elapsedMs,code
+       FROM audit_events ORDER BY created_at DESC, rowid DESC LIMIT ?`
     )
     .all(limit) as AuditEvent[];
 }

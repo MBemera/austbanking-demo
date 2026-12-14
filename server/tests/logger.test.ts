@@ -38,13 +38,13 @@ function readLogLines(): Array<Record<string, unknown>> {
 
 describe("logger", () => {
   it("writes one structured JSON line per entry", async () => {
-    const { logger } = await loadFreshLogger();
+    const { logger,flushLog } = await loadFreshLogger();
 
     logger.info("startup", { port: 8787 });
     logger.warn("slow query", { durationMs: 42 });
     logger.error("boom", { errorName: "TestError" });
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await flushLog();
     const lines = readLogLines();
 
     expect(lines).toHaveLength(3);
@@ -55,7 +55,7 @@ describe("logger", () => {
   });
 
   it("captures console output after installProcessLogging", async () => {
-    const { installProcessLogging } = await loadFreshLogger();
+    const { installProcessLogging,flushLog } = await loadFreshLogger();
     const originalLog = console.log;
     const originalWarn = console.warn;
     const originalError = console.error;
@@ -68,7 +68,7 @@ describe("logger", () => {
     console.warn = originalWarn;
     console.error = originalError;
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await flushLog();
     const lines = readLogLines();
     const messages = lines.map((line) => line.message);
 
@@ -78,7 +78,8 @@ describe("logger", () => {
   });
 
   it("exposes the resolved log file path", async () => {
-    const { getLogFilePath } = await loadFreshLogger();
+    const { getLogFilePath,flushLog } = await loadFreshLogger();
+    await flushLog();
     expect(getLogFilePath()).toBe(logFilePath);
   });
 });

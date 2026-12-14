@@ -115,6 +115,12 @@ export type DiagnosticContext = {
 };
 
 export type AuditEvent = {
+  runId?: string;
+  caseRef?: string;
+  command?: string;
+  route?: string;
+  elapsedMs?: number;
+  code?: string;
   id: string;
   sessionId: string;
   eventType: string;
