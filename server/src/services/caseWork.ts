@@ -10,17 +10,17 @@ export function caseAction(text: string, offered = false): CaseAction | undefine
   const q = text.toLowerCase().trim().replace(/[.!?]+$/, "").replaceAll("’", "'");
   if (/\b(what (can|could|do) you (do|automate|handle)|what (tasks|actions|tools)|your capabilities|how can you help|can you automate tasks)\b/.test(q)) return "help";
   if (/\b(don't|do not|never|without|stop|not yet|explain how|how (can|do|would) (i|we|you)|what (should|would|will) (i|we|you))\b/.test(q)) return;
+  if (/\b(approve|sign off|send it|submit it)\b/.test(q)) return "approval";
   if (offered && /^(yes|yep|sure|ok(ay)?|please do|go ahead|sounds good)( please|,? go ahead)?$/.test(q)) return "prepare";
   if (/\b(draft|prepare|write|compose|create|generate|put together)\b.*\b(reply|response|email|message|letter)\b|\breply to (the )?customer\b/.test(q)) return "reply";
   if (/\b(handle|automate|investigate|triage|work through|take care of|take over|deal with|process|sort out|look into|run through|complete|work on)\b/.test(q) &&
       !/^(what|when|why|where|who|which|is|was|does|did)\b/.test(q)) return "prepare";
   if (/\b(do|run|finish|perform|carry out) (it|this|that|everything|all|these|those|the (work|tasks|checks|review|investigation|rest)|as much)\b|\b(get|make) .*ready for (review|sign.?off)|\b(prepare|draft|write|create|generate|put together|build|make)\b.*\b(note|notes|handoff|hand.?over|draft|summary|report|sign.off|escalation|referral)\b|\b(escalate|resolve|close) (it|this|the case)\b/.test(q)) return "prepare";
-  if (/\b(approve|sign off|send it|submit it)\b/.test(q)) return "approval";
   if (/^(?:please )?(?:go ahead|take it from here|over to you|do your thing|you do it|just do it|do whatever you can)$/.test(q)) return "prepare";
   if (/^(?:(?:(?:can|could|would|will) you|i (?:need|want) you to) )?(?:please )?(?:check|compare|assess|analyse|analyze|verify|review|inspect|summari[sz]e|look up|find|pull up)\b/.test(q)) return "check";
 }
 
-function findings(item: SupportCase, data: DiagnosticContext) {
+export function findings(item: SupportCase, data: DiagnosticContext) {
   const rows = data.transactions.filter(t => t.caseId === item.id);
   const doc = data.documents.find(d => d.caseId === item.id);
   const row = rows[0];

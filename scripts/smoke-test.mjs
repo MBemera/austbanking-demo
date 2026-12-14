@@ -243,6 +243,7 @@ async function main() {
         if (f.type !== "audit") return f.type;
         if (f.event.eventType === "agent.routed")
           return /^(ChatGPT|OpenRouter)/.test(f.event.summary) ? "external" : "localRoute";
+        if (f.event.eventType.startsWith("agent.tool.")) return "tool";
         return f.event.eventType.slice(6);
       });
       const failed = usePlan && !guard;
@@ -260,6 +261,7 @@ async function main() {
             "started",
             "external",
             "localRoute",
+            "tool",
             "delta",
             "completed",
             "done",
@@ -281,6 +283,8 @@ async function main() {
       );
     }
     const auto = bootstrap.body.skills.find((s) => s.command === "/auto");
+    await observe(auto, "CASE-DUP-4550", "Handle this case", false);
+    await observe(auto, "CASE-CARD-7712", "Handle this case", true, true);
     await observe(auto, "CASE-CARD-7712", "Review the dispute", true, true);
     await observe(auto, "CASE-OSKO-5501", "Suspected scam", true, true);
     await observe(auto, "CASE-OSKO-5501", "OTP 834217", true, true);

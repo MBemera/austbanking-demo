@@ -88,7 +88,13 @@ export function useAgentSocket(
   );
 
   const runAgent = useCallback(
-    async (content: string, skill: Skill, supportCase: SupportCase | undefined, displayText: string, onDraft?: (draft: string) => void) => {
+    async (
+      content: string,
+      skill: Skill,
+      supportCase: SupportCase | undefined,
+      displayText: string,
+      onDraft?: (draft: string) => void
+    ) => {
       if (isRunningRef.current) {
         return;
       }
@@ -237,7 +243,15 @@ function applyFrame(
         ...conversation,
         audits: [frame.event, ...conversation.audits],
         messages: conversation.messages.map((m) =>
-          m.id === assistantMessageId ? { ...m, event: frame.event } : m
+          m.id === assistantMessageId
+            ? {
+                ...m,
+                event: frame.event,
+                steps: frame.event.eventType.startsWith("agent.tool.")
+                  ? [...(m.steps ?? []), frame.event]
+                  : m.steps
+              }
+            : m
         )
       };
     }

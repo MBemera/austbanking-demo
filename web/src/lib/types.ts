@@ -151,6 +151,7 @@ export type BootstrapData = {
 };
 
 export type ChatMessage = {
+  steps?: AuditEvent[];
   sources?: KnowledgeArticle[];
   event?: AuditEvent;
   id: string;

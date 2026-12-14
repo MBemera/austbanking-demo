@@ -1,3 +1,5 @@
+import { caseTools, toolRules, type ToolName, type CaseTools } from "./caseTools.js";
+import { z } from "zod";
 import type { AppSettings } from "../config/settings.js";
 import type {
   ChatMessage as StoredMessage,
@@ -31,7 +33,8 @@ type ModelMessage = {
 export async function* streamModelResponse(
   settings: AppSettings,
   request: ModelRequest,
-  onFallback?: () => void
+  onFallback?: () => void,
+  workspace?: CaseTools
 ): AsyncGenerator<string> {
   if (!settings.openRouterApiKey) {
     yield* streamSimulatedResponse(request);
@@ -41,7 +44,8 @@ export async function* streamModelResponse(
   try {
     // Discard incomplete output if the provider fails mid-stream.
     let answer = "";
-    for await (const token of streamOpenRouterResponse(settings, request)) answer += token;
+    if (workspace) answer = await runRouterTools(settings, request, workspace);
+    else for await (const token of streamOpenRouterResponse(settings, request)) answer += token;
     if (!answer.trim()) throw Error();
     yield answer;
   } catch (error) {
@@ -298,4 +302,57 @@ function buildLikelyIssue(request: ModelRequest): string {
   }
 
   return "support issue requires evidence-led triage against the selected case and knowledge base";
+}
+
+async function runRouterTools(settings: AppSettings, request: ModelRequest, workspace: CaseTools) {
+  const initial = buildMessages(request);
+  initial[0].content += "\n" + toolRules;
+  const messages: unknown[] = [...initial];
+  const tools = Object.entries(caseTools).map(([name, description]) => ({
+    type: "function",
+    function: { name, description, parameters: { type: "object", properties: {}, additionalProperties: false } }
+  }));
+  const signal = AbortSignal.timeout(60000);
+  for (let turn = 0; turn < 5; turn++) {
+    const res = await fetch(settings.openRouterBaseUrl + "/chat/completions", {
+      method: "POST",
+      signal,
+      headers: { Authorization: "Bearer " + settings.openRouterApiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: settings.openRouterModel,
+        provider: settings.openRouterProvider,
+        max_tokens: 1400,
+        temperature: 0.2,
+        tools,
+        messages
+      })
+    });
+    if (!res.ok) throw Error("Provider unavailable");
+    const msg = z
+      .object({
+        content: z.string().nullish(),
+        tool_calls: z
+          .array(
+            z.object({
+              id: z.string(),
+              type: z.literal("function"),
+              function: z.object({ name: z.string(), arguments: z.string() })
+            })
+          )
+          .max(4)
+          .optional()
+      })
+      .parse((await res.json()).choices[0].message);
+    if (!msg.tool_calls?.length) return msg.content ?? "";
+    messages.push({ role: "assistant", ...msg });
+    for (const call of msg.tool_calls) {
+      z.object({}).strict().parse(JSON.parse(call.function.arguments));
+      messages.push({
+        role: "tool",
+        tool_call_id: call.id,
+        content: workspace.call(call.function.name as ToolName)
+      });
+    }
+  }
+  throw Error("Tool turn limit reached");
 }

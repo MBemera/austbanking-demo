@@ -13,6 +13,14 @@ Start with Coach for a guided practice case. In Cases, choose **Analyse case**, 
 
 Use Ctrl+K or ⌘K to find cases, pages and skills. Type `/` in chat to pick a skill with the arrow keys and Enter. Drafts and unfinished checklists stay with each case until you reload the page. Recording a decision saves it to the demo database.
 
+### Agent tools and human review
+
+Try **Two matching card entries** and ask “Compare both fares. Did both settle?” Reply “Yes please” when offered a draft. Open **Trace** to inspect the individual checks. In **Review draft**, request “Make it shorter”, compare the suggested revision and verify both checks before signing. The agent cannot approve a decision, contact a customer or change an account.
+
+**Handle this case** runs the automatic workflow. The offline demo uses fixed checks and draft templates. Eligible ChatGPT and OpenRouter turns can request case tools and use the results over up to five model turns. The optional local model can request the same reads by name. Ordinary skill selections apply to one turn. Explicit handoffs, restricted input and urgent cases stay local. An eligible automatic assessment can go to the configured provider before a draft is staged locally.
+
+The tool list is fixed. Tools accept no case IDs, database queries or write instructions. Each read runs once per request and repeat calls reuse its result. Search Logs by tool name, including `inspect_records`, `reconcile_evidence`, `assess_risk`, `consult_guidance` and `stage_draft`. Times in the trace are measured from the start of the run.
+
 ## Features
 
 - **Ask** — answer support questions from the built-in knowledge.

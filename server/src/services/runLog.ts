@@ -20,9 +20,9 @@ export function listRuns(db: AppDatabase, filters: z.infer<typeof filterSchema>)
   }
   if (filters.search) {
     conditions.push(
-      "instr(lower(s.run_id||' '||s.case_ref||' '||s.command||' '||s.route||' '||s.article_ids||' '||s.code||' '||coalesce(t.code,'')),lower(?))>0"
+      "(instr(lower(s.run_id||' '||s.case_ref||' '||s.command||' '||s.route||' '||s.article_ids||' '||s.code||' '||coalesce(t.code,'')),lower(?))>0 OR EXISTS (SELECT 1 FROM audit_events a WHERE a.run_id=s.run_id AND a.event_type LIKE 'agent.tool.%' AND instr(lower(a.code||' '||a.summary),lower(?))>0))"
     );
-    params.push(filters.search);
+    params.push(filters.search,filters.search);
   }
   const base = `WITH runs AS (
  SELECT s.rowid AS pos, s.run_id AS runId,s.case_ref AS caseRef,s.command,s.route,s.created_at AS startedAt,

@@ -2,7 +2,7 @@ import { reviseNote } from "./lib/caseNote";
 import { QuickFind } from "./components/QuickFind";
 import { Search, FileText, ChevronRight, PanelRight, MessageCircle, Layers3 } from "lucide-react";
 import { JobCoach, CaseHint } from "./components/JobCoach";
-import { coachKey, restore, isCoachCommand, type Progress } from "./lib/jobCoach";
+import { coachKey, restore, isCoachCommand, shouldWelcome, type Progress } from "./lib/jobCoach";
 import { GraduationCap } from "lucide-react";
 import { RunLog } from "./components/RunLog";
 
@@ -64,7 +64,7 @@ export function App() {
     );
   }
   const [coach, setCoach] = useState(() => restore(localStorage.getItem(coachKey)));
-  const [training, train] = useState(false);
+  const [training, train] = useState(() => shouldWelcome(coach, location.hash, location.search));
   const [checkedRun, checkRun] = useState<Record<string, string>>({});
   function saveCoach(p: Progress) {
     setCoach(p);
@@ -93,17 +93,17 @@ export function App() {
     updateReviews(old => ({ ...old, [jobKey]: [] }));
   }
   const [suggestions, propose] = useState<Record<string, string | undefined>>({});
-  function receiveDraft(value: string) {
+  function receiveDraft(value: string, focus=true) {
     if (!selectedCase || selectedCase.approval) return;
     if (note.trim() && value !== note) propose(old => ({ ...old, [jobKey]: value }));
     else if (!note.trim()) editNote(value);
-    reviewPane();
+    if(focus)reviewPane();
   }
   function openDraft(answer?: string) {
     if (!selectedCase) return;
     if (note.trim() || selectedCase.approval) return reviewPane();
     if (answer) return receiveDraft(answer);
-    void handleSendMessage("/handoff");
+    void handleSendMessage("/auto Handle this case");
   }
   const deepLink = /^#run=([0-9a-f-]{36})$/i.exec(location.hash)?.[1] ?? "";
   const [logQuery, setLogQuery] = useState(deepLink);
@@ -314,12 +314,17 @@ export function App() {
     }
 
     pane("Agent");
-    // Quick actions apply to this turn only.
+    // Skill choices are scoped to one turn. Follow-up questions return to agent routing.
+    setSelectedSkill(bootstrapData.skills.find(s=>s.command==="/ask")??selectedSkill);
     const selection = request.current;
-    const display = rawMessage === "/handoff" ? "Handle this case and prepare it for my sign-off." :
+    const display = rawMessage === "/auto Handle this case" ? "Handle this case" : rawMessage === "/handoff" ? "Handle this case and prepare it for my sign-off." :
       resolution.skill.command === "/ask" ? rawMessage : resolution.display;
     await agent.runAgent(resolution.content, resolution.skill, selectedCase, display, value => {
-      if (selection === request.current) receiveDraft(value);
+      if(selection===request.current) receiveDraft(value,false);
+      else if(selectedCase && !selectedCase.approval){
+        if(note.trim())propose(old=>({...old,[jobKey]:value}));
+        else editNote(value);
+      }
     });
   }
 
@@ -541,6 +546,7 @@ export function App() {
               search={search}
             />
             <ChatPanel
+              evidence={()=>{pane("Review");setSide("Evidence")}}
               openDraft={openDraft}
               hasNote={!!note.trim()}
               inspect={inspect}

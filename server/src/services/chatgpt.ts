@@ -4,7 +4,9 @@ import type { Express } from "express";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
 import OpenAI from "openai";
-import { Agent, OpenAIResponsesModel, Runner, assistant, user } from "@openai/agents";
+import { Agent, OpenAIResponsesModel, Runner, assistant, user, tool } from "@openai/agents";
+
+import { caseTools, toolRules, type CaseTools, type ToolName } from "./caseTools.js";
 
 const issuer = "https://auth.openai.com";
 const keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks.json"));
@@ -162,7 +164,11 @@ export function mountPlan(
   });
 }
 
-export async function* planAnswer(plan: Plan, messages: { role: string; content: string }[]) {
+export async function* planAnswer(
+  plan: Plan,
+  messages: { role: string; content: string }[],
+  workspace?: CaseTools
+) {
   const client = new OpenAI({
     apiKey: plan.token,
     baseURL: resource,
@@ -172,24 +178,46 @@ export async function* planAnswer(plan: Plan, messages: { role: string; content:
     fetch: async (url, init) => {
       const body = JSON.parse(String(init?.body));
       if (String(url) !== resource + "/responses" || !body.stream || !Array.isArray(body.input)) throw Error();
-      const { model, instructions, input } = body;
+      const { model, instructions, input, tools } = body;
       return fetch(url, {
         ...init,
-        body: JSON.stringify({ model, instructions, input, store: false, stream: true })
+        body: JSON.stringify({
+          model,
+          instructions,
+          input,
+          tools: workspace ? tools : undefined,
+          store: false,
+          stream: true
+        })
       });
     }
   });
   const agent = new Agent({
     name: "AusBank",
-    instructions: messages[0].content,
+    instructions: messages[0].content + (workspace ? "\n" + toolRules : ""),
+    tools: workspace
+      ? (Object.keys(caseTools) as ToolName[]).map((name) =>
+          tool({
+            name,
+            description: caseTools[name],
+            parameters: z.object({}).strict(),
+            execute: async () => workspace.call(name)
+          })
+        )
+      : [],
     model: new OpenAIResponsesModel(client, plan.model),
     modelSettings: { store: false }
   });
   const run = await new Runner({ tracingDisabled: true }).run(
     agent,
     messages.slice(1).map((m) => (m.role === "assistant" ? assistant(m.content) : user(m.content))),
-    { stream: true, maxTurns: 1 }
+    { stream: true, maxTurns: workspace ? 5 : 1 }
   );
-  for await (const chunk of run.toTextStream()) yield chunk;
+  if (!workspace) for await (const chunk of run.toTextStream()) yield chunk;
+  else
+    for await (const _event of run) {
+      /* Drain tool turns without exposing intermediate text. */
+    }
   await run.completed;
+  if (workspace && typeof run.finalOutput === "string") yield run.finalOutput;
 }

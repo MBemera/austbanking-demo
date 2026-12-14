@@ -405,7 +405,7 @@ function RunDetails({
                 >
                   <span className="line">
                     <b>
-                      {i + 1}. {event.eventType.slice(6)}
+                      {i + 1}. {event.eventType.slice(6).replace(/^tool\./,"").replaceAll("_"," ")}
                     </b>
                     <small>+{ms(event.elapsedMs ?? 0)}</small>
                   </span>

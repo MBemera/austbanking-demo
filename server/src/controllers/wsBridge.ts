@@ -76,7 +76,8 @@ export function attachWebSocketBridge(
           dependencies.database,
           dependencies.settings,
           frame,
-          getPlan(request.headers.cookie)
+          getPlan(request.headers.cookie),
+          step=>webSocket.send(JSON.stringify(step))
         )) {
           webSocket.send(JSON.stringify(agentFrame));
         }

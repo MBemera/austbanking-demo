@@ -139,7 +139,6 @@ export function Trace({
     [selected, select] = useState("");
   const recent = events
     .filter((e) => e.runId === events[0]?.runId)
-    .slice(0, 6)
     .reverse();
   const active = recent.find((e) => e.id === (activeId ?? selected)) ?? recent.at(-1);
   if (!active)

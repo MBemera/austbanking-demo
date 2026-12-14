@@ -7,10 +7,12 @@ import {
   ChevronDown,
   Copy,
   FilePenLine,
+  ScanSearch,
+  Mail,
+  Files,
   GitBranch,
   Globe,
   MessageSquarePlus,
-
   ShieldCheck,
   Sparkles,
   SquareSlash
@@ -20,6 +22,7 @@ import { FormattedResponse } from "./FormattedResponse";
 import { AgentVisual } from "./AgentVisual";
 
 type Props = {
+  evidence: () => void;
   openDraft: (answer?: string) => void;
   hasNote: boolean;
   hint?: React.ReactNode;
@@ -98,7 +101,10 @@ function AnswerTools({
 }
 export function ChatPanel({
   hint,
-  coach, openDraft, hasNote,
+  coach,
+  evidence,
+  openDraft,
+  hasNote,
   message,
   setMessage,
   inspect,
@@ -159,18 +165,30 @@ export function ChatPanel({
     void send(text);
   }
   const inCase = !!item;
+  const last = messages.at(-1);
+  const checked = last?.steps?.some((step) => step.code === "reconcile_evidence");
   const actions = [
-    { name: item?.approval ? "View signed note" : hasNote ? "Review my draft" : "Handle this case", command: "draft", Icon: FilePenLine },
-    { name: "Talk it through", command: "talk", Icon: Sparkles },
-    { name: "Check risk", command: "/risk", Icon: ShieldCheck }
+    {
+      name: item?.approval
+        ? "View signed note"
+        : hasNote
+          ? "Review draft"
+          : checked
+            ? "Prepare note"
+            : "Handle this case",
+      command: "draft",
+      Icon: FilePenLine
+    },
+    {
+      name: checked ? "View evidence" : "Analyse case",
+      command: checked ? "evidence" : "/auto",
+      Icon: checked ? Files : ScanSearch
+    },
+    ...(item?.approval ? [] : [{ name: "Draft reply", command: "/ask Draft a customer reply", Icon: Mail }])
   ];
   function act(command: string) {
     if (command === "draft") return openDraft();
-    if (command === "talk") {
-      if (!message) setMessage("What should I check first?");
-      field.current?.focus();
-      return;
-    }
+    if (command === "evidence") return evidence();
     void send(command);
   }
   const canRun = inCase && selectedSkill.command !== "/ask" && selectedSkill.command !== "/redact";
@@ -179,7 +197,7 @@ export function ChatPanel({
       <div className="chatTop between">
         <div className="inline">
           <Sparkles size={17} />
-          <b>Support agent</b>
+          <b>Case agent</b>
           <span className="subtle">/</span>
           <span>{item?.id ?? "General"}</span>
         </div>
@@ -203,6 +221,24 @@ export function ChatPanel({
             <AgentVisual />
             <h1>{item?.title ?? "Ask about AusBank"}</h1>
             <p>{item?.summary ?? "Explore the demo bank’s products, controls and business results."}</p>
+            {item && (
+              <div className="casePath" aria-label="Case workflow">
+                <span>
+                  <Files size={16} />
+                  Records
+                </span>
+                <i />
+                <span>
+                  <ShieldCheck size={16} />
+                  {item.protocol?.owner ?? "Risk"}
+                </span>
+                <i />
+                <span>
+                  <FilePenLine size={16} />
+                  Your sign-off
+                </span>
+              </div>
+            )}
             <div className="starters">
               {(inCase
                 ? actions
@@ -234,16 +270,45 @@ export function ChatPanel({
                         : m.event?.route}
                   </small>
                 </div>
-                {!m.content && isRunning && <p role="status">Thinking…</p>}
+                {!!m.steps?.length && (
+                  <details className="agentSteps" open={i === messages.length - 1}>
+                    <summary>
+                      {m.steps.length} tool calls ·{" "}
+                      {m.event?.eventType === "agent.failed"
+                        ? "Run interrupted"
+                        : m.steps.some((s) => s.code === "stage_draft")
+                          ? "Draft prepared"
+                          : "Case checks"}
+                    </summary>
+                    {m.steps.map((s) => (
+                      <div key={s.id}>
+                        <Check size={15} />
+                        <span>{s.summary}</span>
+                        <small>{s.elapsedMs} ms</small>
+                      </div>
+                    ))}
+                  </details>
+                )}
+                {!m.content && isRunning && (
+                  <p role="status">{m.steps?.length ? "Preparing answer…" : "Checking request…"}</p>
+                )}
                 <FormattedResponse
                   content={m.sources?.length ? m.content.replace(/\nSources · [\w, -]+$/, "") : m.content}
                   isStreaming={isRunning && i === messages.length - 1}
                 />
-                {item && !hasNote && !isRunning && m.event?.eventType === "agent.completed" && (
-                  <button className="useAnswer" onClick={() => openDraft(m.content.replace(/^## /gm, "").split("\nSources ·")[0])}>
-                    <FilePenLine size={15} /> Edit and review this answer
-                  </button>
-                )}
+                {item &&
+                  !hasNote &&
+                  !item.approval &&
+                  !isRunning &&
+                  m.event?.eventType === "agent.completed" &&
+                  m.steps?.some((s) => s.code === "reconcile_evidence") && (
+                    <button
+                      className="useAnswer"
+                      onClick={() => openDraft(m.content.replace(/^## /gm, "").split("\nSources ·")[0])}
+                    >
+                      <FilePenLine size={15} /> Edit and review this answer
+                    </button>
+                  )}
                 <AnswerTools item={m} inspect={inspect} source={source} />
               </article>
             )
@@ -288,7 +353,7 @@ export function ChatPanel({
                   onClick={() => pick(s.id)}
                 >
                   <b>{s.command}</b>
-                  {s.name}
+                  {s.command === "/ask" ? "Agent · choose tools for me" : s.name}
                 </button>
               ))}
             </div>
@@ -300,7 +365,9 @@ export function ChatPanel({
             aria-controls={visible ? "skill-list" : undefined}
             aria-activedescendant={visible ? "skill-" + cursor : undefined}
             placeholder={
-              inCase ? "Ask a question or delegate a task, e.g. “Check the evidence and draft a reply”…" : "Ask about AusBank or type / for skills…"
+              inCase
+                ? "Give the agent a goal, ask a question or type / for skills…"
+                : "Ask about AusBank or type / for skills…"
             }
             maxLength={12000}
             value={message}
@@ -350,7 +417,7 @@ export function ChatPanel({
                 }}
               >
                 <SquareSlash size={16} />
-                {selectedSkill.command === "/ask" ? "Ask" : selectedSkill.command.slice(1)}
+                {selectedSkill.command === "/ask" ? "Agent" : selectedSkill.command.slice(1)}
                 <ChevronDown size={13} />
               </button>
               <button className="provider inline" type="button" onClick={settings} title="Provider settings">

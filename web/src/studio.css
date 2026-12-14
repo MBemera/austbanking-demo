@@ -1005,3 +1005,24 @@
 .proposal { background: var(--accent-soft); }
 .review button:disabled { opacity: .5; }
 .desk .review [role="alert"] { color: #a22b40; }
+
+.casePath,.casePath span,.agentSteps div {display:flex;align-items:center;gap:7px}
+.casePath {justify-content:center;margin:0 auto 24px;color:#655a84;font-size:12px}
+.casePath i {width:clamp(10px,2vw,38px);height:1px;background:#d8d2ef}
+.casePath svg {color:var(--accent)}
+.agentSteps {border:1px solid #e5e1f2;border-radius:14px;background:linear-gradient(115deg,#f6f4ff,#fbfcff);margin:0 0 16px;padding:12px 16px;font-size:13px;line-height:1.5}
+.agentSteps summary {cursor:pointer;color:#5339b4;font-weight:600}
+.agentSteps div {margin-top:10px;color:#454158}
+.agentSteps svg {color:#16846d;flex-shrink:0}
+.agentSteps small {margin-left:auto;color:#716a83;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(min-width:1220px){
+ .desk .board[data-pane="Review"] {grid-template-columns: minmax(236px,20vw) minmax(0,1fr) minmax(375px,32vw)}
+ .desk .board[data-pane="Review"] .conversation {display:flex}
+ .desk .board[data-pane="Review"] .inspector {grid-column:3;border-left:1px solid var(--border)}
+}
+@media(max-width:550px){
+ .casePath {font-size:11px;gap:4px}
+ .casePath span {gap:4px}
+ .casePath svg{width:13px}
+ .agentSteps{padding:10px;font-size:12px}
+}
