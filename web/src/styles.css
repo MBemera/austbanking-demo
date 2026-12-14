@@ -1,12 +1,15 @@
 :root {
-  --bg: #f7f8f9;
-  --panel: #ffffff;
-  --border: #e6e8eb;
-  --divider: #eef0f2;
-  --text: #1a1d21;
-  --muted: #6b7280;
-  --accent: #0f766e;
-  --accent-soft: #f0f6f5;
+  --navy: #082343;
+  --navy-hover: #163f69;
+  --bg: #f5f8fc;
+  --panel: #fff;
+  --border: #d6e0eb;
+  --divider: #e8eef5;
+  --text: #000;
+  --muted: #414e5d;
+  --accent: var(--navy);
+  --accent-soft: #e3edf9;
+  --ink: var(--navy);
 
   color: var(--text);
   background: var(--bg);
@@ -312,7 +315,7 @@ h3 {
 }
 
 .severity.low {
-  background: #4a9d8e;
+  background: #3075b6;
 }
 
 /* Chat */
@@ -486,7 +489,7 @@ h3 {
 }
 
 .message.user span {
-  color: #cfe6e2;
+  color: #bfd1e4;
 }
 
 .message.assistant {
@@ -780,7 +783,7 @@ h3 {
 .source-button {
   align-items: center;
   background: var(--accent-soft);
-  border: 1px solid #cfe3df;
+  border: 1px solid #bfd1e4;
   border-radius: 8px;
   color: var(--accent);
   display: inline-flex;

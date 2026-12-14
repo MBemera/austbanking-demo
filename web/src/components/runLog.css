@@ -98,12 +98,12 @@
 .runRow:hover,
 .steps button:hover,
 .logbook .link:hover {
-  background: #f3faf8;
+  background: var(--bg);
 }
 .runRow[aria-current="true"],
 .steps button[aria-pressed="true"],
 .runIndex button[aria-pressed="true"] {
-  background: #e5f6f0;
+  background: var(--accent-soft);
   box-shadow: inset 3px 0 var(--accent);
 }
 .outcome {

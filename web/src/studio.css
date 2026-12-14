@@ -2,14 +2,6 @@
   font-family: "Inter Variable", system-ui, sans-serif;
 }
 .desk {
-  --text: #211f30;
-  --bg: #f8f8fc;
-  --muted: #68677a;
-  --border: #e6e5ed;
-  --divider: #efedf4;
-  --accent: #5b3acc;
-  --accent-soft: #eeebff;
-  --ink: #322766;
   height: 100dvh;
   min-height: 0;
   color: var(--text);
@@ -21,15 +13,15 @@
   letter-spacing: inherit;
 }
 .desk :focus-visible {
-  outline-color: #8561fc !important;
+  outline-color: #3075b6 !important;
 }
 .desk button:disabled {
   cursor: default;
 }
 .desk header {
-  background: white;
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
+  background: var(--navy);
+  color: white;
+  border-bottom: 1px solid var(--navy);
   padding: 0 22px;
   flex: none;
   height: 66px;
@@ -40,11 +32,13 @@
   font-weight: 730;
 }
 .brand img {
+  border: 1px solid #ffffff80;
+  border-radius: 10px;
   width: 33px;
 }
 .desk header button,
 .desk header .coachLaunch {
-  color: #616073;
+  color: white;
   font-size: 13px;
   padding: 10px;
   gap: 7px;
@@ -60,11 +54,16 @@
 .desk nav {
   gap: 4px;
 }
-.desk header .coachLaunch {
-  color: var(--accent);
+.desk header :focus-visible {
+  outline: 2px solid white !important;
+  outline-offset: 2px;
+}
+.desk header .toolsMenu option {
+  background: white;
+  color: var(--text);
 }
 .desk header .launchFind {
-  border: 1px solid var(--border);
+  border: 1px solid #7291b2;
   padding: 7px 9px;
   border-radius: 8px;
   margin-right: 8px;
@@ -122,7 +121,7 @@
   display: flex;
   flex-direction: column;
   max-height: none;
-  background: #fafafd;
+  background: var(--bg);
   border-right: 1px solid var(--border);
   overflow: hidden;
 }
@@ -145,7 +144,7 @@
 .findBox {
   background: #fff;
   padding: 10px 12px;
-  border: 1px solid #e0dee9;
+  border: 1px solid var(--border);
   border-radius: 10px;
   margin: 16px 0 12px;
   color: var(--muted);
@@ -160,7 +159,7 @@
 }
 .findBox:focus-within,
 .promptBox:focus-within {
-  border-color: #a690f8;
+  border-color: #3075b6;
 }
 .queueFilter {
   gap: 2px;
@@ -174,14 +173,14 @@
 }
 .desk .queueFilter button[aria-pressed="true"] {
   color: var(--accent);
-  background: #eae6fc;
+  background: var(--accent-soft);
 }
 .caseScroll,
 .sideScroll,
 .thread {
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #d8d5e4 transparent;
+  scrollbar-color: #bfd1e4 transparent;
   min-height: 0;
 }
 .caseScroll {
@@ -204,13 +203,14 @@
 .desk .queueFilter button:hover,
 .desk .generalChat:hover,
 .desk .sideLink:hover {
-  background: #f1f0f7;
+  background: #eef3f9;
 }
 .desk .ticket[aria-current="true"],
 .desk .generalChat[aria-current="true"] {
-  background: linear-gradient(108deg, #ebe7ff, #f3f0ff);
-  color: #392977;
-  border-color: #dad1ff;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--navy);
+  color: var(--navy);
+  border-color: #bfd1e4;
 }
 .ticket strong {
   font-size: 13.5px;
@@ -230,7 +230,7 @@
   gap: 5px;
   text-transform: capitalize;
   font-weight: 530;
-  color: #217567;
+  color: var(--text);
 }
 .priority i,
 .provider i {
@@ -239,14 +239,8 @@
   border-radius: 50%;
   background: currentColor;
 }
-.priority.high {
-  color: #ba3941;
-}
 .priority.high i {
   background: #ec6065;
-}
-.priority.medium {
-  color: #946111;
 }
 .priority.medium i {
   background: #e7a12f;
@@ -283,7 +277,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: radial-gradient(ellipse 85% 38% at 50% 105%, #f2efff, transparent);
+  background: radial-gradient(ellipse 85% 38% at 50% 105%, #eef3f9, transparent);
 }
 .chatTop {
   padding: 20px 24px;
@@ -300,7 +294,7 @@
   font-weight: 630;
 }
 .chatTop .subtle {
-  color: #ccc8d6;
+  color: #bfd1e4;
 }
 .desk .conversation .newThread {
   font-size: 12px;
@@ -331,7 +325,7 @@
   width: min(225px, 26vh);
   margin: 0 auto 17px;
   overflow: visible;
-  filter: drop-shadow(0 12px 18px #a663ee16);
+  filter: drop-shadow(0 12px 18px #071e3916);
 }
 .agentArt g {
   transform-origin: center;
@@ -375,10 +369,10 @@
   padding: 11px 13px;
   font-size: 13px;
   font-weight: 540;
-  border: 1px solid #e3e0ed;
+  border: 1px solid var(--border);
   border-radius: 11px;
   background: #fff;
-  box-shadow: 0 2px 4px #24134c05;
+  box-shadow: 0 2px 4px #071e3905;
 }
 .desk .starters button:first-child,
 .desk .solid {
@@ -397,7 +391,7 @@
 }
 .desk .starters button:first-child:hover,
 .desk .solid:hover {
-  background: #4930a8;
+  background: var(--navy-hover);
   color: white;
 }
 .composeArea {
@@ -409,15 +403,15 @@
 .promptBox {
   position: relative;
   background: white;
-  border: 1px solid #d8d3e7;
+  border: 1px solid #bfd1e4;
   border-radius: 20px;
   padding: 16px 14px 12px;
   box-shadow:
-    0 8px 30px #4522980a,
-    0 2px 5px #38265608;
+    0 8px 30px #071e390a,
+    0 2px 5px #071e3908;
 }
 .promptBox:focus-within {
-  box-shadow: 0 0 0 3px #eee9ff;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .desk .promptBox textarea {
   outline: none !important;
@@ -431,7 +425,7 @@
   line-height: 1.45;
 }
 .promptBox textarea::placeholder {
-  color: #838194;
+  color: var(--muted);
 }
 .desk .skillButton,
 .desk .provider {
@@ -442,8 +436,8 @@
 .desk .skillButton {
   border-radius: 8px;
   padding: 7px 9px;
-  background: #f5f3fa;
-  color: #3d394e;
+  background: var(--bg);
+  color: var(--text);
   text-transform: capitalize;
   font-weight: 570;
 }
@@ -460,8 +454,8 @@
   border-radius: 12px;
 }
 .desk .submitAI:disabled {
-  background: #eae7f5;
-  color: #9188ac;
+  background: #eef3f9;
+  color: var(--muted);
 }
 .privacy {
   justify-content: center;
@@ -480,7 +474,7 @@
   padding: 6px;
   width: min(100%, 360px);
   background: white;
-  box-shadow: 0 9px 45px #160d3624;
+  box-shadow: 0 9px 45px #071e3924;
   border: 1px solid var(--border);
   border-radius: 14px;
 }
@@ -503,7 +497,8 @@
 }
 .question {
   align-self: flex-end;
-  background: #f0edfc;
+  background: var(--navy);
+  color: white;
   padding: 12px 17px;
   border-radius: 15px 15px 3px 15px;
   max-width: 88%;
@@ -551,7 +546,7 @@
 }
 .desk .inspector {
   border-left: 1px solid var(--border);
-  background: #fcfcfe;
+  background: var(--bg);
   display: flex;
   min-height: 0;
   overflow: hidden;
@@ -632,18 +627,18 @@
   padding: 4px !important;
 }
 .desk .stage {
-  background: radial-gradient(ellipse at center, #403571, #1c1936);
+  background: radial-gradient(ellipse at center, #1b4369, #06182e);
 }
 .desk .space button {
-  background: radial-gradient(circle at 25% 20%, white, #c2b2ff 52%, #7054d8);
-  color: #291a54;
-  border-color: #e2dafa;
+  background: radial-gradient(circle at 25% 20%, white, #d3e5fa 52%, #3075b6);
+  color: var(--navy);
+  border-color: #d3e5fa;
 }
 .desk .space i {
-  background: #d3c4ff;
+  background: #d3e5fa;
 }
 .desk .space button[aria-pressed="true"] {
-  box-shadow: 0 0 20px #baa4ff;
+  box-shadow: 0 0 20px #8fbce9;
 }
 .quickFind {
   padding: 0;
@@ -655,7 +650,7 @@
 }
 .quickFind::backdrop,
 .training::backdrop {
-  background: #1c153e73;
+  background: #071e3973;
   backdrop-filter: blur(5px);
 }
 .quickFind label {
@@ -698,14 +693,14 @@
 .desk .steps button[aria-pressed="true"],
 .desk .runIndex button[aria-pressed="true"] {
   background: var(--accent-soft);
-  border-color: #d8cef8;
+  border-color: #bfd1e4;
   color: var(--ink);
 }
 .training .trainBar {
-  background: #241d43;
+  background: var(--navy);
 }
 .training .trainBar svg {
-  color: #d5c5ff;
+  color: #8fbce9;
 }
 .training .agentArt {
   width: 118px;
@@ -946,9 +941,9 @@
 /* Keep the active case in view while switching between chat and review. */
 .desk header .toolsMenu {
   width: auto;
-  background: white;
+  background: var(--navy);
   font: 500 13px "Inter Variable", sans-serif;
-  color: #55546a;
+  color: white;
   border: 0;
   padding: 9px;
   cursor: pointer;
@@ -1007,14 +1002,14 @@
 .desk .review [role="alert"] { color: #a22b40; }
 
 .casePath,.casePath span,.agentSteps div {display:flex;align-items:center;gap:7px}
-.casePath {justify-content:center;margin:0 auto 24px;color:#655a84;font-size:12px}
-.casePath i {width:clamp(10px,2vw,38px);height:1px;background:#d8d2ef}
+.casePath {justify-content:center;margin:0 auto 24px;color:var(--muted);font-size:12px}
+.casePath i {width:clamp(10px,2vw,38px);height:1px;background:#bfd1e4}
 .casePath svg {color:var(--accent)}
-.agentSteps {border:1px solid #e5e1f2;border-radius:14px;background:linear-gradient(115deg,#f6f4ff,#fbfcff);margin:0 0 16px;padding:12px 16px;font-size:13px;line-height:1.5}
-.agentSteps summary {cursor:pointer;color:#5339b4;font-weight:600}
-.agentSteps div {margin-top:10px;color:#454158}
+.agentSteps {border:1px solid var(--border);border-radius:14px;background:var(--bg);margin:0 0 16px;padding:12px 16px;font-size:13px;line-height:1.5}
+.agentSteps summary {cursor:pointer;color:var(--navy);font-weight:600}
+.agentSteps div {margin-top:10px;color:var(--text)}
 .agentSteps svg {color:#16846d;flex-shrink:0}
-.agentSteps small {margin-left:auto;color:#716a83;white-space:nowrap;font-variant-numeric:tabular-nums}
+.agentSteps small {margin-left:auto;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:1220px){
  .desk .board[data-pane="Review"] {grid-template-columns: minmax(236px,20vw) minmax(0,1fr) minmax(375px,32vw)}
  .desk .board[data-pane="Review"] .conversation {display:flex}

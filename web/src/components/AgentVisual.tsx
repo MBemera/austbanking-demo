@@ -19,14 +19,14 @@ export const AgentVisual = memo(function AgentVisual() {
     <svg viewBox="0 0 232 178" className="agentArt" aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0.25" x2="1" y2=".62">
-          <stop stopColor="#4565ff" />
-          <stop offset=".39" stopColor="#6432ec" />
-          <stop offset=".69" stopColor="#bb51df" />
-          <stop offset="1" stopColor="#fc7f5f" />
+          <stop stopColor="#082343" />
+          <stop offset=".39" stopColor="#144b85" />
+          <stop offset=".69" stopColor="#599ed5" />
+          <stop offset="1" stopColor="#082343" />
         </linearGradient>
         <radialGradient id={id + "glow"}>
-          <stop stopColor="#f3e4ff" />
-          <stop offset=".67" stopColor="#efe9ff" stopOpacity=".72" />
+          <stop stopColor="#d3e5f8" />
+          <stop offset=".67" stopColor="#e9f2fb" stopOpacity=".72" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
       </defs>

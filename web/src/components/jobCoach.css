@@ -10,10 +10,10 @@
   background: white;
   border: 0;
   border-radius: 18px;
-  box-shadow: 0 30px 90px #0625294d;
+  box-shadow: 0 30px 90px #071e394d;
 }
 .training::backdrop {
-  background: #061f28aa;
+  background: #071e39aa;
   backdrop-filter: blur(3px);
 }
 .trainBar,
@@ -31,7 +31,7 @@
 .trainBar {
   justify-content: space-between;
   padding: 14px 22px;
-  background: #0b3439;
+  background: var(--navy);
   color: white;
   font-weight: 600;
   position: sticky;
@@ -39,7 +39,7 @@
   z-index: 3;
 }
 .trainBar svg {
-  color: #78e2c9;
+  color: #8fbce9;
 }
 .trainBar button,
 .lesson .replay {
@@ -57,10 +57,10 @@
   accent-color: var(--accent);
 }
 .training progress::-webkit-progress-bar {
-  background: #e1eeeb;
+  background: #eef3f9;
 }
 .training progress::-webkit-progress-value {
-  background: #19bc9b;
+  background: #8fbce9;
 }
 .lesson,
 .trainNotes {
@@ -79,18 +79,18 @@
   outline: none;
 }
 .lesson p {
-  color: #3a565b;
+  color: var(--text);
   font-size: 15px;
 }
 .lesson small {
-  color: #50686e;
+  color: var(--muted);
   font-size: 12px;
 }
 .lesson .choice,
 .traceKeys button {
-  border: 1px solid #ccdfdb;
+  border: 1px solid var(--border);
   background: white;
-  color: #134f4b;
+  color: var(--navy);
   padding: 13px;
   border-radius: 9px;
   text-align: left;
@@ -103,7 +103,7 @@
 .lesson .choice:hover,
 .traceKeys button[aria-pressed="true"] {
   border-color: var(--accent);
-  background: #e3f5ef;
+  background: var(--accent-soft);
 }
 .lesson .link,
 .lesson .replay {
@@ -111,7 +111,7 @@
 }
 .trainNotes,
 .feedback {
-  background: #edf7f4;
+  background: var(--accent-soft);
   border-radius: 10px;
   padding: 16px;
   gap: 10px;
@@ -139,15 +139,15 @@
 }
 .desk header .coachLaunch {
   padding: 10px;
-  color: #83ebd0;
+  color: #8fbce9;
 }
 .desk .coachLinks {
   display: flex;
   align-items: center;
 }
 .guideTip {
-  background: #ecfaf6;
-  border: 1px solid #b2dcd0;
+  background: var(--bg);
+  border: 1px solid #bfd1e4;
   border-radius: 9px;
   padding: 12px;
   display: flex;
