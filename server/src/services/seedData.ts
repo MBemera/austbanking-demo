@@ -98,7 +98,7 @@ function seedSkills(database: AppDatabase): void {
       description: "Read the selected synthetic case from SQLite and produce an autonomous diagnosis.",
       riskLevel: "medium",
       systemPrompt:
-        "Diagnose from the selected database case, related synthetic cases, open control tasks, workflow steps and approved knowledge. Do not use arbitrary SQL or perform account actions."
+        "Diagnose from the selected database case, linked records, open control tasks, workflow steps and approved knowledge. Do not use arbitrary SQL or perform account actions."
     },
     {
       id: "skill-investigate",
@@ -150,9 +150,9 @@ function seedSkills(database: AppDatabase): void {
     ["step-pay-3", "skill-diagnose-payment", 3, "Collect masked evidence", "Use masked IDs, timestamps, status and channel only."],
     ["step-pay-4", "skill-diagnose-payment", 4, "Give safe checks", "Recommend checks that do not move money or alter accounts."],
     ["step-auto-1", "skill-auto-diagnose", 1, "Load case", "Read the selected synthetic support case from SQLite."],
-    ["step-auto-2", "skill-auto-diagnose", 2, "Load context", "Add related cases, open control tasks and evidence articles."],
+    ["step-auto-2", "skill-auto-diagnose", 2, "Load context", "Check linked records, open control tasks and evidence articles."],
     ["step-auto-3", "skill-auto-diagnose", 3, "Diagnose", "State likely issue, confidence, safe checks and handoff triggers."],
-    ["step-auto-4", "skill-auto-diagnose", 4, "Audit", "Write an append-only audit event with cited article IDs."],
+    ["step-auto-4", "skill-auto-diagnose", 4, "Audit", "The application records an audit event with article IDs."],
     ["step-investigate-1", "skill-investigate", 1, "State symptom", "Name the support symptom in one sentence."],
     ["step-investigate-2", "skill-investigate", 2, "Attach evidence", "Cite knowledge articles and synthetic case evidence."],
     ["step-investigate-3", "skill-investigate", 3, "Set handoff trigger", "List when a human must take over."],

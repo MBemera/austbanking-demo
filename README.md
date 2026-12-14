@@ -9,9 +9,17 @@ It never moves money, changes customer accounts, or touches real customer data. 
 
 ## Working a case
 
+The queue, agent and review open together on desktops at least 1220 pixels wide. Use Back to chat to focus on the conversation. Narrower displays start in chat and keep review one click away.
+
 Start with Coach for a guided practice case. In Cases, choose **Analyse case**, open the sources on the reply and check the suggested steps against the evidence. **Trace** opens the run in Logs. Return with **Open case** to draft a handoff and record the review. On a phone, switch between Queue, Agent and Review.
 
 Use Ctrl+K or ⌘K to find cases, pages and skills. Type `/` in chat to pick a skill with the arrow keys and Enter. Drafts and unfinished checklists stay with each case until you reload the page. Recording a decision saves it to the demo database.
+
+### What the agent knows
+
+The app supplies the local and connected models with the six approved articles in relevance order, the workspace guide, skills and workflow stages, read-only tool descriptions and case playbooks. The selected case determines which records and checks apply. Article lists show available references, not a claim that every answer used every article.
+
+Try “Where do I find traces?”, “List skills”, “What tools are available?” and “Show me the playbooks”. These lookups work offline. For an offline article lookup, type its ID, for example `KB-SUP-001`. The model cannot see unsaved screen edits or operate a control merely because it knows how to explain it.
 
 ### Agent tools and human review
 

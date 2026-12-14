@@ -9,13 +9,13 @@ type EvidencePanelProps = {
 
 export function EvidencePanel({ allArticles, evidence, onOpenSourcePath }: EvidencePanelProps) {
   const isShowingAnswerEvidence = evidence.length > 0;
-  const articles = isShowingAnswerEvidence ? evidence : allArticles.slice(0, 4);
+  const articles = isShowingAnswerEvidence ? evidence : allArticles;
 
   return (
     <section className="panel evidence-panel">
       <div className="panel-heading">
         <h2>Evidence</h2>
-        <span>{isShowingAnswerEvidence ? "used in last answer" : "knowledge base"}</span>
+        <span>{isShowingAnswerEvidence ? "ranked for last request" : "knowledge base"}</span>
       </div>
 
       <div className="article-list">

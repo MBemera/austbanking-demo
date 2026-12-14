@@ -1,3 +1,4 @@
+import { applicationGuide } from "./applicationGuide.js";
 import { makeCaseTools } from "./caseTools.js";
 import { capabilities, caseAction } from "./caseWork.js";
 import { directAnswer, localAnswer } from "./localChat.js";
@@ -96,7 +97,10 @@ export async function* runAgent(
   const sessionId = ensureSession(database, request.sessionId, contextKey);
   const classification = classifySupportText(request.content);
   const { redactedText, redactions } = redactSensitiveText(request.content);
-  const articles = searchKnowledgeArticles(database, redactedText, supportCase);
+  // The complete approved demo library is small. Keep the most relevant documents first.
+  const articles = searchKnowledgeArticles(database, redactedText, supportCase, Infinity);
+  const guide = applicationGuide(database, supportCase);
+  const help = skill.command === "/ask" ? guide.help(redactedText) : undefined;
   const articleIds = articles.map((article) => article.id);
   const redactionLabels = [...new Set(redactions.map((redaction) => redaction.label))];
   const workflowSteps = listWorkflowSteps(database, skill.id);
@@ -108,7 +112,7 @@ export async function* runAgent(
     localReason(skill.command, classification === "restricted", redactions.length > 0, supportCase) ??
     (safetyFlag ? "Specialist review" : undefined);
   const offer = "[Offered case preparation]";
-  const intent = caseAction(redactedText, priorMessages.at(-1)?.content === offer);
+  const intent = help ? "help" : caseAction(redactedText, priorMessages.at(-1)?.content === offer);
   const external = !reason && (request.usePlan || !!settings.openRouterApiKey);
   const auto = skill.command === "/auto";
   const delegate = auto && (intent === "prepare" || intent === "reply") ? intent : undefined;
@@ -181,6 +185,7 @@ export async function* runAgent(
   );
   const input = {
     articles,
+    application: guide.instructions,
     classification,
     priorMessages,
     redactedPrompt: redactedText,
@@ -222,8 +227,8 @@ export async function* runAgent(
       answer =
         "Urgent human review — Fraud response. Pause the payment discussion and verify the report through an independent channel. No action taken.";
     } else if (action === "help") {
-      answer = capabilities;
-      offered = !!supportCase;
+      answer = help ?? [capabilities, guide.skills, guide.tools].join("\n\n");
+      offered = !!supportCase && !help;
     } else if (action === "approval") {
       answer = "Only you can sign off. Open Review & sign off to check the note. Nothing has been submitted.";
     } else if (action) {
@@ -241,6 +246,12 @@ export async function* runAgent(
           protocol(supportCase).steps[0] +
           "\n\n" +
           answer;
+    } else if (skill.command === "/ask" && !external && /^(?:show |open |read )?kb-[a-z]+-\d+\??$/i.test(redactedText.trim())) {
+      const id = redactedText.trim().toUpperCase().match(/KB-[A-Z]+-\d+/)?.[0];
+      const article = articles.find(a => a.id === id);
+      answer = article
+        ? article.id + "\n" + article.body.replace(/^---[\s\S]*?\n---\s*/, "")
+        : "That reference is unavailable. Open Evidence to browse approved articles.";
     } else if (localChat) {
       answer = await localAnswer(sessionId, input, workspace);
       // The model may only request read-only case preparation. It cannot write a decision.

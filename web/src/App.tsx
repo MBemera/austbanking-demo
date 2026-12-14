@@ -30,8 +30,12 @@ import { Inbox, CircleHelp } from "lucide-react";
 import { InfoDialog, type InfoDialogContent } from "./components/InfoDialog";
 import { TaskBoard } from "./components/TaskBoard";
 
+function casePane() {
+  return window.matchMedia("(min-width: 1220px)").matches ? "Review" : "Agent";
+}
+
 export function App() {
-  const [mobile, pane] = useState("Agent");
+  const [mobile, pane] = useState(casePane);
   const [side, setSide] = useState("Brief");
   const [quick, palette] = useState(false);
   const [reviews, updateReviews] = useState<Record<string, boolean[]>>({});
@@ -52,7 +56,7 @@ export function App() {
     return () => window.removeEventListener("keydown", keys);
   }, []);
   function navigate(name: string) {
-    if (name === "Cases") pane("Agent");
+    if (name === "Cases") pane(selectedCase ? casePane() : "Agent");
     if (name === "Logs") inspect("");
     else show(name);
   }
@@ -270,7 +274,7 @@ export function App() {
       const next = await fetchSupportCase(supportCase.id);
       if (request.current === id) {
         setSelectedCase(next);
-        pane("Agent");
+        pane(casePane());
         setSide("Brief");
         setSelectedSkill(bootstrapData?.skills.find((s) => s.command === command));
         show("Cases");
@@ -314,7 +318,7 @@ export function App() {
     }
 
     // Wide screens show the case and chat together. Preserve the operator’s active tab.
-    if (!window.matchMedia("(min-width: 1220px)").matches) pane("Agent");
+    if (casePane() === "Agent") pane("Agent");
     // Skill choices are scoped to one turn. Follow-up questions return to agent routing.
     setSelectedSkill(bootstrapData.skills.find(s=>s.command==="/ask")??selectedSkill);
     const selection = request.current;

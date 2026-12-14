@@ -37,6 +37,11 @@ const playbooks: Record<string, [string, string, string]> = {
     "Record the exposure category and request privacy review."
   ]
 };
+// Expose process descriptions only. The active case determines urgency and routing.
+export const protocolGuide = Object.entries(playbooks)
+  .map(([key, steps]) => [key, ...steps].join(" · "))
+  .join("\n");
+
 export function protocol(c: SupportCase) {
   const [owner, first, second] = playbooks[c.id.split("-")[1]] ?? [
     "Support",

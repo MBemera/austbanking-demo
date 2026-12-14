@@ -100,6 +100,12 @@ it("runs an SDK-requested tool and passes the result to a second model turn", as
     });
   });
   const result = await run("How many fares settled?", undefined, true);
+  expect(calls[0].instructions).toContain("Review & sign off");
+  expect(calls[0].instructions).toContain("/investigate");
+  const context = JSON.stringify(calls[0].input);
+  for (const id of ["KB-SUP-001", "KB-BUS-001", "KB-PAY-001", "KB-SEC-001", "KB-DATA-001", "KB-CDR-001"])
+    expect(context).toContain(id);
+  expect(context).not.toContain("DIGITAL-GOODS-INTL");
   expect(calls[0].tools.map((t: any) => t.name)).toEqual([
     "inspect_records",
     "reconcile_evidence",
@@ -158,4 +164,28 @@ it("gives OpenRouter the requested guidance and excludes intermediate text", asy
   expect(result.tools).toEqual(["consult_guidance"]);
   expect(calls[1].messages.at(-1)).toMatchObject({ role: "tool", content: expect.stringContaining("KB-") });
   expect(result.end).toMatchObject({ type: "done", content: "Review the guidance." });
+});
+
+it("answers operator questions and opens individual approved articles offline", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  for (const [question, expected] of [
+    ["Where do I find traces?", "More tools → Logs"],
+    ["List skills", "/investigate"],
+    ["What tools are available?", "reconcile_evidence"],
+    ["Show me the playbooks", "Privacy response"],
+    ["How do I edit a draft?", "Make it shorter"],
+    ["KB-SUP-001", "Support Diagnostics"]
+  ]) {
+    const result = await run(question);
+    expect(result.end).toMatchObject({ type: "done", content: expect.stringContaining(expected) });
+    expect(result.tools).toEqual([]);
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("screens sensitive requests before giving workflow help", async () => {
+  const result = await run("List skills OTP 834217");
+  expect(result.end).toMatchObject({ content: expect.stringContaining("Remove sensitive details") });
+  expect(JSON.stringify(result.frames)).not.toContain("834217");
 });

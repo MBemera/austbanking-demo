@@ -32,8 +32,12 @@ def check_workspace(p, w):
         p.get_by_role('button', name=t, exact=True).first.click()
     click('Skip for now')
     if w >= 1220:
-        click('Review & sign off')
+        p.get_by_label('Case note').wait_for()
         click('Evidence')
+    p.get_by_label('Support prompt').fill('Where do I find traces?')
+    p.get_by_label('Support prompt').press('Enter')
+    p.get_by_text('More tools → Logs', exact=True).first.wait_for()
+    click('New chat')
     click('Analyse case')
     p.locator('.agentSteps div').nth(3).wait_for()
     p.locator('.replyTools').wait_for()
@@ -52,6 +56,8 @@ def check_workspace(p, w):
     p.keyboard.press('Enter')
     p.locator('.chatTop').get_by_text('CASE-DUP-4550').wait_for()
     assert p.get_by_label('Support prompt').input_value() == ''
+    if w >= 1220:
+        p.get_by_label('Case note').wait_for()
     p.get_by_label('Support prompt').fill('/ri')
     p.keyboard.press('Enter')
     click('Send to agent')
@@ -117,20 +123,23 @@ def main():
                    DATABASE_PATH=str(root / "test.sqlite"), LOG_FILE=str(root / "api.log"))
         api = ["node", "--import", "tsx", "server/src/index.ts"]
         web = ["node", "node_modules/vite/bin/vite.js"]
-        with service(api, env, root / "server", "API listening"), service(web, env, root / "web", "ready in"):
+        with service(web, env, root / "web", "ready in"):
             browser = pl.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            # Keep review state and the API's per-minute message budget independent for each viewport.
             for width, height in [(1440, 900), (1024, 768), (390, 844)]:
-                for check in [check_workspace, check_coach]:
-                    page = browser.new_page(viewport={"width": width, "height": height})
-                    errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
-                    page.set_default_timeout(10000)
-                    page.goto("http://127.0.0.1:5173")
-                    page.locator("dialog.training").wait_for()
-                    check(page, width)
-                    assert not errors, errors
-                    page.close()
-                    print("PASS", check.__name__, width)
+                env["DATABASE_PATH"] = str(root / f"test-{width}.sqlite")
+                with service(api, env, root / "server", "API listening"):
+                    for check in [check_workspace, check_coach]:
+                        page = browser.new_page(viewport={"width": width, "height": height})
+                        errors = []
+                        page.on("pageerror", lambda error: errors.append(str(error)))
+                        page.set_default_timeout(10000)
+                        page.goto("http://127.0.0.1:5173")
+                        page.locator("dialog.training").wait_for()
+                        check(page, width)
+                        assert not errors, errors
+                        page.close()
+                        print("PASS", check.__name__, width)
             browser.close()
 
 
