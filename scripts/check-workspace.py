@@ -31,9 +31,15 @@ def check_workspace(p, w):
     def click(t):
         p.get_by_role('button', name=t, exact=True).first.click()
     click('Skip for now')
+    if w >= 1220:
+        click('Review & sign off')
+        click('Evidence')
     click('Analyse case')
     p.locator('.agentSteps div').nth(3).wait_for()
     p.locator('.replyTools').wait_for()
+    if w >= 1220:
+        p.get_by_text('Case evidence', exact=True).first.wait_for()
+        assert p.get_by_label('Support prompt').is_visible()
     p.get_by_text('Trace ·', exact=False).first.click()
     p.locator('.logDetail').wait_for()
     click('Open case')
@@ -55,6 +61,11 @@ def check_workspace(p, w):
     p.locator('.agentSteps').last.get_by_text('Writer · Internal review note').wait_for()
     click('Review draft')
     assert '1 posted, 1 pending' in p.get_by_label('Case note').input_value()
+    if w >= 1220:
+        p.get_by_label('Support prompt').fill('Add: I checked both entries.')
+        p.get_by_label('Support prompt').press('Enter')
+        click('Use revision')
+        assert 'I checked both entries.' in p.get_by_label('Case note').input_value()
     p.locator('.inspector input[type=checkbox]').first.check()
     p.get_by_label('More tools').select_option('Controls')
     p.locator('.task-open').first.click()

@@ -30,7 +30,8 @@ export function makeCaseTools(input: ModelRequest, report: (code: string, summar
     switch (name) {
       case "inspect_records":
         summary =
-          "Records · " + data.transactions.length + " transactions, " + data.documents.length + " documents";
+          "Records · " + data.transactions.length + (data.transactions.length === 1 ? " transaction, " : " transactions, ") +
+          data.documents.length + (data.documents.length === 1 ? " document" : " documents");
         result = [
           item.safeEvidence,
           ...data.transactions.map((t) =>

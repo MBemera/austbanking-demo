@@ -298,7 +298,7 @@ export function App() {
       return;
     }
     if (selectedCase && note && !selectedCase.approval &&
-        /^(?:(?:can you|could you|please) )?(?:make (?:it|this|the (?:note|draft)) (?:shorter|brief|concise)|shorten|use bullets|add |include |append |replace )/i.test(rawMessage)) {
+        /^(?:(?:can you|could you|please) )?(?:make (?:it|this|the (?:note|draft)) (?:shorter|brief|concise)|shorten|use bullets|(?:add|include|append)[: ]+|replace )/i.test(rawMessage)) {
       const revision = reviseNote(note, rawMessage.replace(/^(?:can you|could you) /i, ""), selectedCase);
       if (revision && revision !== note && revision.length <= 8000) {
         agent.appendNote(rawMessage, "I’ve suggested an edit. Compare it with your original before accepting.");
@@ -313,7 +313,8 @@ export function App() {
       return;
     }
 
-    pane("Agent");
+    // Wide screens show the case and chat together. Preserve the operator’s active tab.
+    if (!window.matchMedia("(min-width: 1220px)").matches) pane("Agent");
     // Skill choices are scoped to one turn. Follow-up questions return to agent routing.
     setSelectedSkill(bootstrapData.skills.find(s=>s.command==="/ask")??selectedSkill);
     const selection = request.current;
