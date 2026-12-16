@@ -8,12 +8,14 @@ import { z } from "zod";
 const python = resolve(".run/rad/bin/python");
 const env = { PATH: "/usr/bin:/bin", LANG: "C.UTF-8" };
 const readMail = promisify(execFile);
+
 export const mailReady = () =>
   Boolean(
     process.env.AUSBANK_MAIL_HOST &&
     process.env.AUSBANK_MAIL_USER &&
     process.env.AUSBANK_MAIL_PASSWORD,
   );
+
 export async function inbox() {
   if (!mailReady()) throw Error("Mailbox unavailable");
   const { stdout } = await readMail(
@@ -36,6 +38,12 @@ export async function inbox() {
   );
 }
 
+export type WorkerPlan = {
+  skill: string;
+  plan?: string;
+  suggestedTools: string[];
+};
+
 // Serialized by the durable per-thread queue. No shell or inherited provider credentials.
 export async function startWorker(id: string) {
   const cwd = resolve("secrets/threads", z.uuid().parse(id));
@@ -50,9 +58,10 @@ export async function startWorker(id: string) {
   const lines = createInterface({ input: child.stdout })[
     Symbol.asyncIterator
   ]();
-  async function exchange(message: unknown) {
+
+  async function exchange(message: unknown, timeoutMs = 120000) {
     child.stdin.write(JSON.stringify(message) + "\n");
-    const limit = setTimeout(() => child.kill(), 30000);
+    const limit = setTimeout(() => child.kill(), timeoutMs);
     try {
       const line = await lines.next();
       if (line.done) throw Error("Worker unavailable");
@@ -61,6 +70,7 @@ export async function startWorker(id: string) {
       clearTimeout(limit);
     }
   }
+
   return {
     close: () => child.kill(),
     async turn(
@@ -71,14 +81,21 @@ export async function startWorker(id: string) {
         q: string;
         history: unknown;
         hasCase: boolean;
+        caseId?: string;
       },
-      perform: (skill: string) => Promise<string>,
+      perform: (plan: WorkerPlan) => Promise<string>,
     ) {
-      const call = await exchange(input);
+      const call = await exchange(input, 30000);
       if (call.tool !== input.capability || !input.skills.includes(call.skill))
         throw Error("Denied");
-      const result = await perform(call.skill);
-      const final = await exchange({ answer: result });
+      const result = await perform({
+        skill: call.skill,
+        plan: typeof call.plan === "string" ? call.plan : undefined,
+        suggestedTools: Array.isArray(call.suggested_tools)
+          ? call.suggested_tools.filter((x: unknown): x is string => typeof x === "string")
+          : [],
+      });
+      const final = await exchange({ answer: result }, 30000);
       if (final.answer !== result) throw Error("Invalid result");
       return result;
     },

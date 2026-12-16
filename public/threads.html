@@ -1393,6 +1393,653 @@
         max-height: 60dvh;
       }
     }
+    /* Native-matching enhancements for live streaming, reasoning, markdown & workspace connectivity */
+    .caseSelect {
+      font: 12px Inter, Arial, sans-serif;
+      color: #205b98;
+      background: #eff5fb;
+      border: 1px solid #d5e2f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      max-width: 240px;
+      cursor: pointer;
+    }
+    .ask .caseSelect {
+      background: #f2f6fb;
+      border-color: #dce6f2;
+      color: #304f74;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      max-width: 260px;
+    }
+    .reasonBox {
+      margin: 6px 0 8px;
+      padding: 10px 14px;
+      background: #f4f8fc;
+      border-left: 2px solid #96b7dc;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #465d75;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 220px;
+      overflow: auto;
+    }
+    .stepOut {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #f4f8fc;
+      border: 1px solid #dce6f2;
+      border-radius: 6px;
+      font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #27415b;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 190px;
+      overflow: auto;
+    }
+    .stepBtn {
+      font-size: 11px;
+      color: #205b98;
+      padding: 1px 5px;
+      margin-left: 4px;
+    }
+    .turn h1,
+    .turn h2,
+    .turn h3 {
+      margin: 12px 0 5px;
+      color: var(--navy);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .turn h2 {
+      font-size: 15px;
+    }
+    .turn h3 {
+      font-size: 14px;
+    }
+    .turn p {
+      margin: 6px 0;
+    }
+    .turn ul,
+    .turn ol {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+    .turn li {
+      margin: 3px 0;
+    }
+    .turn code {
+      font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #eef4fa;
+      color: var(--navy);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .turn pre {
+      background: #f2f6fb;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow: auto;
+      font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 8px 0;
+    }
+    .turn pre code {
+      background: none;
+      padding: 0;
+    }
+    .refLink {
+      display: inline;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #eaf3ff;
+      color: #165bb1;
+      font: 500 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .refLink:hover {
+      background: #d8e8fc;
+    }
+    .kbTag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: #e9f6f2;
+      color: var(--green);
+      font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .caret {
+      display: inline-block;
+      width: 6px;
+      height: 14px;
+      background: var(--blue);
+      margin-left: 3px;
+      vertical-align: text-bottom;
+      animation: caretBlink 0.8s steps(2) infinite;
+    }
+    @keyframes caretBlink {
+      50% {
+        opacity: 0;
+      }
+    }
+    .composer {
+      position: relative;
+    }
+    .slashPop {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: calc(100% - 4px);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px #0923421f;
+      padding: 6px;
+      z-index: 15;
+      max-height: 240px;
+      overflow: auto;
+    }
+    .slashPop button {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      white-space: normal;
+    }
+    .slashPop button.sel,
+    .slashPop button:hover {
+      background: #eff5fb;
+    }
+    .slashPop code {
+      font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--blue);
+      min-width: 96px;
+    }
+    .railRow {
+      position: relative;
+    }
+    .railActs {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: none;
+      gap: 2px;
+      background: #ffffffeb;
+      border-radius: 6px;
+    }
+    .railRow:hover .railActs {
+      display: flex;
+    }
+    .railActs button {
+      padding: 3px;
+      color: var(--mut);
+    }
+    .railActs button svg {
+      width: 13px;
+      height: 13px;
+    }
+    .railActs button:hover {
+      color: var(--navy);
+      background: #e6eff9;
+    }
+    .railHead {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mut);
+      padding: 10px 10px 4px;
+    }
+    .docSection {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+    }
+    .docSection h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mut);
+    }
+    .docCard {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #fafcff;
+    }
+    .taskRow {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .taskBadge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: #eef4fa;
+      color: #205b98;
+      font-weight: 600;
+    }
+    .taskBadge.done {
+      background: #e8f6f1;
+      color: var(--green);
+    }
+    .taskBadge.high {
+      background: #fdeeee;
+      color: #a83938;
+    }
+    .attachBtn {
+      font-size: 11px;
+      padding: 2px 7px;
+      background: #eaf3ff;
+      color: #165bb1;
+      border-radius: 5px;
+      margin-top: 4px;
+    }
+    .dot.red {
+      background: #c0392b;
+    }
+    .turn .tblWrap {
+      overflow-x: auto;
+      margin: 10px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .turn table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+      font-size: 12.5px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .turn th {
+      text-align: left;
+      background: #f4f8fc;
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .turn td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #edf2f7;
+      vertical-align: top;
+      text-align: left;
+    }
+    .turn td:first-child,
+    .turn td:nth-child(2),
+    .turn td:nth-child(3) {
+      white-space: nowrap;
+    }
+    .turn td:last-child {
+      text-align: left;
+      white-space: normal;
+      min-width: 180px;
+    }
+    .turn tr:last-child td {
+      border-bottom: 0;
+    }
+    .examples {
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    @media (max-width: 780px) {
+      .examples {
+        flex-wrap: wrap;
+      }
+    }
+    /* Subtle native chat UX animations */
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes checkPop {
+      0% { opacity: 0; transform: scale(0.55); }
+      70% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .say.animIn {
+      animation: msgIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .run.animIn {
+      animation: fadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .lineitem.stepNew {
+      animation: stepIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .lineitem .green svg {
+      animation: checkPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reasonBox {
+      animation: fadeUp 0.2s ease-out;
+    }
+    .reviewline {
+      animation: fadeUp 0.25s ease-out;
+      opacity: 0.58;
+      transition: opacity 0.16s ease;
+    }
+    .run:hover .reviewline,
+    .reviewline:focus-within {
+      opacity: 1;
+    }
+    .guide {
+      animation: fadeUp 0.22s ease-out;
+    }
+    /* Spatial moving-parts animations */
+    @keyframes paneSlideIn {
+      from { opacity: 0; transform: translateX(22px) scale(0.99); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes paneReceive {
+      0% { box-shadow: inset 0 0 0 2px #165bb100; }
+      35% { box-shadow: inset 0 0 0 2px #165bb170, 0 0 18px #165bb124; }
+      100% { box-shadow: inset 0 0 0 2px #165bb100; }
+    }
+    @keyframes tabGlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #right.paneIn {
+      animation: paneSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .paneReceive {
+      animation: paneReceive 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tabIn {
+      animation: tabGlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .flyPill {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--navy);
+      color: #fff;
+      font: 600 12px Inter, Arial, sans-serif;
+      box-shadow: 0 10px 26px #09234240;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+    .flyPill svg {
+      width: 13px;
+      height: 13px;
+    }
+    /* Clean collapsible sections for decluttered controls */
+    details.sideGroup {
+      margin-top: 8px;
+      border-top: 1px solid #e6edf5;
+      padding-top: 6px;
+    }
+    details.sideGroup > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mut);
+      user-select: none;
+    }
+    details.sideGroup > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.sideGroup > summary:hover {
+      background: #eff5fb;
+      color: var(--navy);
+    }
+    details.sideGroup > summary .chev {
+      margin-left: auto;
+      transition: transform 0.18s ease;
+    }
+    details.sideGroup[open] > summary .chev {
+      transform: rotate(180deg);
+    }
+    details.sideGroup > .sideBody {
+      animation: tabGlide 0.2s ease-out;
+      padding-top: 4px;
+    }
+    .dropWrap {
+      position: relative;
+      display: inline-block;
+    }
+    .dropWrap > summary {
+      list-style: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #205b98;
+      background: #eff5fb;
+      user-select: none;
+    }
+    .dropWrap > summary::-webkit-details-marker {
+      display: none;
+    }
+    .dropWrap > summary:hover {
+      background: #e1eefb;
+    }
+    .dropMenu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 5px);
+      min-width: 168px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px #09234224;
+      padding: 5px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: tabGlide 0.16s ease-out;
+    }
+    .dropMenu button,
+    .dropMenu label {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .dropMenu button:hover,
+    .dropMenu label:hover {
+      background: #eff5fb;
+      color: var(--navy);
+    }
+    .fileActions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      animation: tabGlide 0.18s ease-out;
+    }
+    /* Tactile surface depth & subtle paper/glass texture (same AusBank palette) */
+    body {
+      background:
+        radial-gradient(1200px 420px at 50% -120px, #143d6e66 0%, transparent 70%),
+        linear-gradient(180deg, #0b294d 0%, #092342 42%, #071b34 100%);
+    }
+    header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    nav button.on {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7fc 100%);
+      box-shadow: 0 2px 8px rgba(4, 18, 36, 0.28), inset 0 1px 0 #ffffff;
+    }
+    #board section,
+    .rail {
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 1px 2px rgba(5, 20, 40, 0.12),
+        0 10px 28px rgba(5, 20, 40, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .head,
+    .editbar {
+      background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+      box-shadow: 0 1px 0 rgba(9, 35, 66, 0.06), inset 0 1px 0 #ffffff;
+    }
+    .primary {
+      background: linear-gradient(180deg, #113561 0%, #092342 100%);
+      box-shadow: 0 2px 6px rgba(9, 35, 66, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .primary:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 4px 12px rgba(9, 35, 66, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .primary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(9, 35, 66, 0.24);
+    }
+    #home {
+      background:
+        radial-gradient(rgba(9, 35, 66, 0.032) 1px, transparent 1px) 0 0 / 24px 24px,
+        radial-gradient(ellipse 75% 50% at 50% 22%, #eef5fe 0%, #ffffff 65%, #f7faff 100%);
+    }
+    .ask,
+    .box {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+      border: 1px solid #d3dfec;
+      box-shadow:
+        0 2px 5px rgba(9, 35, 66, 0.04),
+        0 10px 26px rgba(9, 35, 66, 0.07),
+        inset 0 1px 0 #ffffff;
+      transition: border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+    .ask:focus-within,
+    .box:focus-within {
+      border-color: #93b8e3;
+      box-shadow:
+        0 0 0 3px rgba(22, 91, 177, 0.1),
+        0 12px 30px rgba(9, 35, 66, 0.09),
+        inset 0 1px 0 #ffffff;
+    }
+    .say {
+      background: linear-gradient(180deg, #f2f7fe 0%, #e7f0fb 100%);
+      border: 1px solid #d4e2f3;
+      box-shadow: 0 1px 3px rgba(9, 35, 66, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .reasonBox,
+    .stepOut {
+      background: linear-gradient(180deg, #f2f7fc 0%, #f7fafd 100%);
+      box-shadow: inset 0 1px 3px rgba(9, 35, 66, 0.06);
+    }
+    .docCard {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      box-shadow: 0 1px 3px rgba(9, 35, 66, 0.04), inset 0 1px 0 #ffffff;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .docCard:hover {
+      border-color: #c2d4e8;
+      box-shadow: 0 4px 12px rgba(9, 35, 66, 0.07), inset 0 1px 0 #ffffff;
+      transform: translateY(-1px);
+    }
+    .rail .item {
+      transition: background 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+    }
+    .rail .item.active {
+      background: linear-gradient(180deg, #f1f7fe 0%, #e7f1fc 100%);
+      box-shadow: inset 3px 0 #134b87, 0 1px 3px rgba(9, 35, 66, 0.05);
+    }
+    .plastic {
+      background:
+        radial-gradient(140px 80px at 85% 15%, rgba(255, 255, 255, 0.18) 0%, transparent 65%),
+        linear-gradient(135deg, #16447a 0%, #092342 58%, #06172d 100%);
+      box-shadow:
+        0 6px 16px rgba(9, 35, 66, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .turn .tblWrap {
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(9, 35, 66, 0.05);
+    }
+    .dropMenu,
+    .slashPop {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(9, 35, 66, 0.08), 0 14px 32px rgba(9, 35, 66, 0.14);
+    }
+    .caseSelect {
+      background: linear-gradient(180deg, #f6faff 0%, #ebf3fc 100%);
+      box-shadow: 0 1px 2px rgba(9, 35, 66, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .liveLabel {
+      color: var(--blue);
+      font-weight: 500;
+      animation: softPulse 1.5s ease-in-out infinite;
+    }
+    .thinkingDots::after {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      text-align: left;
+      animation: dots 1.2s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .say.animIn,
+      .run.animIn,
+      .lineitem.stepNew,
+      .lineitem .green svg,
+      .reasonBox,
+      .reviewline,
+      .guide,
+      .liveLabel,
+      #right.paneIn,
+      .paneReceive,
+      .tabIn {
+        animation: none !important;
+      }
+    }
   </style>
   <dialog id="manager"></dialog>
   <dialog id="reviewBox"></dialog>
@@ -1449,10 +2096,12 @@
 
     const $ = (s) => document.getElementById(s),
       esc = (s) =>
-        String(s)
+        String(s ?? "")
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;");
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+
     const paths = {
       logo: "M2 20 11 4h3L5 20zm6 0 7-12 8 12h-4l-4-7-3.6 7z",
       server: "M3 4h18v13H3zM8 21h8M12 17v4",
@@ -1462,7 +2111,7 @@
       cmd: "M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3z",
       search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6",
       agent:
-        "M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 16l18-8M3 8l18 8M8 21l8-18",
+        "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6zM8 10h8M8 13h5",
       bank: "M2 9 12 3l10 6zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
       file: "M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5",
       terminal: "M4 6l6 6-6 6m9 0h7",
@@ -1476,32 +2125,83 @@
       clip: "M20 12 11 21a6 6 0 0 1-8-8L14 2a4 4 0 0 1 6 6L9 19a2 2 0 0 1-3-3l10-10",
       back: "M19 12H5m6-6-6 6 6 6",
       edit: "M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4",
+      trash: "M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14",
+      mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6",
+      lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+      home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
+      settings: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
+      chat: "M3 4h18v13H9l-6 4z",
+      card: "M2 5h20v14H2zM2 10h20M6 15h4",
+      clock2: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+      rate: "M12 2l3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z",
+      again: "M3 10a9 9 0 1 1 1 7M3 4v6h6",
+      spark: "M9 6h6M6 10h12M8 14h8M10 18h4",
+      more: "M5 12h.01M12 12h.01M19 12h.01",
     };
+
     const ic = (k) =>
       '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="' +
       (k === "logo" ? "currentColor" : "none") +
       '"><path d="' +
-      paths[k] +
+      (paths[k] || "") +
       '"/></svg>';
+
     document
       .querySelectorAll("i")
       .forEach((i) => (i.outerHTML = ic(i.textContent)));
+
     const btn = (i, title, fn, cls = "") =>
       `<button title="${title}" aria-label="${title}" class="${cls}" onclick="${fn}">${ic(i)}</button>`;
+
     const mobile = () => innerWidth <= 900,
       live = true;
+
     let store = {},
       events = [],
       options = [],
-      model = false,
       detached = false;
     try {
       store = JSON.parse(localStorage.abThreads || "{}");
     } catch {}
+
     let idx = store.idx || 0,
       c,
       s;
-    if (!live) events = store.events || [];
+
+    let cases = [],
+      tasks = [],
+      allTransactions = [],
+      jobs = [],
+      provider = { name: "Connecting", model: "", live: false, simulation: true },
+      mailReady = false,
+      lastState = "",
+      generation = 0,
+      sidebar = true,
+      homeCaseId = "",
+      slashIndex = 0;
+
+    const liveBuffers = {}; // uid -> { content, reasoning, steps }
+    const openedSteps = new Set(); // uid:stepId
+    const openedReason = new Set(); // uid
+    const opened = new Set(); // uid (flow)
+    const reviews = (store.reviews ??= {}),
+      styles = (store.styles ??= {});
+
+    const SLASH_COMMANDS = [
+      ["/auto", "Full case analysis, evidence check & risk assessment"],
+      ["/ask", "Ask about AusBank cases, tasks, rails or business profile"],
+      ["/diagnose", "Triage a payment issue (Osko, BPAY, BECS, card, CDR)"],
+      ["/investigate", "Build an evidence-led investigation note"],
+      ["/risk", "Assess urgency, APRA/OAIC/AUSTRAC controls & owner"],
+      ["/handoff", "Draft a handoff note into handoff.md"],
+      ["/redact", "Mask sensitive identifiers from pasted text"],
+      ["/docs", "Search approved knowledge & case source documents"],
+      ["/report", "Create a saved Markdown brief"],
+      ["/files", "Read private & shared files in this thread"],
+      ["/cron", "Schedule a recurring report or case check"],
+      ["/transfer", "Hand off a reviewed note to another thread"],
+    ];
+
     function persist() {
       try {
         localStorage.abThreads = JSON.stringify({
@@ -1511,13 +2211,123 @@
         });
       } catch {}
     }
-    const keys = ["agent", "bank", "file", "terminal"],
-      names = ["Chat", "Ledger", "handoff.md", "Activity"],
+
+    const keys = Object.freeze(["agent", "bank", "file", "terminal"]),
+      names = Object.freeze(["Chat", "Ledger", "handoff.md", "Activity"]),
       path = () => "/threads/" + c.id.slice(0, 8),
       log = () => events.filter((e) => e.cid === c.id),
       notes = () => log().filter((e) => e.kind === "note"),
-      base = () => c.finding + "\n\n" + c.next,
-      doc = () => notes().at(-1)?.q.slice(6) || base();
+      base = () =>
+        (c.stagedDraft && c.stagedDraft.trim()) ||
+        c.finding + "\n\n" + c.next,
+      doc = () => notes().at(-1)?.q.slice(6) || base(),
+      safeName = (r) => esc(r.name),
+      sevRank = (sev) => ({ critical: 0, high: 1, medium: 2, low: 3 })[sev] ?? 4;
+
+    const prefs = (store.prefs ??= { mode: 0, done: false }),
+      prompts = [
+        "What tasks and urgent cases do I have to address today?",
+        "Compare both fares on this case. Did both settle?",
+        "Trace the missing Osko payment and verify the settlement status",
+        "Check the unrecognised card purchase and assess fraud risk",
+      ],
+      modes = ["Follow my task", "Keep it in chat", "Show my workspace"];
+
+    let listener = null,
+      screen = "",
+      landingText = "",
+      notice = "",
+      undoLayout = null;
+
+    // Markdown renderer matching original AusBank clean typography (zero emojis)
+    function renderMd(raw) {
+      if (!raw) return "";
+      const codeBlocks = [];
+      let text = String(raw)
+        .replace(/\p{Extended_Pictographic}\uFE0F?/gu, "")
+        .replace(/```([\w-]*)\n?([\s\S]*?)```/g, (_, _lang, code) => {
+          const i = codeBlocks.length;
+          codeBlocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`);
+          return `@@CB_${i}@@`;
+        });
+      const inline = (line) => {
+        let out = esc(line);
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+        out = out.replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+        out = out.replace(
+          /\b(CASE-[A-Z]+-\d+)\b/g,
+          `<button type="button" class="refLink" onclick="jumpToCase('$1')" title="Attach or open $1">$1</button>`,
+        );
+        out = out.replace(
+          /\b(KB-[A-Z]+-\d+)\b/g,
+          `<span class="kbTag">$1</span>`,
+        );
+        out = out.replace(
+          /\b(TASK-[A-Z]+-\d+)\b/g,
+          `<button type="button" class="refLink" onclick="openTasksInLedger()" title="View in Ledger & Tasks">$1</button>`,
+        );
+        return out;
+      };
+      const lines = text.split(/\r?\n/);
+      const out = [];
+      let ul = false,
+        ol = false;
+      const close = () => {
+        if (ul) { out.push("</ul>"); ul = false; }
+        if (ol) { out.push("</ol>"); ol = false; }
+      };
+      const isTableRow = (s) => /^\|.+\|$/.test(s.trim());
+      const isTableSep = (s) => /^\|[\s:-]+(\|[\s:-]+)+\|?$/.test(s.trim());
+      const parseCells = (s) =>
+        s
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+
+      for (let idxLine = 0; idxLine < lines.length; idxLine++) {
+        const t = lines[idxLine].trim();
+        if (!t) { close(); continue; }
+        const cb = t.match(/^@@CB_(\d+)@@$/);
+        if (cb) { close(); out.push(codeBlocks[Number(cb[1])]); continue; }
+        if (isTableRow(t) && idxLine + 1 < lines.length && isTableSep(lines[idxLine + 1])) {
+          close();
+          const headers = parseCells(t);
+          idxLine += 2;
+          const rowsHtml = [];
+          while (idxLine < lines.length && isTableRow(lines[idxLine])) {
+            const cells = parseCells(lines[idxLine]);
+            rowsHtml.push(`<tr>${cells.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`);
+            idxLine++;
+          }
+          idxLine--;
+          out.push(
+            `<div class="tblWrap"><table><thead><tr>${headers.map((h) => `<th>${inline(h)}</th>`).join("")}</tr></thead><tbody>${rowsHtml.join("")}</tbody></table></div>`,
+          );
+          continue;
+        }
+        if (t.startsWith("### ")) { close(); out.push(`<h3>${inline(t.slice(4))}</h3>`); }
+        else if (t.startsWith("## ")) { close(); out.push(`<h2>${inline(t.slice(3))}</h2>`); }
+        else if (t.startsWith("# ")) { close(); out.push(`<h1>${inline(t.slice(2))}</h1>`); }
+        else if (/^[-*•]\s+/.test(t)) {
+          if (ol) { out.push("</ol>"); ol = false; }
+          if (!ul) { out.push("<ul>"); ul = true; }
+          out.push(`<li>${inline(t.replace(/^[-*•]\s+/, ""))}</li>`);
+        } else if (/^\d+\.\s+/.test(t)) {
+          if (ul) { out.push("</ul>"); ul = false; }
+          if (!ol) { out.push("<ol>"); ol = true; }
+          out.push(`<li>${inline(t.replace(/^\d+\.\s+/, ""))}</li>`);
+        } else {
+          close();
+          out.push(`<p>${inline(t)}</p>`);
+        }
+      }
+      close();
+      return out.join("");
+    }
+
     function select(i) {
       stopVoice();
       notice = "";
@@ -1525,17 +2335,22 @@
       idx = store.idx = i;
       c = records[i];
       s = store[c.id] ??= {
-        panes: [0],
+        panes: !mobile() ? [0, 1] : [0],
         focus: 0,
         rail: false,
-        selected: c.rows.map((r, n) => n),
+        selected: [],
         text: "",
-        w: 49,
+        w: 44,
         h: 54,
         filter: 0,
+        ledgerTab: c.caseId ? "case" : "all",
+        fileView: "edit",
+        selectedFileId: null,
+        selectedBankDocId: null,
       };
       draw();
     }
+
     function program(i) {
       notice = "";
       undoLayout = null;
@@ -1545,6 +2360,7 @@
       s.rail = false;
       draw();
     }
+
     function split(i) {
       notice = "";
       undoLayout = null;
@@ -1559,12 +2375,14 @@
       s.focus = i;
       draw();
     }
+
     function resume() {
       detached = false;
       $("menu").close();
       draw();
       if (live) sync();
     }
+
     function detach() {
       persist();
       detached = true;
@@ -1574,6 +2392,7 @@
       $("connection").textContent = "Detached";
       pick("Resume session");
     }
+
     function zoom(n) {
       if (s.panes.length === 1) {
         s.panes = s.layout?.includes(n) ? s.layout : [0, 1, 2];
@@ -1581,17 +2400,69 @@
         draw();
       } else program(n);
     }
+
     function tile() {
       s.rail = false;
       s.panes = [0, 1, 2];
       s.focus = 0;
       draw();
     }
+
     function closePane(i) {
       s.panes = s.panes.filter((n) => n !== i);
       if (!s.panes.length) s.panes = [0];
       s.focus = s.panes[0];
       draw();
+    }
+
+    function caseOptionsHtml(selectedId) {
+      const sorted = [...cases].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
+      return (
+        `<option value="">General · All cases & tasks</option>` +
+        sorted
+          .map(
+            (x) =>
+              `<option value="${esc(x.id)}" ${selectedId === x.id ? "selected" : ""}>${esc(x.id)} · ${esc(x.title)}</option>`,
+          )
+          .join("")
+      );
+    }
+
+    // Spatial moving-parts animation: glides a compact pill from source element into destination element
+    function flyTransfer(fromEl, toEl, label, iconName = "file") {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const to = typeof toEl === "string" ? document.querySelector(toEl) : toEl;
+      if (!to) return;
+      const from = typeof fromEl === "string" ? document.querySelector(fromEl) : fromEl;
+      const tr = to.getBoundingClientRect();
+      const fr = from ? from.getBoundingClientRect() : { left: innerWidth * 0.42, top: innerHeight * 0.5, width: 40, height: 24 };
+      const sx = fr.left + Math.min(fr.width * 0.5, 160);
+      const sy = fr.top + Math.min(fr.height * 0.4, 80);
+      const ex = tr.left + Math.min(tr.width * 0.35, 140);
+      const ey = tr.top + Math.min(tr.height * 0.25, 34);
+      const pill = document.createElement("div");
+      pill.className = "flyPill";
+      pill.innerHTML = `${ic(iconName)}<span>${esc(label)}</span>`;
+      pill.style.left = sx + "px";
+      pill.style.top = sy + "px";
+      document.body.appendChild(pill);
+      const dx = ex - sx;
+      const dy = ey - sy;
+      const anim = pill.animate(
+        [
+          { transform: "translate(-50%,-50%) scale(0.9)", opacity: 0.96 },
+          { transform: `translate(calc(-50% + ${dx * 0.52}px), calc(-50% + ${dy * 0.52 - 22}px)) scale(1.04)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.84)`, opacity: 0 },
+        ],
+        { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+      );
+      anim.onfinish = () => {
+        pill.remove();
+        to.classList.remove("paneReceive");
+        void to.offsetWidth;
+        to.classList.add("paneReceive");
+        setTimeout(() => to.classList.remove("paneReceive"), 800);
+      };
     }
 
     function pane(n) {
@@ -1600,9 +2471,21 @@
       let name =
         n === 0
           ? sessions[idx]
-          : ["", "Account activity", "handoff.md", "Worker activity"][n];
-      return `<section id="pane${n}"><div class="head">${extra}${ic(keys[n])}<b class="ellipsis">${name}</b><span class="mut wide">${n === 0 ? " / " + esc(c.caseId || "General") : "　" + path()}</span><span class="grow"></span>${btn("split", "Split right", "pick('Split')", "desk")}${btn("stack", "Restore tiled view", "tile()", "desk")}${btn("expand", "Toggle focus", "zoom(" + n + ")", "desk")}${btn("close", "Hide pane", "closePane(" + n + ")", "desk")}</div>${[agent, bank, file, activity][n]()}</section>`;
+          : ["", "Account activity & queue", "handoff.md", "Worker activity"][n];
+      let middle =
+        n === 0
+          ? `<select id="chatCaseSelect" class="caseSelect" title="Attach or switch banking case" onchange="linkCase(this.value)">${caseOptionsHtml(c.caseId)}</select>`
+          : "";
+      return `<section id="pane${n}"><div class="head">${extra}${ic(keys[n])}<b class="ellipsis" ${n === 0 ? 'style="cursor:pointer" title="Click to rename" onclick="renameThread(c.id)"' : ""}>${name}</b>${middle}<span class="grow"></span>${btn("expand", "Toggle focus", "zoom(" + n + ")", "desk")}${s.panes.length > 1 ? btn("close", "Hide pane", "closePane(" + n + ")", "desk") : ""}</div>${[agent, bank, file, activity][n]()}</section>`;
     }
+
+    function updateStatusLabels() {
+      const label = provider.live ? "Connected" : "Offline";
+      if ($("connection") && !detached) $("connection").textContent = label;
+      if ($("hostsub")) $("hostsub").textContent = "Workspace";
+    }
+
+    let prevRightKey = "";
     function draw() {
       if (detached) return;
       stopVoice();
@@ -1610,19 +2493,24 @@
       let scroll = $("feed")?.dataset.id === c.id ? $("feed").scrollTop : 0;
       $("foot").textContent = c.caseId || "General";
       $("path").textContent = path();
+      updateStatusLabels();
       $("nav").innerHTML = names
         .map(
           (a, i) =>
-            `<button onclick="program(${i})" class="${i === s.focus ? "on" : ""}" title="Focus ${a}">${ic(keys[i])}<span class="${i === s.focus ? "" : "desk"}">${a}</span></button>`,
+            `<button data-nav="${i}" onclick="program(${i})" class="${i === s.focus ? "on" : ""}" title="Focus ${a}">${ic(keys[i])}<span class="${i === s.focus ? "" : "desk"}">${a}</span></button>`,
         )
         .join("");
       renderRail();
 
       let [a, b, d] = mobile() ? [s.focus] : s.panes;
+      const rightKey = `${b ?? ""}:${d ?? ""}`;
+      const animateRight = rightKey !== prevRightKey && b != null;
+      prevRightKey = rightKey;
+
       $("board").innerHTML =
         pane(a) +
         (b != null
-          ? `<div id="x"></div><div id="right" style="width:${s.w}%">${pane(b)}${d != null ? '<div id="y"></div>' + pane(d) : ""}</div>`
+          ? `<div id="x"></div><div id="right" class="${animateRight ? "paneIn" : ""}" style="width:${s.w}%">${pane(b)}${d != null ? '<div id="y"></div>' + pane(d) : ""}</div>`
           : "");
       if (d != null) $("pane" + b).style.flex = "0 0 " + s.h + "%";
       for (let id of ["x", "y"])
@@ -1654,28 +2542,7 @@
       if ($("feed")) $("feed").scrollTop = scroll;
       persist();
     }
-    Object.assign(paths, {
-      mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6",
-      lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
-      home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
-      settings: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
-      chat: "M3 4h18v13H9l-6 4z",
-      card: "M2 5h20v14H2zM2 10h20M6 15h4",
-    });
-    Object.freeze(keys);
-    Object.freeze(names);
-    const prefs = (store.prefs ??= { mode: 0, done: false }),
-      prompts = [
-        "Did I pay twice for the train?",
-        "Trace a missing Osko payment",
-        "Check an unrecognised card purchase",
-      ],
-      modes = ["Follow my task", "Keep it in chat", "Show my workspace"];
-    let listener = null,
-      screen = "",
-      landingText = "",
-      notice = "",
-      undoLayout = null;
+
     function wave() {
       return (
         '<div class="wave" aria-hidden="true">' +
@@ -1688,6 +2555,7 @@
         "</div>"
       );
     }
+
     function voiceBtn() {
       return (
         '<button class="talk" onclick="voice()" aria-label="Voice input">' +
@@ -1695,6 +2563,7 @@
         "<span>Speak</span></button>"
       );
     }
+
     function stopVoice() {
       let old = listener;
       listener = null;
@@ -1704,6 +2573,7 @@
         .querySelectorAll(".talk span")
         .forEach((e) => (e.textContent = "Speak"));
     }
+
     function voice() {
       let home = !!screen,
         input = $(home ? "startQ" : "q"),
@@ -1715,9 +2585,10 @@
       let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
       function fallback() {
         stopVoice();
-        hint.textContent =
-          "On-device speech is unavailable here. Type or use the microphone on your keyboard.";
-        input.focus();
+        if (hint)
+          hint.textContent =
+            "On-device speech is unavailable here. Type or use the microphone on your keyboard.";
+        input?.focus();
       }
       if (!Speech) return fallback();
       try {
@@ -1764,43 +2635,67 @@
         fallback();
       }
     }
+
     function leave() {
       stopVoice();
       screen = "";
       $("home").hidden = true;
       document.body.classList.remove("homeOn");
     }
+
     function welcome(t = "home") {
       stopVoice();
       screen = t;
       document.body.classList.add("homeOn");
       $("home").hidden = false;
       let setup = t === "setup",
-        cases = t === "cases";
+        threadsScreen = t === "cases";
+      const sortedCases = [...cases].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
+      const openTasks = tasks.filter((x) => x.status !== "done").length;
+      const statusText = provider.live
+        ? "Live assistant · Synthetic records"
+        : "Offline mode · Synthetic records";
+
       $("home").innerHTML =
-        `<header><button class="brand" onclick="welcome()">${ic("logo")}AusBank</button><span class="grow"></span><button onclick="welcome('cases')">${ic("folder")} Threads</button><button aria-label="Preferences" onclick="welcome('setup')">${ic("settings")}<span class="smallhide">Preferences</span></button></header><div class="centre">${wave()}
+        `<header><button class="brand" onclick="welcome()">${ic("logo")}AusBank</button><span class="grow"></span><button onclick="welcome('cases')">${ic("folder")} Threads${records.length ? " (" + records.length + ")" : ""}</button><button aria-label="Preferences" onclick="welcome('setup')">${ic("settings")}<span class="smallhide">Preferences</span></button></header><div class="centre">${wave()}
 ${
   setup
-    ? `<h1>How do you like to work?</h1><p>Choose a starting point. You can change it anytime.</p><div class="choices">${modes.map((n, i) => `<button onclick="setMode(${i})">${ic(["agent", "chat", "split"][i])}<div><b>${n}</b><small>${["Open the ledger for checks and the draft for handoffs.", "Keep tools tucked away until I ask.", "Start with chat, transactions and my draft together."][i]}</small></div>${prefs.mode === i ? '<span class="mark">' + ic("tick") + "</span>" : ""}</button>`).join("")}<div class="core">${ic("lock")}　Chat, Ledger, Handoff and Activity stay available in every layout. Your choices only change the view.</div></div><button style="margin:auto" onclick="welcome()">Back</button>`
-    : cases
-      ? `<h1>Pick up where you left off</h1><p>Choose a thread to continue.</p><div class="choices"><button onclick="newThread()">+ New thread</button>${records.map((r, i) => `<button onclick="openCase(${i})">${ic("folder")}<div><b>${sessions[i]}</b><small>${esc(r.caseId || "General")} · ${events.filter((e) => e.cid === r.id).length} messages</small></div></button>`).join("")}</div><button style="margin:auto" onclick="welcome()">Back</button>`
-      : `<h1>${prefs.done ? "What can I help with?" : "Welcome to AusBank."}</h1><p>${prefs.done ? "Tell me what you’re working on." : "Tell me what you need. We’ll work through it together."}</p><div class="ask"><textarea id="startQ" maxlength="1100" aria-label="Ask AusBank" placeholder="What would you like to do?" oninput="landingText=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();startTask()}">${esc(landingText)}</textarea><div class="row">${voiceBtn()}<span class="grow"></span>${btn("arrow", "Start task", "startTask()", "primary send")}</div><div class="hint" id="helpVoice" role="status"></div></div><div class="examples">${["Check a double charge", "Trace a payment", "Review a card purchase"].map((v, i) => `<button onclick="startTask(${i})">${ic(["card", "search", "file"][i])}${v}</button>`).join("")}</div>`
+    ? `<h1>How do you like to work?</h1><p>Choose a starting layout. You can switch anytime.</p><div class="choices">${modes.map((n, i) => `<button onclick="setMode(${i})">${ic(["agent", "chat", "split"][i])}<div><b>${n}</b><small>${["Open Ledger and Handoff alongside chat as your task unfolds.", "Keep panes tucked away until you ask.", "Start with Chat, Ledger and handoff.md side by side."][i]}</small></div>${prefs.mode === i ? '<span class="mark">' + ic("tick") + "</span>" : ""}</button>`).join("")}<div class="core">${ic("lock")}　Chat, Ledger, Handoff and Activity stay connected in every layout.</div></div><button style="margin:auto" onclick="welcome()">Back</button>`
+    : threadsScreen
+      ? `<h1>Threads & Open Cases</h1><p>${records.length} active thread${records.length === 1 ? "" : "s"} · ${cases.length} banking cases · ${openTasks} open tasks.</p><div class="choices"><button onclick="newThread()">${ic("plus")}<div><b>New thread</b><small>Start a dedicated thread on any case or general workspace</small></div></button>${records.map((r, i) => `<button onclick="openCase(${i})">${ic("folder")}<div><b>${sessions[i]}</b><small>${esc(r.caseId || "General")} · ${events.filter((e) => e.cid === r.id).length} messages · ${r.files.length} files</small></div></button>`).reverse().join("")}${sortedCases.slice(0, 5).map((item) => `<button onclick="startOnCase('${esc(item.id)}')">${ic("card")}<div><b>${esc(item.title)}</b><small>${esc(item.id)} · ${esc(item.severity.toUpperCase())} · ${item.transactionCount} tx</small></div></button>`).join("")}</div><button style="margin:auto" onclick="welcome()">Back</button>`
+      : `<h1>${prefs.done ? "What can I help with?" : "Welcome to AusBank."}</h1><p>${cases.length ? `${cases.length} banking cases and ${openTasks} open tasks ready. Ask anything or pick a case below.` : "Tell me what you need. We’ll work through it together."}</p><div class="ask"><textarea id="startQ" maxlength="1100" aria-label="Ask AusBank" placeholder="Ask about today’s tasks, a case, or bank transactions…" oninput="landingText=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();startTask()}">${esc(landingText)}</textarea><div class="row">${voiceBtn()}<select class="caseSelect" aria-label="Target case" onchange="homeCaseId=this.value">${caseOptionsHtml(homeCaseId)}</select><span class="grow"></span>${btn("arrow", "Start task", "startTask()", "primary send")}</div><div class="hint" id="helpVoice" role="status"></div></div><div class="examples">${[
+          ["spark", "Today’s tasks & cases", 0],
+          ["card", "Check a double charge", 1],
+          ["search", "Trace a payment", 2],
+          ["file", "Review a card purchase", 3],
+        ]
+          .map(([icon, label, i]) => `<button onclick="startTask(${i})">${ic(icon)}${label}</button>`)
+          .join("")}</div>`
 }
-</div><div class="welcomeFoot"><div class="row">${ic("lock")} Simulation · Use sample details only</div><button class="link" ${setup ? "hidden" : ""} onclick="welcome('setup')">${prefs.done ? modes[prefs.mode] : "Set up my workspace"}　→</button></div>`;
+</div><div class="welcomeFoot"><div class="row">${ic("lock")} ${esc(statusText)}</div><button class="link" ${setup ? "hidden" : ""} onclick="${records.length ? "openCase(records.length-1)" : "welcome('setup')"}">${records.length ? "Open workspace" : prefs.done ? modes[prefs.mode] : "Set up my workspace"}　→</button></div>`;
     }
+
     function setMode(i) {
       prefs.mode = i;
       prefs.done = true;
       persist();
-      welcome();
+      if (records.length) openCase(records.length - 1);
+      else welcome();
     }
+
     function openCase(i) {
       leave();
       select(i);
       s.rail = false;
       if (!s.started || s.policy !== prefs.mode) {
         s.policy = prefs.mode;
-        s.panes = prefs.mode === 2 ? [0, 1, 2] : [0];
+        s.panes = mobile()
+          ? [0]
+          : prefs.mode === 1
+            ? [0]
+            : prefs.mode === 2
+              ? [0, 1, 2]
+              : [0, 1];
         s.focus = 0;
         s.started = true;
         s.rail = false;
@@ -1810,17 +2705,24 @@ ${
       draw();
       if ($("feed")) $("feed").scrollTop = $("feed").scrollHeight;
     }
-    async function startTask(k) {
-      let q = Number.isInteger(k) ? prompts[k] : landingText.trim();
-      if (!q) {
-        $("startQ").focus();
+
+    async function startOnCase(caseId) {
+      const existingIdx = records.findIndex((r) => r.caseId === caseId);
+      if (existingIdx >= 0) {
+        openCase(existingIdx);
         return;
       }
-      if (
-        /^(set up|setup|personalise|customise|preferences|how do i start)/i.test(
-          q,
-        )
-      ) {
+      const found = cases.find((x) => x.id === caseId);
+      await createThread(found?.title || caseId, caseId, `Inspect records, reconcile evidence and assess risk for ${caseId}.`);
+    }
+
+    async function startTask(k) {
+      let q = Number.isInteger(k) ? prompts[k] : landingText.trim();
+      if (!q && !homeCaseId) {
+        $("startQ")?.focus();
+        return;
+      }
+      if (/^(set up|setup|personalise|customise|preferences)/i.test(q)) {
         landingText = "";
         welcome("setup");
         return;
@@ -1830,30 +2732,45 @@ ${
         welcome("cases");
         return;
       }
-      if (!Number.isInteger(k))
-        k = /osko|transfer|trace|missing payment/i.test(q)
-          ? 1
-          : /unrecogn|unknown|disput|fraud|purchase|east market/i.test(q)
-            ? 2
-            : /train|fare|rail|twice|double|duplicate/i.test(q)
-              ? 0
-              : -1;
-      const key =
-        ["CASE-DUP-4550", "CASE-OSKO-5501", "CASE-CARD-7712"][k] || "";
+      let key = homeCaseId || "";
+      if (!key) {
+        if (Number.isInteger(k)) {
+          key = ["", "CASE-DUP-4550", "CASE-OSKO-5501", "CASE-CARD-7712"][k] || "";
+        } else {
+          key = /osko|transfer|trace|missing payment/i.test(q)
+            ? "CASE-OSKO-5501"
+            : /unrecogn|unknown|disput|fraud|purchase|east market/i.test(q)
+              ? "CASE-CARD-7712"
+              : /train|fare|rail|twice|double|duplicate/i.test(q)
+                ? "CASE-DUP-4550"
+                : "";
+        }
+      }
       try {
-        await createThread(
-          cases.find((x) => x.id === key)?.title || "General support",
-          key,
-          q,
-        );
+        const smartName = (str) => {
+          const words = str.trim().split(/\s+/);
+          let out = "";
+          for (const w of words) {
+            if ((out + " " + w).trim().length > 42) break;
+            out = (out + " " + w).trim();
+          }
+          return out || str.slice(0, 42);
+        };
+        const title =
+          cases.find((x) => x.id === key)?.title ||
+          (k === 0 ? "Daily tasks & priorities" : q ? smartName(q) : "General support");
+        await createThread(title, key, q);
         landingText = "";
+        homeCaseId = "";
         prefs.done = true;
         persist();
       } catch {
-        $("helpVoice").textContent =
-          "Unable to start a thread. Check the server and try again.";
+        if ($("helpVoice"))
+          $("helpVoice").textContent =
+            "Unable to start a thread. Check the server and try again.";
       }
     }
+
     function layout(panes, message) {
       undoLayout = { cid: c.id, panes: [...s.panes], focus: s.focus };
       s.panes = panes;
@@ -1862,6 +2779,7 @@ ${
       notice = message;
       draw();
     }
+
     function undo() {
       if (undoLayout?.cid === c.id) {
         s.panes = undoLayout.panes;
@@ -1871,6 +2789,7 @@ ${
       notice = "";
       draw();
     }
+
     function checklist() {
       if (!s.list) return "";
       return (
@@ -1890,39 +2809,32 @@ ${
         '<form class="row" onsubmit="event.preventDefault();addItem(this.elements.task.value)"><input class="grow" name="task" maxlength="130" placeholder="Add a task" required><button>Add</button></form></div>'
       );
     }
+
     function addItem(t) {
       if (!t.trim()) return;
       (s.list ??= []).push({ text: t.trim().slice(0, 130), done: false });
       draw();
       $("feed").scrollTop = $("feed").scrollHeight;
     }
+
     function adapt(q) {
       if (q === "/") {
         toolbox();
         return true;
       }
       let text = q.toLowerCase();
-      if (
-        /^(please )?(remove|delete) (the |my )?(case )?checklist[.!]?$/.test(
-          text,
-        )
-      ) {
+      if (/^(please )?(remove|delete) (the |my )?(case )?checklist[.!]?$/.test(text)) {
         s.list = null;
         notice = "Checklist removed. Your case and tools are unchanged.";
         undoLayout = null;
         draw();
         return true;
       }
-      if (
-        /^(please )?(add|make|build|create|show|start|open).*check\s?list/.test(
-          text,
-        )
-      ) {
-        s.list ??= [
-          "Check the linked transactions",
-          c.next,
-          "Review the handoff before saving",
-        ].map((text) => ({ text, done: false }));
+      if (/^(please )?(add|make|build|create|show|start|open).*check\s?list/.test(text)) {
+        s.list ??= (c.protocolSteps?.length
+          ? c.protocolSteps
+          : ["Check the linked transactions", c.next, "Review the handoff before saving"]
+        ).map((text) => ({ text, done: false }));
         notice = "Added a checklist for this case.";
         undoLayout = null;
         draw();
@@ -1933,38 +2845,7 @@ ${
         addItem(q.slice(9));
         return true;
       }
-      if (
-        /always.*chat|keep it in chat|always.*workspace|follow my task/.test(
-          text,
-        )
-      ) {
-        let mode = /follow/.test(text) ? 0 : /chat/.test(text) ? 1 : 2;
-        prefs.mode = mode;
-        s.policy = mode;
-        layout(
-          mode === 2 ? [0, 1, 2] : [0],
-          modes[mode] + " saved in Preferences.",
-        );
-        undoLayout = null;
-        draw();
-        return true;
-      }
-      if (
-        /delete|remove|disable|destroy|uninstall|replace|modify core|change core/.test(
-          text,
-        )
-      ) {
-        notice =
-          "Core tools stay available. Say “just chat” to hide the other panes.";
-        undoLayout = null;
-        draw();
-        return true;
-      }
-      if (
-        /just chat|chat only|hide (the )?(tools|panels|ledger|draft)|close (all|the)/.test(
-          text,
-        )
-      ) {
+      if (/just chat|chat only|hide (the )?(tools|panels|ledger|draft)|close (all|the)/.test(text)) {
         layout([0], "Chat only. Your tools are still available.");
         return true;
       }
@@ -1976,7 +2857,7 @@ ${
         ? 2
         : /activity|history|log\b/.test(text)
           ? 3
-          : /ledger|transaction|fare|train|rail|card|double|charge|twice|osko|transfer|payment|purchase|records/.test(
+          : /ledger|transaction|fare|train|rail|card|double|charge|twice|osko|transfer|payment|purchase|records|tasks?\b/.test(
                 text,
               )
             ? 1
@@ -1993,16 +2874,6 @@ ${
             ? names[tool] + " is ready in the top bar."
             : "Opened " + names[tool] + " alongside chat.",
         );
-      } else if (
-        prefs.mode === 2 &&
-        !explicit &&
-        s.panes.length === 1 &&
-        !mobile()
-      )
-        layout([0, 1, 2], "Restored your preferred view.");
-      if (explicit && tool && mobile()) {
-        program(tool);
-        return true;
       }
       if (
         explicit &&
@@ -2016,78 +2887,391 @@ ${
       }
       return false;
     }
+
+    function updateSlashMenu() {
+      const el = $("slashPop");
+      const inp = $("q");
+      if (!el || !inp) return;
+      const val = inp.value;
+      if (!val.startsWith("/") || val.includes(" ")) {
+        el.hidden = true;
+        return;
+      }
+      const matches = SLASH_COMMANDS.filter(([cmd]) =>
+        cmd.startsWith(val.toLowerCase()),
+      );
+      if (!matches.length) {
+        el.hidden = true;
+        return;
+      }
+      slashIndex = Math.min(slashIndex, matches.length - 1);
+      el.hidden = false;
+      el.innerHTML = matches
+        .map(
+          ([cmd, desc], i) =>
+            `<button type="button" class="${i === slashIndex ? "sel" : ""}" onclick="pickSlash('${cmd}')"><code>${cmd}</code><span class="mut">${esc(desc)}</span></button>`,
+        )
+        .join("");
+    }
+
+    function pickSlash(cmd) {
+      const inp = $("q");
+      if (!inp) return;
+      s.text = cmd + " ";
+      inp.value = s.text;
+      if ($("slashPop")) $("slashPop").hidden = true;
+      inp.focus();
+    }
+
+    function onComposerKey(e) {
+      const pop = $("slashPop");
+      if (pop && !pop.hidden) {
+        const btns = [...pop.querySelectorAll("button")];
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          slashIndex = (slashIndex + 1) % btns.length;
+          updateSlashMenu();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          slashIndex = (slashIndex - 1 + btns.length) % btns.length;
+          updateSlashMenu();
+          return;
+        }
+        if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+          e.preventDefault();
+          btns[slashIndex]?.click();
+          return;
+        }
+        if (e.key === "Escape") {
+          pop.hidden = true;
+          return;
+        }
+      }
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        send();
+      }
+    }
+
     function agent() {
       let history = log();
       return `${notice ? '<div class="guide">' + esc(notice) + (undoLayout ? '<button onclick="undo()">Undo</button>' : "<button onclick=\"notice='';draw()\">OK</button>") + "</div>" : ""}<div class="scroll" id="feed" data-id="${c.id}"><div class="thread">
-${history.length ? history.map(transcript).join("") : '<div class="row agentName">' + ic("agent") + '<b>AusBank</b></div><p class="turn">What would you like to check?</p><button class="filelink" onclick="send(c.caseId?&quot;Check the case evidence&quot;:&quot;List skills&quot;)">' + (c.caseId ? "Check the case evidence" : "List skills") + " →</button>"}
-${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</button>${s.list ? "" : '<button onclick="adapt(&quot;Add checklist&quot;)">+ Checklist</button>'}<button onclick="split(1)">${ic("bank")} Transactions</button><button onclick="split(2)">${ic("file")} Review draft</button><button onclick="split(3)">${ic("terminal")} Activity</button></div></div></div>
-<div class="composer"><div class="box"><textarea id="q" placeholder="Ask a question or type / for tools" maxlength="1150" oninput="s.text=this.value;persist()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();send()}">${esc(s.text)}</textarea><div class="row">${voiceBtn()}<span class="grow"></span><button onclick="toolbox()">Tools ${ic("down")}</button>${btn("arrow", "Send message", "send()", "send primary")}</div><div class="hint" id="sayHint" role="status"></div></div></div>`;
+${
+  history.length
+    ? history.map(transcript).join("")
+    : `<div class="row agentName">${ic("agent")}<b>AusBank</b></div><p class="turn">${c.caseId ? esc(c.caseSummary || "Case linked and ready.") : "Ask about today’s tasks, open cases, bank transactions, or approved guidance."}</p><div class="smallTools">${
+        c.caseId
+          ? `<button class="filelink" onclick="send('/auto Reconcile linked records and assess urgency for ${esc(c.caseId)}.')">Reconcile evidence & risk →</button><button class="filelink" onclick="send('/handoff Draft a handoff note for review.')">Draft handoff →</button>`
+          : `<button class="filelink" onclick="send('What tasks and urgent cases do I have to address today?')">Today’s tasks & cases →</button><button class="filelink" onclick="send('Show active bank transactions and flag anything pending or disputed.')">Inspect bank ledger →</button>`
+      }</div>`
+}
+${checklist()}</div></div>
+<div class="composer"><div id="slashPop" class="slashPop" hidden></div><div class="box"><textarea id="q" placeholder="Ask a question or type / for skills & tools" maxlength="3500" oninput="s.text=this.value;updateSlashMenu();persist()" onkeydown="onComposerKey(event)">${esc(s.text)}</textarea><div class="row">${voiceBtn()}<span class="grow"></span><details class="dropWrap"><summary>${ic("more")} Actions</summary><div class="dropMenu"><button type="button" onclick="this.closest('details').open=false;transfer()">${ic("arrow")} Hand off thread</button><button type="button" onclick="this.closest('details').open=false;adapt('Add checklist')">${ic("tick")} ${s.list ? "Show checklist" : "Add checklist"}</button><button type="button" onclick="this.closest('details').open=false;toolbox()">${ic("settings")} Tools & schedule</button><button type="button" onclick="this.closest('details').open=false;tile()">${ic("stack")} Tile workspace</button></div></details>${btn("arrow", "Send message", "send()", "send primary")}</div><div class="hint" id="sayHint" role="status"></div></div></div>`;
     }
+
+    function openTasksInLedger() {
+      s.ledgerTab = "tasks";
+      split(1);
+    }
+
     function bank() {
-      return `<div class="bank scroll"><div class="acct"><div class="plastic">${ic("logo")}</div><div><small>AusBank / ${esc(c.team)}</small><h2>${esc(c.caseId || "General support")}</h2><small>Linked records only</small></div></div>
-<div class="subnav">${["All activity", "Posted", "Pending"].map((t, i) => `<button class="${i === s.filter ? "active" : ""}" onclick="s.filter=${i};s.selected=c.rows.map((r,n)=>n).filter(n=>!s.filter||c.rows[n][3]===['','Posted','Pending'][s.filter]);draw()">${t}</button>`).join("")}</div>
-<table><thead><tr><th></th><th>Description</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>${
-        c.rows
-          .map((r, i) => {
-            let yes = s.selected.includes(i);
-            return s.filter && r[3] !== ["", "Posted", "Pending"][s.filter]
-              ? ""
-              : `<tr tabindex="0" role="checkbox" aria-checked="${yes}" class="${yes ? "chosen" : ""}" onclick="toggle(${i})" onkeydown="if(event.key==='Enter')toggle(${i})"><td><span class="tick">${yes ? ic("tick") : ""}</span></td><td><b>${esc(r[0])}</b><small>${esc(r[1].split(" · ")[0])}</small></td><td>${esc(r[1].split(" · ")[1])}</td><td><span class="dot ${r[3] === "Pending" ? "amber" : ""}"></span>${esc(r[3])}</td><td><b>${esc(r[2])}</b></td></tr>`;
+      const tab = s.ledgerTab || (c.caseId ? "case" : "all");
+      const caseTx = c.caseId
+        ? allTransactions.filter((r) => r.caseId === c.caseId)
+        : [];
+      const txList = tab === "case" && c.caseId ? caseTx : allTransactions;
+      const filtered = txList.filter(
+        (r) =>
+          !s.filter ||
+          r.status.toLowerCase() === ["", "posted", "pending", "disputed"][s.filter],
+      );
+      const sortedCases = [...cases].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
+
+      return `<div class="bank scroll"><div class="acct"><div class="plastic">${ic("logo")}</div><div class="grow"><small>AusBank / ${esc(c.team)}</small><h2>${esc(c.caseId ? c.caseId + " · " + (c.caseTitle || "") : "Bank Ledger & Queue")}</h2><small>${c.caseId ? esc(c.caseSummary || "Linked records") : `${cases.length} cases · ${tasks.filter((t) => t.status !== "done").length} open tasks · ${allTransactions.length} transactions`}</small></div></div>
+<div class="subnav">
+  ${c.caseId ? `<button class="${tab === "case" ? "active" : ""}" onclick="s.ledgerTab='case';s.selected=[];draw()">Case (${caseTx.length})</button>` : ""}
+  <button class="${tab === "all" ? "active" : ""}" onclick="s.ledgerTab='all';s.selected=[];draw()">All transactions (${allTransactions.length})</button>
+  <button class="${tab === "tasks" ? "active" : ""}" onclick="s.ledgerTab='tasks';draw()">Cases & tasks (${cases.length + tasks.length})</button>
+</div>
+${
+  tab === "tasks"
+    ? `<div class="docSection" style="border-top:0">
+        <h4>Open Control Tasks</h4>
+        ${tasks
+          .map(
+            (t) => `<div class="taskRow"><div class="row"><button class="taskBadge ${t.status === "done" ? "done" : ""}" onclick="cycleTask('${esc(t.id)}','${esc(t.status)}')" title="Click to change status">${esc(t.status.toUpperCase())}</button><small>${esc(t.id)}</small><span class="grow"></span><small>Due ${esc(t.dueAt)}</small></div><div style="margin-top:4px"><b>${esc(t.title)}</b></div><small class="mut">${esc(t.owner)} · ${esc(t.controlFamily)}</small></div>`,
+          )
+          .join("")}
+      </div>
+      <div class="docSection">
+        <h4>Support Case Queue</h4>
+        ${sortedCases
+          .map(
+            (item) => `<div class="taskRow"><div class="row"><span class="taskBadge ${item.severity === "high" || item.severity === "critical" ? "high" : ""}">${esc(item.severity.toUpperCase())}</span><small>${esc(item.id)}</small><span class="grow"></span><button class="attachBtn" onclick="linkCase('${esc(item.id)}')">${c.caseId === item.id ? "Linked ✓" : "Attach to thread"}</button></div><div style="margin-top:4px"><b>${esc(item.title)}</b></div><small class="mut">${esc(item.summary)}</small></div>`,
+          )
+          .join("")}
+      </div>`
+    : `<div class="subnav" style="border-top:0;padding-top:0">${["All status", "Posted", "Pending", "Disputed"]
+        .map(
+          (t, i) =>
+            `<button class="${i === s.filter ? "active" : ""}" onclick="s.filter=${i};draw()">${t}</button>`,
+        )
+        .join("")}</div>
+      <table><thead><tr><th></th><th>Description</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>${
+        filtered
+          .map((r) => {
+            let yes = s.selected.includes(r.id);
+            return `<tr tabindex="0" role="checkbox" aria-checked="${yes}" class="${yes ? "chosen" : ""}" onclick="toggle('${esc(r.id)}')" onkeydown="if(event.key==='Enter')toggle('${esc(r.id)}')"><td><span class="tick">${yes ? ic("tick") : ""}</span></td><td><b>${esc(r.counterparty)}</b><small>${esc(r.id)} · ${esc(r.rail)}</small>${r.caseId && r.caseId !== c.caseId ? `<br><button class="attachBtn" onclick="event.stopPropagation();linkCase('${esc(r.caseId)}')">Attach ${esc(r.caseId)}</button>` : ""}</td><td>${esc(r.postedAt)}</td><td><span class="dot ${r.status === "pending" ? "amber" : r.status === "disputed" || r.status === "returned" ? "red" : ""}"></span>${esc(r.status)}</td><td><b>${esc(r.amount)}</b></td></tr>`;
           })
           .join("") || '<tr><td colspan="5">No matching records</td></tr>'
-      }</tbody></table><div class="row totals"><span>${s.selected.length} selected</span><span class="grow"></span><button onclick="compare()" ${s.selected.length ? "" : "disabled"}>${ic("agent")} Ask about selection →</button></div></div>`;
+      }</tbody></table><div class="row totals"><span>${s.selected.length} selected</span><span class="grow"></span><button onclick="compare()" ${s.selected.length ? "" : "disabled"}>${ic("agent")} Ask about selection →</button></div>`
+}</div>`;
     }
-    function toggle(n) {
-      s.selected = s.selected.includes(n)
-        ? s.selected.filter((i) => i !== n)
-        : [...s.selected, n];
+
+    function toggle(txId) {
+      s.selected = s.selected.includes(txId)
+        ? s.selected.filter((i) => i !== txId)
+        : [...s.selected, txId];
       draw();
     }
+
     function compare() {
-      let ids = s.selected.map((i) => c.rows[i][1].split(" ")[0]);
-      s.text = "/records " + ids.join(" ");
+      if (!s.selected.length) return;
+      const count = s.selected.length;
+      const q = `Inspect these transactions (${s.selected.join(", ")}), compare amounts and status, and tell me what needs attention.`;
+      flyTransfer("#pane1 .totals button", "#q", `${count} transaction${count === 1 ? "" : "s"}`, "bank");
       if (mobile() || !s.panes.includes(0)) program(0);
-      else draw();
-      $("q").focus();
+      setTimeout(() => send(q), 140);
     }
+
     function file() {
       let old = notes().length
         ? notes().at(-2)?.q.slice(6) || base()
         : "No prior handoff saved.";
       let value = s.draft ?? doc();
-      return `<div class="row editbar"><span class="grow ellipsis">${s.edit ? "Editing" : notes().length ? "Saved revision " + notes().length : "Proposed changes"}</span><button onclick="s.edit=!s.edit;draw()">${ic(s.edit ? "back" : "edit")}${s.edit ? "Changes" : "Edit"}</button><button class="primary" onclick="saveFile()">${notes().length && s.draft == null ? "Saved ✓" : "Save file"}</button></div><div class="scroll">${
-        s.edit
-          ? `<textarea aria-label="Edit handoff" maxlength="1180" class="mono edit" oninput="s.draft=this.value;persist();this.closest('section').querySelector('.primary').textContent='Save file'">${esc(value)}</textarea>`
-          : `<div class="diff mono"><div><em>1</em>　# ${c.team} / ${c.id}</div><div class="minus"><em>2</em><b>−</b><span>${esc(old)}</span></div>${value
-              .split("\n")
-              .filter(Boolean)
-              .map(
-                (a, i) =>
-                  '<div class="plus"><em>' +
-                  (i + 2) +
-                  "</em><b>+</b><span>" +
-                  esc(a) +
-                  "</span></div>",
-              )
-              .join("")}</div>`
+      let mode = s.fileView || (s.edit ? "edit" : "preview");
+      const selFile = c.files.find((f) => f.id === s.selectedFileId);
+      const selDoc = (c.docs || []).find((d) => d.id === s.selectedBankDocId);
+
+      return `<div class="row editbar"><span class="grow ellipsis">${mode === "files" ? `Files (${c.files.length})` : mode === "diff" ? "Changes" : mode === "edit" ? "handoff.md" : notes().length ? "Saved revision " + notes().length : c.stagedDraft ? "Staged draft" : "handoff.md"}</span><button onclick="s.fileView='${mode === "files" ? "edit" : "files"}';draw()">${ic("folder")}Files (${c.files.length})</button><details class="dropWrap"><summary>${ic("more")} View</summary><div class="dropMenu"><button type="button" onclick="s.fileView='edit';draw()">${ic("edit")} Edit handoff.md</button><button type="button" onclick="s.fileView='preview';draw()">${ic("file")} Preview handoff.md</button><button type="button" onclick="s.fileView='diff';draw()">${ic("terminal")} Compare changes</button></div></details><button class="primary" onclick="saveFile()">${notes().length && s.draft == null ? "Saved" : "Save"}</button></div><div class="scroll tabIn">${
+        mode === "files"
+          ? ""
+          : mode === "edit"
+            ? `<textarea aria-label="Edit handoff" maxlength="3800" class="mono edit" style="min-height:170px" oninput="s.draft=this.value;persist();this.closest('section').querySelector('.primary').textContent='Save'">${esc(value)}</textarea>`
+            : mode === "diff"
+              ? `<div class="diff mono"><div><em>1</em>　# ${esc(c.team)} / ${esc(c.caseId || c.name)}</div><div class="minus"><em>2</em><b>−</b><span>${esc(old)}</span></div>${value
+                  .split("\n")
+                  .filter(Boolean)
+                  .map(
+                    (a, i) =>
+                      '<div class="plus"><em>' +
+                      (i + 2) +
+                      "</em><b>+</b><span>" +
+                      esc(a) +
+                      "</span></div>",
+                  )
+                  .join("")}</div>`
+              : `<div class="turn" style="padding:16px 20px">${renderMd(value)}</div>`
+      }
+      <div class="docSection">
+        <div class="row" style="margin-bottom:8px;gap:6px"><h4 class="grow" style="margin:0">Thread Files (${c.files.length})</h4><details class="dropWrap"><summary>${ic("plus")} Add</summary><div class="dropMenu"><button type="button" onclick="this.closest('details').open=false;newCustomFile()">${ic("file")} New Markdown file</button><label>${ic("clip")} Upload .md / .txt<input type="file" accept=".md,.txt,.csv,.json,text/*" style="display:none" onchange="uploadThreadFile(this)" /></label><button type="button" onclick="this.closest('details').open=false;send('/report')">${ic("spark")} Generate case brief</button></div></details></div>
+        ${
+          c.files.length
+            ? c.files
+                .map(
+                  (f, i) =>
+                    `<div class="docCard"><div class="row" style="gap:6px"><button class="grow" style="justify-content:flex-start;padding:2px 4px" onclick="s.selectedFileId=s.selectedFileId==='${f.id}'?null:'${f.id}';draw()">${ic("file")} ${esc(f.title)}</button><small class="mut">${f.cid === c.id ? Math.max(1, Math.round(f.body.length / 100) / 10) + " KB" : "Shared"}</small></div>${
+                      selFile?.id === f.id
+                        ? `<div class="fileActions"><button class="stepBtn" onclick="flyTransfer('#pane2','#q','${esc(f.title)}','file');send('Read the file ${esc(f.title)} and summarize the key points.')">Ask agent</button><button class="stepBtn" onclick="downloadFile(${i})">Download</button>${f.cid === c.id ? `<button class="stepBtn" onclick="transfer(c.files[${i}])">Share</button><button class="stepBtn" style="color:#a83938" onclick="deleteOwnedFile('${f.id}','${esc(f.title)}')">Delete</button>` : ""}</div><div class="turn tabIn" style="margin-top:8px;font-size:13px">${renderMd(f.body)}</div>`
+                        : ""
+                    }</div>`,
+                )
+                .join("")
+            : `<small class="mut">No files yet. Use Add to create or upload a file, or ask the agent to write one.</small>`
+        }
+      </div>
+      ${
+        c.docs?.length
+          ? `<div class="docSection">
+              <h4>Case Source Documents (${c.docs.length})</h4>
+              ${c.docs
+                .map(
+                  (d) =>
+                    `<div class="docCard"><div class="row"><button class="grow" style="justify-content:flex-start;padding:2px 4px" onclick="s.selectedBankDocId=s.selectedBankDocId==='${esc(d.id)}'?null:'${esc(d.id)}';draw()">${ic("file")} ${esc(d.title)}</button><small class="mut">${esc(d.reference)}</small></div>${selDoc?.id === d.id ? `<div class="stepOut">${esc(d.body)}</div>` : ""}</div>`,
+                )
+                .join("")}
+            </div>`
+          : ""
       }</div>`;
     }
-    const reviews = (store.reviews ??= {}),
-      styles = (store.styles ??= {}),
-      opened = new Set();
+
     const choices = [
       "Standard",
       "Lead with the next step",
       "Include transaction references",
     ];
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const caseFor = (e) => records.find((r) => r.id === e.cid);
+
+    const seenTurns = new Set();
+    const seenSteps = new Set();
+    let pacerRaf = null;
+    let pacerBackup = null;
+    let lastPacerAt = 0;
+
+    function ensureBuf(uid) {
+      return (liveBuffers[uid] ||= {
+        content: "",
+        pendingContent: "",
+        reasoning: "",
+        pendingReasoning: "",
+        rCarry: 0,
+        cCarry: 0,
+        steps: [],
+        donePayload: null,
+        finished: false,
+      });
+    }
+
+    function isActivelyStreaming(e) {
+      const buf = liveBuffers[e.uid];
+      return !e.answer || Boolean(buf && !buf.finished);
+    }
+
+    function startPacer() {
+      if (pacerRaf || pacerBackup) return;
+      lastPacerAt = performance.now();
+      const loop = () => {
+        if (!tickPacer()) {
+          stopPacer();
+          return;
+        }
+        pacerRaf = requestAnimationFrame(loop);
+      };
+      pacerRaf = requestAnimationFrame(loop);
+      pacerBackup = setInterval(() => {
+        if (performance.now() - lastPacerAt > 90) {
+          if (!tickPacer()) stopPacer();
+        }
+      }, 120);
+    }
+
+    function stopPacer() {
+      if (pacerRaf) cancelAnimationFrame(pacerRaf);
+      if (pacerBackup) clearInterval(pacerBackup);
+      pacerRaf = null;
+      pacerBackup = null;
+    }
+
+    function tickPacer() {
+      const now = performance.now();
+      const dt = Math.min(0.25, Math.max(0.012, (now - lastPacerAt) / 1000));
+      lastPacerAt = now;
+      let anyPending = false;
+      for (const [uid, buf] of Object.entries(liveBuffers)) {
+        if (buf.finished) continue;
+        let changedReason = false;
+        let changedContent = false;
+
+        if (buf.pendingReasoning.length) {
+          // Calm, deliberate reasoning pace (~55–95 chars/sec)
+          const rRate = buf.pendingReasoning.length > 350 ? 95 : 58;
+          buf.rCarry = (buf.rCarry || 0) + rRate * dt;
+          const take = Math.min(buf.pendingReasoning.length, Math.floor(buf.rCarry));
+          if (take > 0) {
+            buf.rCarry -= take;
+            buf.reasoning += buf.pendingReasoning.slice(0, take);
+            buf.pendingReasoning = buf.pendingReasoning.slice(take);
+            changedReason = true;
+          }
+          anyPending = true;
+        }
+        if (buf.pendingContent.length) {
+          // Unhurried, comfortable human reading pace (~48–85 chars/sec)
+          const backlog = buf.pendingContent.length;
+          const cRate = backlog > 1200 ? 85 : backlog > 600 ? 68 : backlog > 200 ? 56 : 46;
+          buf.cCarry = (buf.cCarry || 0) + cRate * dt;
+          const take = Math.min(backlog, Math.floor(buf.cCarry));
+          if (take > 0) {
+            buf.cCarry -= take;
+            buf.content += buf.pendingContent.slice(0, take);
+            buf.pendingContent = buf.pendingContent.slice(take);
+            changedContent = true;
+          }
+          anyPending = true;
+        }
+
+        if (changedReason || changedContent) {
+          patchStreamDOM(uid, changedReason, changedContent);
+        }
+
+        if (!buf.pendingReasoning.length && !buf.pendingContent.length) {
+          if (buf.donePayload) {
+            buf.finished = true;
+            const e = lookup(uid);
+            if (e) {
+              e.answer = buf.donePayload.answer;
+              e.reasoning = buf.donePayload.reasoning;
+              e.draft = buf.donePayload.draft;
+              e.trace = buf.donePayload.trace;
+              delete liveBuffers[uid];
+              refresh(e);
+              renderRail();
+              sync().catch(() => {});
+            } else {
+              delete liveBuffers[uid];
+            }
+          } else {
+            anyPending = true;
+          }
+        }
+      }
+      return anyPending;
+    }
+
+    function patchStreamDOM(uid, changedReason, changedContent) {
+      const e = lookup(uid);
+      if (!e || !c || e.cid !== c.id || screen || detached) return;
+      const el = $("run" + uid);
+      if (!el) return;
+      const buf = liveBuffers[uid];
+      if (!buf) return;
+      const feed = $("feed");
+      const down = feed && feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 140;
+
+      if (changedReason) {
+        const rb = el.querySelector(".reasonBox");
+        const rbtn = el.querySelector("[data-rbtn]");
+        if (rb && rbtn) {
+          rb.textContent = buf.reasoning;
+          rb.scrollTop = rb.scrollHeight;
+          rbtn.textContent = `${!buf.content ? "Thinking" : "Reasoning trace"} (${buf.reasoning.length} chars)`;
+          if (down && feed) feed.scrollTop = feed.scrollHeight;
+          return;
+        }
+        refresh(e);
+        return;
+      }
+
+      if (changedContent) {
+        const turnEl = el.querySelector(".turn[data-live]");
+        if (turnEl) {
+          turnEl.innerHTML = renderMd(buf.content) + '<span class="caret"></span>';
+          if (down && feed) feed.scrollTop = feed.scrollHeight;
+          return;
+        }
+        refresh(e);
+      }
+    }
+
     function refresh(e) {
       persist();
-      if (e.cid !== c.id || screen || detached) return;
+      if (!e || !c || e.cid !== c.id || screen || detached) return;
       let el = $("run" + e.uid);
       if ($("pane3")) {
-        $("pane3").querySelector(".reviewlog").outerHTML = activity();
+        const rl = $("pane3").querySelector(".reviewlog");
+        if (rl) rl.outerHTML = activity();
       }
       if (el) {
         let feed = $("feed"),
@@ -2096,59 +3280,70 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         if (down) feed.scrollTop = feed.scrollHeight;
       } else if ($("feed")) draw();
     }
+
     function explain(e) {
+      const steps = liveBuffers[e.uid]?.steps || e.trace || [];
       return (
-        e.trace.find((t) => t.title === "Checked case evidence")?.detail || ""
+        steps.find((t) => t.title === "Checked case evidence" || t.tool === "reconcile_evidence")?.detail || ""
       );
     }
 
     function traceOf(e) {
-      let info = explain(e);
+      const steps = liveBuffers[e.uid]?.steps?.length
+        ? liveBuffers[e.uid].steps
+        : e.trace || [];
       return (
         '<div class="trail">' +
-        (e.trace.length
-          ? e.trace
-              .map(
-                (t) =>
-                  '<div class="lineitem"><span class="' +
-                  (t.pending
-                    ? "spin"
-                    : t.title === "Run failed"
-                      ? "red"
-                      : "green") +
+        (steps.length
+          ? steps
+              .map((t, i) => {
+                const sid = e.uid + ":" + (t.id || i);
+                const isNew = !seenSteps.has(sid);
+                seenSteps.add(sid);
+                const isOpen = openedSteps.has(sid);
+                const hasIO = Boolean(t.output || (t.input && t.input !== "{}"));
+                const running = t.status === "running" || t.pending;
+                const failed = t.status === "error" || t.title === "Run failed";
+                return (
+                  '<div class="lineitem' +
+                  (isNew ? " stepNew" : "") +
+                  '"><span class="' +
+                  (running ? "spin" : failed ? "red" : "green") +
                   '">' +
-                  (t.pending
-                    ? ""
-                    : t.title === "Run failed"
-                      ? "!"
-                      : ic("tick")) +
+                  (running ? "" : failed ? "!" : ic("tick")) +
                   '</span><div class="grow"><div class="row"><b>' +
                   esc(t.title) +
-                  '</b><span class="grow"></span><small>' +
-                  new Date(t.at).toLocaleTimeString("en-AU", {
-                    hour12: false,
-                  }) +
-                  '</small></div><div class="detail">' +
-                  esc(t.detail) +
-                  "</div></div></div>",
-              )
+                  '</b><span class="grow"></span>' +
+                  (t.durationMs ? "<small>" + t.durationMs + "ms</small>" : "") +
+                  "<small>" +
+                  new Date(t.at).toLocaleTimeString("en-AU", { hour12: false }) +
+                  "</small>" +
+                  (hasIO
+                    ? `<button class="stepBtn" onclick="toggleStep('${sid}','${e.uid}')">${isOpen ? "Hide" : "Inspect"}</button>`
+                    : "") +
+                  '</div><div class="detail">' +
+                  esc(t.detail || "") +
+                  "</div>" +
+                  (isOpen && hasIO
+                    ? `<div class="stepOut">${t.input && t.input !== "{}" ? "Input: " + esc(t.input) + "\n\n" : ""}${esc(t.output || "")}</div>`
+                    : "") +
+                  "</div></div>"
+                );
+              })
               .join("")
-          : "Waiting for worker…") +
-        (info
-          ? '<div class="why"><b>What the evidence supports</b><br>' +
-            esc(info) +
-            "</div>"
-          : "") +
+          : '<span class="thinkingDots">Dispatching isolated RadSim worker</span>') +
         "</div>"
       );
     }
+
     function formatted(e) {
-      let raw = e.answer.replace(/^Fixture summary\n/, ""),
+      const buf = liveBuffers[e.uid];
+      const streaming = isActivelyStreaming(e);
+      let raw = (streaming ? (buf?.content ?? "") : (e.answer ?? "")).replace(/^Fixture summary\n/, ""),
         r = caseFor(e);
-      if (!explain(e) || e.q.startsWith("/") || raw.startsWith("Model draft"))
-        return raw;
-      if (styles[e.uid] === 1 && r.next) return r.next + "\n\n" + raw;
-      if (styles[e.uid] === 2 && r.rows.length)
+      if (!raw || streaming || !explain(e) || e.q.startsWith("/")) return raw;
+      if (styles[e.uid] === 1 && r?.next) return r.next + "\n\n" + raw;
+      if (styles[e.uid] === 2 && r?.rows?.length)
         return (
           raw +
           "\n\nLinked records · " +
@@ -2156,31 +3351,80 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         );
       return raw;
     }
+
     function bodyOf(e) {
       let f = reviews[e.uid],
-        open = opened.has(e.uid) || !e.answer,
-        failed = e.answer?.startsWith("Run failed");
-      return `<div class="row agentName">${ic("agent")}<b>AusBank</b></div>
- <button class="tracebtn" aria-expanded="${open}" onclick="toggleRun('${e.uid}')">${e.answer ? ic("clock2") : '<span class="spin"></span>'}${!e.answer ? "Working…" : failed ? "Run failed" : e.trace.length ? "View work · " + e.trace.length + " steps" : "No recorded steps"} ${ic("down")}</button>
+        buf = liveBuffers[e.uid],
+        streaming = isActivelyStreaming(e),
+        steps = buf?.steps?.length ? buf.steps : e.trace || [],
+        reasoning = (streaming ? (buf?.reasoning ?? "") : (e.reasoning || buf?.reasoning || "")).trim(),
+        open = opened.has(e.uid) || streaming,
+        reasonOpen = openedReason.has(e.uid) || (streaming && !buf?.content),
+        failed = !streaming && e.answer?.startsWith("Run failed"),
+        toolCount = steps.filter((x) => x.kind === "tool").length,
+        text = formatted(e);
+
+      const workLabel = streaming
+        ? steps.at(-1)?.title || "Working…"
+        : failed
+          ? "Run failed"
+          : toolCount
+            ? `View work · ${toolCount} tool${toolCount === 1 ? "" : "s"} · ${steps.length} steps`
+            : steps.length
+              ? `View work · ${steps.length} steps`
+              : "No recorded steps";
+
+      return `<div class="row agentName">${ic("agent")}<b>AusBank</b>${streaming ? '<small class="liveLabel thinkingDots">Streaming</small>' : ""}</div>
+ <button class="tracebtn" aria-expanded="${open}" onclick="toggleRun('${e.uid}')">${streaming ? '<span class="spin"></span>' : ic("clock2")}${esc(workLabel)} ${ic("down")}</button>
  ${open ? traceOf(e) : ""}
- ${e.answer ? `<div class="turn">${esc(formatted(e))}</div><div class="reviewline"><button onclick="reviewRun('${e.uid}')">${ic("rate")}${f ? "Your rating · " + f.score + "/5" : "Rate answer"}</button>${f ? "<small>Feedback saved</small>" : ""}<button ${e.kind === "ask" ? "" : "hidden"} onclick="rerun(\x27${e.uid}\x27)">${ic("again")} Run again</button></div>` : ""}`;
+ ${
+   reasoning
+     ? `<button class="tracebtn" aria-expanded="${reasonOpen}" onclick="toggleReason('${e.uid}')">${ic("spark")}<span data-rbtn>${streaming && !text ? "Thinking" : "Reasoning trace"} (${reasoning.length} chars)</span> ${ic("down")}</button>${reasonOpen ? `<div class="reasonBox">${esc(reasoning)}</div>` : ""}`
+     : ""
+ }
+ ${
+   text
+     ? `<div class="turn" ${streaming ? 'data-live="1"' : ""}>${renderMd(text)}${streaming ? '<span class="caret"></span>' : ""}</div>`
+     : ""
+ }
+ ${
+   !streaming
+     ? `<div class="reviewline"><button onclick="reviewRun('${e.uid}')">${ic("rate")}${f ? "Your rating · " + f.score + "/5" : "Rate answer"}</button>${f ? "<small>Feedback saved</small>" : ""}<button ${e.kind === "ask" ? "" : "hidden"} onclick="rerun('${e.uid}')">${ic("again")} Run again</button>${e.draft ? `<button onclick="split(2)">${ic("file")} Open staged draft →</button>` : ""}</div>`
+     : ""
+ }`;
     }
-    Object.assign(paths, {
-      clock2: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
-      rate: "M12 2l3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z",
-      again: "M3 10a9 9 0 1 1 1 7M3 4v6h6",
-    });
+
     const lookup = (id) => events.find((e) => e.uid === id);
+
     function toggleRun(id) {
       if (opened.has(id)) opened.delete(id);
       else opened.add(id);
-      $("run" + id).innerHTML = bodyOf(lookup(id));
+      const e = lookup(id);
+      if (e && $("run" + id)) $("run" + id).innerHTML = bodyOf(e);
     }
+
+    function toggleReason(id) {
+      if (openedReason.has(id)) openedReason.delete(id);
+      else openedReason.add(id);
+      const e = lookup(id);
+      if (e && $("run" + id)) $("run" + id).innerHTML = bodyOf(e);
+    }
+
+    function toggleStep(sid, uid) {
+      if (openedSteps.has(sid)) openedSteps.delete(sid);
+      else openedSteps.add(sid);
+      const e = lookup(uid);
+      if (e && $("run" + uid)) $("run" + uid).innerHTML = bodyOf(e);
+    }
+
     function rerun(id) {
       let e = lookup(id);
       if (e && c.id === e.cid && e.kind === "ask") send(e.q);
     }
+
     function transcript(e) {
+      const isNew = !seenTurns.has(e.uid);
+      seenTurns.add(e.uid);
       if (e.kind === "note")
         return (
           '<button class="step" onclick="split(2)">' +
@@ -2188,15 +3432,20 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
           " Saved handoff.md</button>"
         );
       return (
-        '<div class="say">' +
+        '<div class="say' +
+        (isNew ? " animIn" : "") +
+        '">' +
         esc(e.q) +
         '</div><div id="run' +
         e.uid +
-        '" class="run">' +
+        '" class="run' +
+        (isNew ? " animIn" : "") +
+        '">' +
         bodyOf(e) +
         "</div>"
       );
     }
+
     let rating = 0;
     function score(n) {
       rating = n;
@@ -2214,20 +3463,22 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       ][n];
       $("saveReview").disabled = !n;
     }
+
     function reviewRun(id) {
       let e = lookup(id),
         f = reviews[id] || {};
       $("reviewBox").innerHTML =
-        `<form onsubmit="event.preventDefault();submitRating('${id}')"><div class="row"><h2 class="grow">How was this answer?</h2>${'<button type="button" aria-label="Cancel" onclick="document.getElementById(\x27reviewBox\x27).close()">' + ic("close") + "</button>"}</div>
+        `<form onsubmit="event.preventDefault();submitRating('${id}')"><div class="row"><h2 class="grow">How was this answer?</h2><button type="button" aria-label="Cancel" onclick="document.getElementById('reviewBox').close()">${ic("close")}</button></div>
  <p class="sample">${esc(formatted(e))}</p>
  <div class="row" id="stars">${[1, 2, 3, 4, 5].map((i) => '<button type="button" aria-label="' + i + ' out of 5" onclick="score(' + i + ')">' + ic("rate") + "</button>").join("")}<small id="scorelabel"></small></div>
  <label>What could be better? <small>Optional</small><textarea id="correction" maxlength="600" placeholder="Suggest a correction or tell us what helped.">${esc(f.text || "")}</textarea></label>
  <label>Future case summaries<select id="format">${choices.map((x, i) => '<option value="' + i + '" ' + (i === (prefs.format || 0) ? "selected" : "") + ">" + x + "</option>").join("")}</select></label>
- <p class="mut">Ratings and comments stay on this device. Only your selected format changes future sample summaries.</p>
- <div class="row">${f.score ? '<button type="button" onclick="forgetReview(\x27' + id + '\x27)">Remove feedback</button>' : ""}<div class="grow"></div><button id="saveReview" class="primary">Save feedback</button></div></form>`;
+ <p class="mut">Ratings and comments stay on this device.</p>
+ <div class="row">${f.score ? '<button type="button" onclick="forgetReview(\'' + id + '\')">Remove feedback</button>' : ""}<div class="grow"></div><button id="saveReview" class="primary">Save feedback</button></div></form>`;
       score(f.score || 0);
       $("reviewBox").showModal();
     }
+
     function submitRating(id) {
       if (!rating) return;
       prefs.format = Number($("format").value);
@@ -2241,16 +3492,18 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       refresh(lookup(id));
       draw();
     }
+
     function forgetReview(id) {
       delete reviews[id];
       $("reviewBox").close();
       persist();
       draw();
     }
+
     function activity() {
       return (
         '<div class="scroll reviewlog"><div class="row"><h2 class="grow">Run history</h2><small>' +
-        esc(c.id) +
+        esc(c.caseId || "General") +
         "</small></div>" +
         (events.some((e) => reviews[e.uid])
           ? '<button onclick="exportReviews()">Export all reviews ↓</button>'
@@ -2266,6 +3519,11 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
                   esc(e.q) +
                   "</b>" +
                   traceOf(e) +
+                  (e.reasoning
+                    ? '<div class="why"><b>Reasoning trace</b><br>' +
+                      esc(e.reasoning.slice(0, 600)) +
+                      "</div>"
+                    : "") +
                   (f
                     ? '<div class="why"><b>Your rating · ' +
                       f.score +
@@ -2274,9 +3532,9 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
                       "</div>"
                     : "") +
                   (e.answer
-                    ? '<button onclick="reviewRun(\x27' +
+                    ? '<button onclick="reviewRun(\'' +
                       e.uid +
-                      '\x27)">' +
+                      '\')">' +
                       (f ? "Edit feedback" : "Rate answer") +
                       "</button>"
                     : "") +
@@ -2287,6 +3545,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         "</div>"
       );
     }
+
     function exportReviews() {
       const data = events
         .filter((e) => reviews[e.uid])
@@ -2295,9 +3554,9 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
           case: e.cid,
           question: e.q,
           output: formatted(e),
+          reasoning: e.reasoning,
           steps: e.trace,
           review: reviews[e.uid],
-          preferredFormat: choices[reviews[e.uid].format],
         }));
       const a = document.createElement("a");
       a.download = "AusBank-Reviews.json";
@@ -2307,6 +3566,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
+
     async function saveFile() {
       let ref = s,
         v = (s.draft ?? doc()).trim();
@@ -2315,23 +3575,17 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         return;
       }
       if (v === doc() && notes().length) {
-        s.edit = false;
+        s.fileView = "preview";
         draw();
         return;
       }
       if (await send("/note " + v)) {
         delete ref.draft;
-        ref.edit = false;
+        ref.fileView = "preview";
         draw();
       }
     }
-    let cases = [],
-      jobs = [],
-      mailReady = false,
-      lastState = "",
-      generation = 0,
-      sidebar = true;
-    const safeName = (r) => esc(r.name);
+
     async function submit(payload) {
       const token = await (await fetch("/api/client-token")).json();
       const r = await fetch("/api/threads", {
@@ -2346,33 +3600,46 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         throw Error("Request declined. Check access, fields and schedule.");
       return (await r.json()).id;
     }
-    async function sync() {
+
+    function applyState(payload) {
       if (detached) return;
-      const now = ++generation,
-        response = await fetch("/api/threads", { cache: "no-store" });
-      if (!response.ok) throw Error();
-      const payload = await response.json();
-      if (now !== generation || detached) return;
-      $("connection").textContent = "Connected";
       const key = JSON.stringify(payload);
       if (lastState === key) return;
       lastState = key;
       const old = JSON.stringify([c, c && log()]),
         focus = document.activeElement,
-        pos = focus.selectionStart;
-      cases = payload.cases;
-      jobs = payload.jobs;
-      mailReady = payload.mailReady;
-      records = payload.threads;
+        pos = focus?.selectionStart;
+
+      provider = payload.provider || provider;
+      cases = payload.cases || [];
+      tasks = payload.tasks || [];
+      allTransactions = payload.allTransactions || [];
+      jobs = payload.jobs || [];
+      mailReady = Boolean(payload.mailReady);
+      records = payload.threads || [];
       sessions = records.map(safeName);
-      events = payload.events;
-      for (const e of events) styles[e.uid] ??= prefs.format || 0;
-      if (screen === "cases") welcome("cases");
+      events = payload.events || [];
+      for (const e of events) {
+        styles[e.uid] ??= prefs.format || 0;
+        const buf = liveBuffers[e.uid];
+        if (e.answer && buf && buf.finished) delete liveBuffers[e.uid];
+      }
+      updateStatusLabels();
+      if (screen) {
+        const hadFocus = document.activeElement?.id === "startQ";
+        welcome(screen);
+        if (hadFocus && $("startQ")) {
+          $("startQ").focus();
+          $("startQ").setSelectionRange(pos ?? landingText.length, pos ?? landingText.length);
+        }
+        return;
+      }
       if (!c) return;
       idx = records.findIndex((t) => t.id === c.id);
       c = records[idx];
       if (!c) {
-        welcome();
+        if (records.length) openCase(records.length - 1);
+        else welcome();
         return;
       }
       renderRail();
@@ -2383,46 +3650,176 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
           $("feed").scrollHeight - 120;
       draw();
       const target =
-        focus.id === "q"
+        focus?.id === "q"
           ? $("q")
-          : focus.matches(".edit")
+          : focus?.matches?.(".edit")
             ? document.querySelector(".edit")
             : null;
       if (target) {
         target.focus();
-        target.setSelectionRange(pos, pos);
+        if (typeof pos === "number") target.setSelectionRange(pos, pos);
       }
       if (down && $("feed")) $("feed").scrollTop = $("feed").scrollHeight;
     }
+
+    async function sync() {
+      if (detached) return;
+      const now = ++generation,
+        response = await fetch("/api/threads", { cache: "no-store" });
+      if (!response.ok) throw Error();
+      const payload = await response.json();
+      if (now !== generation || detached) return;
+      applyState(payload);
+    }
+
+    // Real-time SSE connection (replaces 900ms polling!)
+    let es = null,
+      reconnectTimer = null;
+    function connectStream() {
+      if (es) es.close();
+      es = new EventSource("/api/threads/stream");
+      es.addEventListener("snapshot", (ev) => {
+        applyState(JSON.parse(ev.data));
+      });
+      es.addEventListener("turn.start", (ev) => {
+        const { uid } = JSON.parse(ev.data);
+        ensureBuf(uid);
+        opened.add(uid);
+        openedReason.add(uid);
+        startPacer();
+        const e = lookup(uid);
+        if (e) refresh(e);
+      });
+      es.addEventListener("turn.step", (ev) => {
+        const { uid, step } = JSON.parse(ev.data);
+        const buf = ensureBuf(uid);
+        const i = buf.steps.findIndex((x) => x.id === step.id);
+        if (i >= 0) buf.steps[i] = step;
+        else buf.steps.push(step);
+        const e = lookup(uid);
+        if (e) {
+          const ei = e.trace.findIndex((x) => x.id === step.id);
+          if (ei >= 0) e.trace[ei] = step;
+          else e.trace.push(step);
+          refresh(e);
+        }
+      });
+      es.addEventListener("turn.reasoning", (ev) => {
+        const { uid, delta } = JSON.parse(ev.data);
+        const buf = ensureBuf(uid);
+        buf.pendingReasoning += delta;
+        openedReason.add(uid);
+        startPacer();
+      });
+      es.addEventListener("turn.delta", (ev) => {
+        const { uid, delta } = JSON.parse(ev.data);
+        const buf = ensureBuf(uid);
+        buf.pendingContent += delta;
+        startPacer();
+      });
+      es.addEventListener("turn.draft", (ev) => {
+        const { uid, cid, draft } = JSON.parse(ev.data);
+        if (store[cid]) store[cid].draft = draft;
+        if (c && c.id === cid) {
+          notice = "Staged a new draft in handoff.md.";
+          if (!s.panes.includes(2) && !mobile()) split(2);
+          else draw();
+          flyTransfer("#run" + uid, $("#pane2") ? "#pane2" : '[data-nav="2"]', "handoff.md", "file");
+        }
+      });
+      es.addEventListener("turn.file", (ev) => {
+        const { uid, cid, file } = JSON.parse(ev.data);
+        if (c && c.id === cid && file?.title) {
+          notice = `Saved ${file.title} in handoff.md.`;
+          if (s) {
+            s.fileView = "files";
+            s.selectedFileId = file.id;
+          }
+          flyTransfer("#run" + uid, $("#pane2") ? "#pane2" : '[data-nav="2"]', file.title, "file");
+          sync().catch(() => {});
+        }
+      });
+      es.addEventListener("turn.done", (ev) => {
+        const payload = JSON.parse(ev.data);
+        const { uid } = payload;
+        const buf = liveBuffers[uid];
+        if (buf && !buf.finished) {
+          // If server finished with content that wasn't streamed (e.g. direct tool/handoff), enqueue it smoothly
+          if (!buf.content && !buf.pendingContent && payload.answer) {
+            buf.pendingContent = payload.answer;
+          }
+          buf.donePayload = payload;
+          startPacer();
+        } else {
+          const e = lookup(uid);
+          if (e) {
+            e.answer = payload.answer;
+            e.reasoning = payload.reasoning;
+            e.draft = payload.draft;
+            e.trace = payload.trace;
+            refresh(e);
+          }
+          renderRail();
+        }
+      });
+      es.addEventListener("state.changed", () => {
+        // Avoid mid-stream full-redraw flicker; sync quietly if a turn is actively pacing
+        const activelyPacing = Object.values(liveBuffers).some((b) => !b.finished);
+        if (!activelyPacing) sync().catch(() => {});
+      });
+      es.onerror = () => {
+        if ($("connection")) $("connection").textContent = "Reconnecting…";
+        es?.close();
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectStream, 1800);
+      };
+    }
+
+    let casesGroupOpen = false;
+    let toolsGroupOpen = false;
     function renderRail() {
       $("rail").classList.toggle("hide", mobile() ? !s.rail : !sidebar);
+      const sortedCases = [...cases].sort((a, b) => sevRank(a.severity) - sevRank(b.severity));
       $("rail").innerHTML =
         `<div class="row"><h3 class="grow">Threads</h3>${btn("search", "Find thread", "pick('Sessions')")}${btn("close", "Hide sidebar", "historyView()")}</div><button class="primary" onclick="newThread()">${ic("plus")} New thread</button><div class="railItems">${records
           .map((r, i) => {
             const turns = events.filter((e) => e.cid === r.id),
               pending = turns.some((e) => !e.answer),
               latest = turns.at(-1);
-            const state = pending
-              ? "Working"
+            const stateLabel = pending
+              ? "Streaming"
               : latest?.answer?.startsWith("Run failed")
                 ? "Failed"
                 : latest?.kind === "handoff"
-                  ? "Handoff received"
+                  ? "Handoff"
                   : latest
                     ? "Ready"
                     : "New";
-            return `<button class="item ${idx === i ? "active" : ""}" onclick="openCase(${i})"><small>${ic("folder")}　${esc(r.caseId || "General support")}</small><b>${sessions[i]}</b><small><span class="${pending ? "spin" : "dot"}"></span> ${state}　·　${turns.length} turns ${jobs.some((j) => j.cid === r.id) ? " · Scheduled" : ""}</small></button>`;
+            return `<div class="railRow"><button class="item ${idx === i ? "active" : ""}" onclick="openCase(${i})"><small>${ic("folder")}　${esc(r.caseId || "General")}</small><b>${sessions[i]}</b><small><span class="${pending ? "spin" : "dot"}"></span> ${stateLabel}　·　${turns.length} turns${jobs.some((j) => j.cid === r.id) ? " · Cron" : ""}</small></button><span class="railActs"><button title="Rename" onclick="event.stopPropagation();renameThread('${r.id}')">${ic("edit")}</button><button title="Delete" onclick="event.stopPropagation();deleteThread('${r.id}')">${ic("trash")}</button></span></div>`;
           })
           .reverse()
-          .join(
-            "",
-          )}</div><div class="grow"></div><button onclick="toolbox()">${ic("settings")} Thread tools</button><button onclick="transfer()">${ic("arrow")} Hand off</button><a href="/" target="_blank" rel="noopener">Banking desk ↗</a>`;
+          .join("")}
+          <details class="sideGroup" ${casesGroupOpen ? "open" : ""} ontoggle="casesGroupOpen=this.open">
+            <summary>Open cases (${sortedCases.length})<span class="chev">${ic("down")}</span></summary>
+            <div class="sideBody">${sortedCases
+              .map(
+                (item) =>
+                  `<button class="item ${c?.caseId === item.id ? "active" : ""}" onclick="jumpToCase('${esc(item.id)}')" title="${esc(item.summary)}"><small>${esc(item.id)} · ${esc(item.severity.toUpperCase())}</small><b>${esc(item.title)}</b></button>`,
+              )
+              .join("")}</div>
+          </details></div><div class="grow"></div>
+          <details class="sideGroup" ${toolsGroupOpen ? "open" : ""} ontoggle="toolsGroupOpen=this.open">
+            <summary>Workspace<span class="chev">${ic("down")}</span></summary>
+            <div class="sideBody"><button onclick="toolbox()">${ic("settings")} Thread tools</button><button onclick="transfer()">${ic("arrow")} Hand off</button><a href="/" target="_blank" rel="noopener">Banking desk ↗</a></div>
+          </details>`;
     }
+
     function historyView() {
       if (mobile()) s.rail = !s.rail;
       else sidebar = !sidebar;
       renderRail();
     }
+
     function form(title, body, save, button = "Continue") {
       const d = $("manager");
       d.innerHTML = `<form><div class="row"><h2 class="grow">${title}</h2><button type="button" onclick="$('manager').close()" aria-label="Close">${ic("close")}</button></div>${body}<p role="alert"></p>${save ? '<button class="primary full">' + button + "</button>" : ""}</form>`;
@@ -2440,6 +3837,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         }
       };
     }
+
     async function createThread(name, caseId, q = "") {
       const id = await submit({ op: "new", name, caseId });
       await sync();
@@ -2450,14 +3848,71 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         await send();
       }
     }
+
     function newThread() {
       form(
         "New thread",
-        `<label>Thread name<input name="name" required maxlength="70" placeholder="e.g. Settlement review"></label><label>Case<select name="caseId"><option value="">General support</option>${cases.map((r) => '<option value="' + esc(r.id) + '">' + esc(r.title) + "</option>").join("")}</select></label><p>Each thread keeps its own chat, files, schedule and mailbox permission.</p>`,
+        `<label>Thread name<input name="name" required maxlength="70" placeholder="e.g. Settlement review"></label><label>Case<select name="caseId">${caseOptionsHtml("")}</select></label><p>Each thread keeps its own RadSim worker, files, schedule and mailbox permission.</p>`,
         (f) => createThread(f.get("name"), f.get("caseId")),
         "Create thread",
       );
     }
+
+    function renameThread(id) {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+      form(
+        "Rename thread",
+        `<label>Thread name<input name="name" required maxlength="70" value="${esc(target.name)}"></label>`,
+        async (f) => {
+          await submit({ op: "rename", id, name: f.get("name") });
+          await sync();
+        },
+        "Rename",
+      );
+    }
+
+    async function deleteThread(id) {
+      const target = records.find((r) => r.id === id);
+      if (!target || !confirm(`Delete thread "${target.name}"?`)) return;
+      await submit({ op: "delete", id });
+      await sync();
+    }
+
+    async function linkCase(caseId) {
+      if (!c) return;
+      if (caseId) {
+        flyTransfer("#pane1", "#chatCaseSelect", caseId, "card");
+      }
+      await submit({ op: "link", id: c.id, caseId });
+      if (s) {
+        s.selected = [];
+        s.ledgerTab = caseId ? "case" : "all";
+      }
+      notice = caseId ? `Linked ${caseId} to this thread.` : "Switched to General workspace.";
+      await sync();
+      draw();
+    }
+
+    async function jumpToCase(caseId) {
+      const existingIdx = records.findIndex((r) => r.caseId === caseId);
+      if (existingIdx >= 0) {
+        openCase(existingIdx);
+        return;
+      }
+      if (c && !c.caseId && !screen) {
+        await linkCase(caseId);
+        return;
+      }
+      await startOnCase(caseId);
+    }
+
+    async function cycleTask(taskId, current) {
+      const nextStatus = current === "todo" ? "doing" : current === "doing" ? "done" : "todo";
+      await submit({ op: "task_status", taskId, status: nextStatus });
+      await sync();
+    }
+
     function transfer(file) {
       if (records.length < 2)
         return form(
@@ -2502,6 +3957,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         file ? "Share file" : "Confirm handoff",
       );
     }
+
     async function changeTool(data) {
       try {
         await submit({ ...data, id: c.id });
@@ -2511,11 +3967,12 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         $("manager").querySelector("[role=alert]").textContent = err.message;
       }
     }
+
     function schedule(cron = "0 9 * * 1-5") {
       const key = c.id;
       form(
         "Schedule work",
-        `<label>Task<select name="task">${c.caseId ? '<option value="check">Check case evidence</option>' : ""}<option value="report">Create a private report</option></select></label><label>Five-field cron · UTC<input name="cron" value="${esc(cron)}" required></label><p>Default runs at 09:00 UTC on weekdays. Runs while the server is online. No shell commands or outgoing mail.</p>`,
+        `<label>Task<select name="task">${c.caseId ? '<option value="check">Check case evidence</option>' : ""}<option value="report">Create a private report</option></select></label><label>Five-field cron · UTC<input name="cron" value="${esc(cron)}" required></label><p>Default runs at 09:00 UTC on weekdays. Runs while the server is online.</p>`,
         async (f) => {
           await submit({
             op: "schedule",
@@ -2529,6 +3986,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         "Enable schedule",
       );
     }
+
     function downloadFile(i) {
       const f = c.files[i],
         a = document.createElement("a");
@@ -2539,6 +3997,62 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
+
+    function newCustomFile() {
+      if (!c) return;
+      const cid = c.id;
+      form(
+        "New thread file",
+        `<label>File name<input name="title" required maxlength="70" placeholder="e.g. Case-Summary.md"></label><label>Markdown content<textarea name="body" required maxlength="15000" placeholder="# Notes\n\nSynthetic notes only."></textarea></label><p>Saved privately to this thread. The agent can read and update files in this thread.</p>`,
+        async (f) => {
+          await submit({
+            op: "create_file",
+            id: cid,
+            title: f.get("title"),
+            body: f.get("body"),
+          });
+          notice = `Saved ${f.get("title")} to this thread.`;
+          await sync();
+          draw();
+        },
+        "Save file",
+      );
+    }
+
+    async function uploadThreadFile(input) {
+      const f = input.files?.[0];
+      input.value = "";
+      if (!f || !c) return;
+      if (f.size > 16000) {
+        notice = "File is larger than 16 KB. Keep synthetic demo files under 16 KB.";
+        draw();
+        return;
+      }
+      const body = (await f.text()).trim();
+      if (!body) {
+        notice = "Uploaded file is empty.";
+        draw();
+        return;
+      }
+      try {
+        await submit({ op: "create_file", id: c.id, title: f.name, body });
+        notice = `Uploaded ${f.name} into this thread's file store.`;
+        await sync();
+        draw();
+      } catch {
+        notice = "Could not save file. Ensure it contains synthetic text only.";
+        draw();
+      }
+    }
+
+    async function deleteOwnedFile(fileId, title) {
+      if (!c || !confirm(`Delete "${title}" from this thread?`)) return;
+      await submit({ op: "delete_file", id: c.id, file: fileId });
+      if (s.selectedFileId === fileId) s.selectedFileId = null;
+      await sync();
+      draw();
+    }
+
     function toolbox() {
       const j = jobs.find((x) => x.cid === c.id);
       form(
@@ -2565,11 +4079,13 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
  <h3>Permissions</h3><small>No payments, outbound email, sign-off, arbitrary commands or changes to core tools.</small>`,
       );
     }
+
     async function send(cmd) {
       const ref = s,
         id = c.id,
         q = cmd || s.text.trim();
       if (!q) return false;
+      if ($("slashPop")) $("slashPop").hidden = true;
       if (!cmd) {
         stopVoice();
         if (/^\/(cron|schedule)\b/i.test(q) || /^schedule\b/i.test(q)) {
@@ -2598,11 +4114,15 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
           return true;
       }
       try {
-        await submit(
+        const uid = await submit(
           q.startsWith("/note ")
             ? { op: "save", id, body: q.slice(6) }
             : { op: "ask", id, q },
         );
+        if (uid) {
+          opened.add(uid);
+          openedReason.add(uid);
+        }
         await sync();
         if (s === ref && $("feed"))
           $("feed").scrollTop = $("feed").scrollHeight;
@@ -2614,20 +4134,12 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
         return false;
       }
     }
-    async function poll() {
-      try {
-        await sync();
-      } catch {
-        $("connection").textContent = "Reconnecting…";
-      }
-      setTimeout(poll, 900);
-    }
 
     function pick(t) {
       $("label").textContent = t;
       $("find").value = "";
       $("find").placeholder =
-        t === "Sessions" ? "Find a session…" : "Search commands and programs…";
+        t === "Sessions" ? "Find a thread…" : "Search cases, threads, skills and panes…";
       let items = names.map((n, i) => [
         keys[i],
         n,
@@ -2642,37 +4154,19 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
           s.rail = false;
           draw();
         },
-        r.id,
+        r.caseId || "General",
+      ]);
+      let casesList = cases.map((item) => [
+        "card",
+        esc(item.id + " · " + item.title),
+        () => jumpToCase(item.id),
+        item.severity.toUpperCase(),
       ]);
       let actions = [
-        ["bank", "Choose transaction records", () => split(1), "Ledger"],
-        [
-          "file",
-          "Read current handoff",
-          () => {
-            program(0);
-            send("/handoff");
-          },
-          "/handoff",
-        ],
-        [
-          "agent",
-          "Check next step",
-          () => {
-            program(0);
-            send("/next");
-          },
-          "/next",
-        ],
-        [
-          "edit",
-          "Edit handoff.md",
-          () => {
-            s.edit = true;
-            split(2);
-          },
-          "Files",
-        ],
+        ["spark", "Today’s tasks & urgent cases", () => { program(0); send("What tasks and urgent cases do I have to address today?"); }, "Brief"],
+        ["bank", "Open Ledger & Queue", () => split(1), "Ledger"],
+        ["file", "Draft handoff note", () => { program(0); send("/handoff"); }, "/handoff"],
+        ["edit", "Edit handoff.md", () => { s.fileView = "edit"; split(2); }, "Files"],
       ];
       options =
         t === "Resume session"
@@ -2683,7 +4177,7 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
                 select(i);
                 resume();
               },
-              r.id,
+              r.caseId || "General",
             ])
           : t === "Sessions"
             ? [
@@ -2695,8 +4189,9 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
               : t === "Commands"
                 ? [
                     ["stack", "Restore tiled workspace", tile, "⌘ 0"],
-                    ["panel", "Toggle session history", historyView, "⌘ B"],
+                    ["panel", "Toggle session sidebar", historyView, "⌘ B"],
                     ...items,
+                    ...casesList,
                     ...sessionsList,
                     ...actions,
                     ["back", "Detach workspace", detach, "Disconnect"],
@@ -2706,16 +4201,18 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       $("menu").showModal();
       $("find").focus();
     }
+
     function filter() {
       $("entries").innerHTML =
         options
-          .map(([k, n, f, a], i) =>
-            (n + a).toLowerCase().includes($("find").value.toLowerCase())
+          .map(([k, n, _f, a], i) =>
+            (n + " " + a).toLowerCase().includes($("find").value.toLowerCase())
               ? `<button class="entry" onclick="$('menu').close();options[${i}][2]()">${ic(k)}${n}<span class="grow"></span><small>${a}</small></button>`
               : "",
           )
-          .join("") || "<small>No matching programs or sessions</small>";
+          .join("") || "<small>No matching cases, threads or commands</small>";
     }
+
     $("find").onkeydown = (e) => {
       if (e.key === "Enter") $("entries").querySelector("button")?.click();
     };
@@ -2741,7 +4238,10 @@ ${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</but
       else pick("Commands");
     };
     matchMedia("(max-width:900px)").onchange = draw;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+    }
     welcome();
-    poll();
+    connectStream();
   </script>
 </html>

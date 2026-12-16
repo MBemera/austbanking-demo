@@ -8,7 +8,7 @@ export type CaseAction = "prepare" | "reply" | "check" | "help" | "approval";
 
 export function caseAction(text: string, offered = false): CaseAction | undefined {
   const q = text.toLowerCase().trim().replace(/[.!?]+$/, "").replaceAll("’", "'");
-  if (/\b(what (can|could|do) you (do|automate|handle)|what (tasks|actions|tools)|your capabilities|how can you help|can you automate tasks)\b/.test(q)) return "help";
+  if (/\b(what (can|could|do) you (do|automate|handle)|what (tasks|actions|tools) (can|could|do) you|what (actions|tools) are available|your capabilities|how can you help|can you automate tasks)\b/.test(q)) return "help";
   if (/\b(don't|do not|never|without|stop|not yet|explain how|how (can|do|would) (i|we|you)|what (should|would|will) (i|we|you))\b/.test(q)) return;
   if (/\b(approve|sign off|send it|submit it)\b/.test(q)) return "approval";
   if (offered && /^(yes|yep|sure|ok(ay)?|please do|go ahead|sounds good)( please|,? go ahead)?$/.test(q)) return "prepare";

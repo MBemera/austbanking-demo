@@ -94,3 +94,95 @@ it.runIf(process.env.AUSBANK_INTEGRATION === "1")(
   },
   35000,
 );
+
+it("supports thread rename, case linking, deletion, task status updates and rich workspace snapshots", () => {
+  const { database, change, state, id, to } = setup();
+  try {
+    expect(state().tasks.length).toBeGreaterThanOrEqual(4);
+    expect(state().allTransactions.length).toBeGreaterThan(0);
+    expect(state().provider).toMatchObject({ simulation: true, live: false });
+
+    change({ op: "rename", id, name: "Duplicate Fare Audit" });
+    expect(state().threads.find((t) => t.id === id)?.name).toBe("Duplicate Fare Audit");
+
+    change({ op: "link", id, caseId: "CASE-OSKO-5501" });
+    expect(state().threads.find((t) => t.id === id)?.caseId).toBe("CASE-OSKO-5501");
+
+    change({ op: "link", id, caseId: "" });
+    expect(state().threads.find((t) => t.id === id)?.caseId).toBe("");
+
+    change({ op: "task_status", taskId: "TASK-SEC-001", status: "doing" });
+    expect(state().tasks.find((t) => t.id === "TASK-SEC-001")?.status).toBe("doing");
+
+    change({ op: "delete", id: to });
+    expect(state().threads.some((t) => t.id === to)).toBe(false);
+  } finally {
+    database.close();
+  }
+});
+
+it("manages private thread files with safe filenames and owner-only delete", () => {
+  const { database, change, state, id, to } = setup();
+  try {
+    const fileId = change({
+      op: "create_file",
+      id,
+      title: "../../Case Summary",
+      body: "Initial synthetic summary",
+    });
+    const saved = state().threads.find((t) => t.id === id)!.files.find((f: any) => f.id === fileId);
+    expect(saved?.title).toBe("Case-Summary.md");
+    expect(saved?.body).toBe("Initial synthetic summary");
+
+    // Upsert by same filename updates in place
+    const updatedId = change({
+      op: "create_file",
+      id,
+      title: "Case Summary.md",
+      body: "Updated synthetic summary",
+    });
+    expect(updatedId).toBe(fileId);
+    expect(state().threads.find((t) => t.id === id)!.files).toHaveLength(1);
+
+    // Share read-only with second thread; non-owner cannot delete
+    change({ op: "share", id, to, file: fileId });
+    expect(state().threads.find((t) => t.id === to)!.files).toHaveLength(1);
+    expect(() => change({ op: "delete_file", id: to, file: fileId })).toThrow();
+
+    // Owner deletes file and removes shared grants
+    change({ op: "delete_file", id, file: fileId });
+    expect(state().threads.find((t) => t.id === id)!.files).toHaveLength(0);
+    expect(state().threads.find((t) => t.id === to)!.files).toHaveLength(0);
+  } finally {
+    database.close();
+  }
+});
+
+it.runIf(process.env.AUSBANK_INTEGRATION === "1")(
+  "answers task and priority queries with real database tools and reasoning traces on general threads",
+  async () => {
+    const { database, change, state, start } = setup();
+    const stop = start();
+    try {
+      const generalId = change({ op: "new", caseId: "", name: "Daily Triage" });
+      change({ op: "ask", id: generalId, q: "hey what tasks do i have to address today?" });
+      await vi.waitFor(
+        () => {
+          const ev = state().events.find((e) => e.cid === generalId);
+          expect(ev?.answer).toBeTruthy();
+        },
+        { timeout: 30000 },
+      );
+      const turn = state().events.find((e) => e.cid === generalId)!;
+      expect(turn.answer).toContain("TASK-SEC-001");
+      expect(turn.answer).toContain("CASE-");
+      expect(turn.reasoning.length).toBeGreaterThan(20);
+      expect(turn.trace.some((s: any) => s.tool === "list_tasks")).toBe(true);
+      expect(turn.trace.some((s: any) => s.tool === "list_cases")).toBe(true);
+    } finally {
+      stop();
+      database.close();
+    }
+  },
+  35000,
+);
