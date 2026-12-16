@@ -1,3 +1,4 @@
+import { mountThreads } from "../threads/service.js";
 import { redactSensitiveText } from "../utils/security.js";
 import { filterSchema, listRuns, readRun } from "../services/runLog.js";
 import { mountPlan } from "../services/chatgpt.js";
@@ -56,6 +57,7 @@ export function createHttpApp(dependencies: HttpRouteDependencies): express.Expr
   });
 
   mountPlan(app);
+  mountThreads(app, dependencies);
   app.get("/api/runs", (req, res) => {
     const filters = filterSchema.safeParse(req.query);
     if (!filters.success) return void res.sendStatus(400);

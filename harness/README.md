@@ -1,0 +1,19 @@
+# AusBank threads
+
+From the repository root, complete the normal Node dependencies and local settings steps in the main README. Use Node 24, Python 3.11+ with venv, and optional tmux. Run `bash scripts/threads.sh` for the foreground service or `bash scripts/threads.sh --tmux` on the VM. Open http://127.0.0.1:5173/threads.html or use Threads on the existing banking desk. Keep both ports on loopback. Do not start a second server against the same database.
+
+The installer pins MBemera/Radsim main at 263d9eb9e501e47b1267d2cae08eafe60569567e (1.8.0). To attach to the service use `tmux attach -t ausbank`. Detach with Ctrl-B then D. To stop the service use Ctrl-C in its pane. The tmux session owns the service. Each active thread owns a separate Python RadSimAgent subprocess, private working directory, session ID and FIFO queue. Threads start workers on first use. Idle workers exit after 15 minutes and reload recent history on demand. SQLite stores turns, decisions, notes, files, grants and schedules. Browser disconnects do not stop workers. After an API restart pending work can run again. A report uses its turn ID to prevent duplicate files. This is a single-host, single-operator demo, with no tenant isolation or encryption at rest.
+
+## Working in the app
+
+- Create two threads on the same or different cases. Use the sidebar to switch while work continues. Use Hand off to review exactly what to send to the receiving thread. Its worker compares the note with its own records. Reports label the received note as unverified. No automatic forwarding of the source history or permissions.
+- Use the existing seven skills with /ask, /auto, /diagnose, /investigate, /risk, /redact and /handoff. /handoff drafts a note. /transfer opens the confirmation form. The existing banking desk retains manual approvals and settings.
+- /docs lists approved guidance and case documents. /docs followed by a keyword searches their text. Use /report to create a Markdown brief. Use Tools to download a file or give another thread read-only access. Only an owner can grant access. /files reads accessible files. A grant persists in this demo. Use only synthetic inputs.
+- /cron opens a confirmation form for a private report or case check. Five numeric cron fields, UTC, one schedule per thread. Runs are checked every 15 seconds while the server is up. Missed runs coalesce into one at startup. Cancel in Tools. No operating-system crontab edits.
+- Optional read-only email requires a dedicated synthetic IMAP test account with TLS on port 993. Set AUSBANK_MAIL_HOST, AUSBANK_MAIL_USER and AUSBANK_MAIL_PASSWORD in the API server environment before starting it. Never put these in Vite variables or commit credentials. Enable access per thread in Tools. /mail reads up to five subject lines without marking mail read. Revocation prevents future reads, not access to previous results. No sending, body fetches, attachments or execution of mail instructions.
+
+## Boundaries
+
+The harness uses the actual RadSim response and tool loop with a fixed host-approved capability per turn. Skill routing is rule-based. Existing AusBank providers handle eligible banking prompts. No arbitrary model-directed computer control, shell commands, automatic approvals, external mail delivery or account writes. Private files are SQLite-backed Markdown documents, not a general filesystem mount. Other thread contents can be seen by the local operator. The thread IDs are not user authentication. Use only on a trusted machine with synthetic data. App roles, stronger process isolation, quotas and lifecycle controls are required before production use.
+
+Run `npm run build` and `AUSBANK_INTEGRATION=1 npm test` after installing the pinned environment. The integration test runs the real worker with the offline demo, a handoff and a scheduled report. No live account is required.

@@ -1,0 +1,2747 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>AusBank</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      --navy: #092342;
+      --ink: #101822;
+      --mut: #607185;
+      --line: #dce3eb;
+      --blue: #165bb1;
+      --green: #08775e;
+      --wash: #edf3fa;
+      background: var(--navy);
+      color: var(--ink);
+      font:
+        14px/1.55 Inter,
+        Arial,
+        sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    button,
+    textarea,
+    input {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      outline-offset: 2px;
+    }
+    button,
+    .row,
+    header,
+    nav,
+    .head,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    button {
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 6px 8px;
+      border-radius: 6px;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button:hover {
+      background: #8fa7c426;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      vertical-align: middle;
+    }
+    b {
+      font-weight: 600;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    header,
+    footer {
+      color: white;
+      flex: none;
+    }
+    header {
+      height: 55px;
+      padding: 0 12px;
+      gap: 14px;
+    }
+    header button {
+      color: #c4d2e4;
+    }
+    .brand {
+      font-size: 18px;
+      letter-spacing: -0.7px;
+      font-weight: 700;
+      color: white;
+      gap: 7px;
+    }
+    .brand svg {
+      height: 27px;
+      width: 27px;
+    }
+    .machine {
+      font-size: 12px;
+      text-align: left;
+      line-height: 1.25;
+      color: white;
+      padding: 0 15px;
+      border-left: 1px solid #ffffff32;
+      border-radius: 0;
+    }
+    .machine small {
+      color: #afc4dd;
+      font-size: 10px;
+    }
+    nav {
+      min-width: 0;
+      overflow: auto;
+      gap: 4px;
+      scrollbar-width: none;
+    }
+    nav button {
+      padding: 8px 16px;
+      gap: 9px;
+      font-size: 13px;
+    }
+    nav .on {
+      background: white;
+      color: var(--navy);
+      box-shadow: 0 2px 5px #0002;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 0 8px;
+    }
+    #board {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+    }
+    section {
+      background: white;
+      border-radius: 9px;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .head {
+      height: 46px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 12px 0 17px;
+      font-size: 13px;
+      flex: none;
+      gap: 7px;
+    }
+    .head button {
+      padding: 5px;
+      color: var(--mut);
+    }
+    .head svg {
+      width: 16px;
+    }
+    .head span,
+    .ellipsis {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mut,
+    small {
+      color: var(--mut);
+    }
+    small {
+      font-size: 12px;
+    }
+    .mono,
+    code,
+    pre {
+      font:
+        12.5px/1.65 "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+    }
+    #right {
+      display: flex;
+      flex-direction: column;
+      width: 49%;
+      min-width: 0;
+    }
+    #x,
+    #y {
+      flex: none;
+      position: relative;
+      touch-action: none;
+    }
+    #x {
+      width: 8px;
+      cursor: col-resize;
+    }
+    #y {
+      height: 8px;
+      cursor: row-resize;
+    }
+    #x:hover,
+    #y:hover {
+      background: #4776a9;
+    }
+    .scroll {
+      overflow: auto;
+      min-height: 0;
+      flex: 1;
+      scrollbar-width: thin;
+    }
+    .thread {
+      max-width: 820px;
+      width: 100%;
+      margin: auto;
+      padding: 28px clamp(21px, 3vw, 48px) 18px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .say {
+      background: #eaf1fa;
+      color: #122d4b;
+      padding: 12px 17px;
+      border-radius: 15px 15px 4px 15px;
+      max-width: 86%;
+      margin: 0 0 26px auto;
+      width: fit-content;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .turn {
+      margin: 24px 0 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .step {
+      font-size: 13px;
+      padding: 5px 0;
+      gap: 10px;
+      color: #4b5b70;
+      justify-content: flex-start;
+      text-align: left;
+      white-space: normal;
+    }
+    .step svg {
+      color: var(--green);
+      width: 15px;
+    }
+    .step b {
+      color: var(--ink);
+    }
+    .step code {
+      color: #315784;
+    }
+    .step:hover {
+      background: none;
+      text-decoration: underline;
+    }
+    .output {
+      border-left: 1px solid #bfcddd;
+      margin: 2px 0 12px 7px;
+      padding-left: 19px;
+    }
+    .output .row {
+      gap: 17px;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--mut);
+      margin: 21px 0 14px;
+    }
+    .status:after {
+      content: "";
+      height: 1px;
+      background: var(--line);
+      flex: 1;
+    }
+    .result {
+      margin: 0 0 17px;
+    }
+    .filelink {
+      border: 1px solid var(--line);
+      padding: 11px 14px;
+      width: 100%;
+      justify-content: flex-start;
+      font-size: 13px;
+    }
+    .green {
+      color: var(--green);
+    }
+    .red {
+      color: #af3943;
+    }
+    .blue {
+      color: var(--blue);
+    }
+    .composer {
+      max-width: 820px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 10px clamp(18px, 3vw, 48px) 16px;
+    }
+    .box {
+      border: 1px solid #c7d3e0;
+      border-radius: 15px;
+      padding: 14px 13px 10px;
+      box-shadow: 0 2px 6px #13385e0b;
+      background: #fafbfd;
+    }
+    .box:focus-within {
+      border-color: #5086bd;
+    }
+    .box button {
+      font-size: 12px;
+    }
+    .box textarea {
+      width: 100%;
+      resize: none;
+      outline: none;
+      height: 54px;
+      font-size: 14px;
+    }
+    .primary {
+      background: var(--navy);
+      color: white;
+      padding: 8px 15px;
+    }
+    .primary:hover {
+      background: #174572;
+    }
+    .send {
+      border-radius: 50%;
+      width: 33px;
+      height: 33px;
+      padding: 0;
+    }
+    .bank {
+      padding: 22px 26px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .acct {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+    }
+    .plastic {
+      background: linear-gradient(120deg, #092341, #194876);
+      color: white;
+      height: 66px;
+      width: 105px;
+      flex: none;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      padding: 9px;
+    }
+    .plastic:after,
+    .plastic:before {
+      content: "";
+      position: absolute;
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      border: 1px solid #ffffff52;
+      top: -18px;
+      left: 51px;
+      box-shadow:
+        0 0 0 5px #ffffff12,
+        0 0 0 11px #ffffff0d,
+        0 0 0 17px #ffffff12;
+    }
+    .plastic:before {
+      top: 1px;
+      left: 62px;
+    }
+    .plastic b {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font: 11px monospace;
+    }
+    .plastic svg {
+      width: 21px;
+      height: 21px;
+    }
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.6px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    .subnav {
+      display: flex;
+      gap: 22px;
+      border-bottom: 1px solid var(--line);
+      margin: 19px 0 13px;
+    }
+    .subnav button {
+      font-size: 13px;
+      border-radius: 0;
+      padding: 8px 0;
+      color: var(--mut);
+      border-bottom: 2px solid transparent;
+    }
+    .subnav .active {
+      color: var(--navy);
+      border-color: var(--navy);
+      font-weight: 600;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      font-size: 11px;
+      color: var(--mut);
+      font-weight: 500;
+      padding: 4px 8px 9px;
+    }
+    td {
+      padding: 12px 8px;
+      border-top: 1px solid #e8edf3;
+    }
+    th:last-child,
+    td:last-child {
+      text-align: right;
+    }
+    td small {
+      display: block;
+      font-size: 11px;
+    }
+    tbody tr {
+      cursor: pointer;
+    }
+    tbody tr:hover,
+    .chosen {
+      background: #edf5ff;
+    }
+    .tick {
+      display: grid;
+      place-items: center;
+      height: 16px;
+      width: 16px;
+      border-radius: 4px;
+      border: 1px solid #c3d0dd;
+    }
+    .chosen .tick {
+      background: #174d87;
+      color: white;
+      border-color: transparent;
+    }
+    .tick svg {
+      width: 12px;
+    }
+    .totals {
+      font-size: 12px;
+      color: var(--mut);
+      margin-top: 13px;
+    }
+    .totals button {
+      color: var(--blue);
+      font-size: 12px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10a07e;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .amber {
+      background: #db912c;
+    }
+    .editbar {
+      padding: 10px 16px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--mut);
+    }
+    .editbar button {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .diff {
+      padding: 13px 0;
+      line-height: 1.7;
+      font-size: 13px;
+    }
+    .diff > div {
+      display: flex;
+      padding: 5px 18px 5px 0;
+      gap: 13px;
+    }
+    .diff em {
+      width: 34px;
+      text-align: right;
+      flex: none;
+      color: #778496;
+      font-style: normal;
+      user-select: none;
+    }
+    .minus {
+      background: #ffeded;
+      color: #862c37;
+    }
+    .plus {
+      background: #e1f6ec;
+      color: #10533f;
+    }
+    .edit {
+      height: 100%;
+      width: 100%;
+      padding: 17px;
+      resize: none;
+    }
+    .rail {
+      width: 256px;
+      background: #f2f6fb;
+      margin-right: 8px;
+      border-radius: 9px;
+      overflow: auto;
+      padding: 14px 9px;
+      display: flex;
+      flex-direction: column;
+    }
+    .rail button {
+      justify-content: flex-start;
+      width: 100%;
+      text-align: left;
+    }
+    .rail .item {
+      display: block;
+      padding: 12px;
+      margin: 3px 0;
+      white-space: normal;
+    }
+    .item.active {
+      background: #dfeaf8;
+    }
+    .item b {
+      display: block;
+      margin: 4px 0;
+    }
+    .item small {
+      font-size: 11px;
+    }
+    .rail h3 {
+      padding: 10px;
+    }
+    .rail .row button {
+      width: auto;
+    }
+    footer {
+      height: 30px;
+      gap: 14px;
+      font-size: 11px;
+      color: #c7d6e8;
+      padding: 0 16px;
+    }
+    footer button {
+      font-size: 11px;
+      padding: 2px;
+    }
+    footer svg {
+      width: 14px;
+    }
+    .hide,
+    [hidden] {
+      display: none !important;
+    }
+    dialog {
+      border: none;
+      border-radius: 15px;
+      width: min(580px, 94vw);
+      padding: 10px;
+      color: var(--ink);
+      box-shadow: 0 18px 80px #00193135;
+    }
+    dialog::backdrop {
+      background: #061e3d66;
+      backdrop-filter: blur(3px);
+    }
+    dialog input {
+      outline: none;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+    }
+    dialog .entry {
+      padding: 12px 14px;
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      white-space: normal;
+    }
+    dialog .entry:first-child {
+      background: #e8f1fb;
+    }
+    dialog h3 {
+      padding: 12px;
+      color: var(--mut);
+      font-size: 12px;
+    }
+    .log {
+      padding: 18px;
+      overflow-wrap: anywhere;
+    }
+    .log p {
+      margin-bottom: 15px;
+    }
+    .mobile {
+      display: none;
+    }
+    @media (max-width: 1180px) {
+      .wide {
+        display: none;
+      }
+      .bank {
+        padding: 15px;
+      }
+      .thread {
+        padding: 19px;
+      }
+      .composer {
+        padding: 10px 19px;
+      }
+      .rail {
+        width: 215px;
+      }
+      nav button {
+        padding: 7px 10px;
+      }
+    }
+    @media (max-width: 900px) {
+      .desk,
+      #x,
+      #y,
+      .wide {
+        display: none !important;
+      }
+      .mobile {
+        display: flex;
+      }
+      header {
+        padding: 0 5px;
+        gap: 3px;
+        height: 48px;
+      }
+      nav button {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+      nav {
+        gap: 3px;
+      }
+      .brand {
+        padding: 5px;
+      }
+      .head {
+        height: 42px;
+        padding: 0 10px;
+      }
+      .thread {
+        font-size: 14px;
+        padding: 18px 16px;
+      }
+      .composer {
+        padding: 6px 12px 12px;
+      }
+      .rail {
+        position: absolute;
+        inset: 48px 6px 28px;
+        width: auto;
+        z-index: 3;
+        margin: 0;
+      }
+      .bank {
+        padding: 18px 10px;
+      }
+      .step {
+        font-size: 12px;
+      }
+      .box textarea {
+        height: 39px;
+      }
+      .box {
+        padding: 10px;
+      }
+      main {
+        padding: 0 5px;
+      }
+      .say {
+        max-width: 96%;
+        margin-bottom: 15px;
+      }
+      .status {
+        margin: 13px 0;
+      }
+      .acct {
+        gap: 10px;
+      }
+      .plastic {
+        width: 82px;
+        height: 53px;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      td,
+      th {
+        padding: 10px 4px;
+        font-size: 11px;
+      }
+      .totals {
+        flex-wrap: wrap;
+      }
+      .output .row {
+        gap: 8px;
+        font-size: 11px;
+      }
+      .editbar {
+        padding: 9px;
+        gap: 5px;
+      }
+      .diff {
+        font-size: 12px;
+      }
+      footer {
+        gap: 7px;
+        padding: 0 9px;
+      }
+      .filelink {
+        white-space: normal;
+      }
+      .box .row {
+        gap: 3px;
+      }
+    }
+    #home {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background:
+        radial-gradient(ellipse 60% 47% at 50% 43%, #eaf5ff80, transparent),
+        linear-gradient(white 45%, #f5f9fe);
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      color: var(--navy);
+    }
+    #home header {
+      color: var(--navy);
+      height: 80px;
+      padding: 0 4vw;
+    }
+    #home button {
+      color: var(--navy);
+    }
+    #home .brand {
+      font-size: 21px;
+    }
+    #home .brand svg {
+      width: 31px;
+      height: 31px;
+      background: var(--navy);
+      border-radius: 8px;
+      padding: 4px;
+      color: white;
+    }
+    #home .centre {
+      margin: auto;
+      width: min(680px, 92vw);
+      text-align: center;
+      padding: 30px 0 50px;
+    }
+    .wave {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      align-items: center;
+      height: 76px;
+      margin-bottom: 23px;
+    }
+    .wave span {
+      width: 5px;
+      border-radius: 8px;
+      background: linear-gradient(#4faae9, #184886);
+      height: var(--size);
+    }
+    .hearing .wave span {
+      animation: pulse 0.65s ease infinite alternate;
+      animation-delay: var(--d);
+    }
+    @keyframes pulse {
+      to {
+        transform: scaleY(0.42);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave span {
+        animation: none !important;
+      }
+    }
+    #home h1 {
+      margin: 0;
+      font-size: clamp(32px, 3.4vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.052em;
+      line-height: 1.17;
+    }
+    #home p {
+      margin: 12px auto 30px;
+      color: #516781;
+      font-size: 17px;
+    }
+    .ask {
+      border: 1px solid #c9daeb;
+      background: white;
+      box-shadow:
+        0 10px 38px #1239670d,
+        0 2px 6px #12396706;
+      border-radius: 22px;
+      padding: 20px;
+      text-align: left;
+    }
+    .ask:focus-within {
+      border-color: #568ac4;
+    }
+    .ask textarea {
+      font-size: 17px;
+      width: 100%;
+      height: 57px;
+      outline: none;
+      resize: none;
+    }
+    .ask button {
+      font-size: 14px;
+    }
+    .ask .primary,
+    #home .primary {
+      background: var(--navy);
+      color: white;
+    }
+    .ask .send {
+      height: 40px;
+      width: 40px;
+    }
+    .talk {
+      background: #eaf3ff;
+      color: #123e77;
+      border-radius: 22px;
+      padding: 9px 15px;
+      gap: 7px;
+    }
+    .hearing .talk {
+      background: #ffe6e5 !important;
+      color: #99272f !important;
+    }
+    .hint {
+      display: block;
+      font-size: 12px;
+      text-align: left;
+      color: #516781;
+      line-height: 1.4;
+      white-space: normal;
+    }
+    .hint:not(:empty) {
+      margin: 10px 0;
+    }
+    .examples {
+      margin: 24px auto 0;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .examples button {
+      font-size: 13px;
+      font-weight: 450;
+      color: #405d7e !important;
+    }
+    .examples svg {
+      color: #356bab;
+    }
+    .welcomeFoot {
+      padding: 14px 4vw 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #5a6c80;
+      font-size: 12px;
+    }
+    .choices {
+      margin: 20px auto;
+      text-align: left;
+      max-width: 520px;
+    }
+    .choices button {
+      width: 100%;
+      padding: 17px 12px;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 18px;
+      white-space: normal;
+      font-size: 15px;
+    }
+    .choices button svg {
+      width: 22px;
+      height: 22px;
+    }
+    .choices small {
+      display: block;
+      margin-top: 4px;
+      font-weight: 400;
+      font-size: 13px;
+    }
+    .choices .mark {
+      color: var(--green);
+      margin-left: auto;
+    }
+    .soft {
+      background: #eaf3ff;
+    }
+    .guide {
+      font-size: 12px;
+      padding: 10px 14px;
+      color: #304f74;
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .guide button {
+      margin-left: auto;
+      font-size: 12px;
+      padding: 2px;
+    }
+    .thread .turn {
+      margin: 10px 0 22px;
+    }
+    .thread .say {
+      margin-bottom: 19px;
+    }
+    .agentName {
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .agentName svg {
+      color: #2165ad;
+    }
+    .smallTools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .smallTools button {
+      background: #eff5fb;
+      font-size: 12px;
+    }
+    .plainVoice {
+      padding: 5px;
+      min-width: 32px;
+    }
+    .talk svg {
+      width: 18px;
+      height: 18px;
+    }
+    .welcomeFoot .row {
+      gap: 5px;
+    }
+    .core {
+      padding: 14px;
+      background: #f1f6fc;
+      border-radius: 9px;
+      font-size: 13px;
+      color: var(--mut);
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+    .homeOn > header,
+    .homeOn > main,
+    .homeOn > footer {
+      display: none;
+    }
+    #home .link {
+      color: #205b98;
+      font-weight: 550;
+    }
+    .homeOn {
+      background: white;
+    }
+    @media (max-width: 700px) {
+      #home header {
+        height: 62px;
+        gap: 4px;
+      }
+      #home .centre {
+        width: 89vw;
+        padding: 25px 0;
+      }
+      #home .brand {
+        font-size: 18px;
+      }
+      #home p {
+        font-size: 15px;
+        max-width: 310px;
+        margin-bottom: 23px;
+      }
+      .wave {
+        transform: scale(0.83);
+        margin-bottom: 14px;
+      }
+      .examples {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        margin-top: 17px;
+      }
+      .ask {
+        padding: 14px;
+        border-radius: 18px;
+      }
+      .ask textarea {
+        font-size: 16px;
+      }
+      .welcomeFoot {
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+      }
+      .choices button {
+        padding: 14px 5px;
+      }
+      .hint {
+        font-size: 12px;
+      }
+      #home .smallhide {
+        display: none;
+      }
+      .box textarea {
+        font-size: 16px;
+      }
+      .thread .say {
+        font-size: 14px;
+      }
+      .box button {
+        padding: 6px;
+      }
+      .box .row {
+        gap: 6px;
+      }
+    }
+    .checklist {
+      padding: 12px 17px;
+      border-radius: 12px;
+      background: #f4f8fc;
+      margin: 17px 0;
+    }
+    .checklist label {
+      font-size: 13px;
+      padding: 6px 0;
+      align-items: flex-start;
+    }
+    .checklist label input {
+      accent-color: #143961;
+      margin-top: 5px;
+    }
+    .checklist input:checked + span {
+      text-decoration: line-through;
+      color: #637080;
+    }
+    .checklist button {
+      color: #315784;
+      font-size: 12px;
+    }
+    .checklist form {
+      border-top: 1px solid #dce3eb;
+      margin-top: 7px;
+      padding-top: 6px;
+      font-size: 13px;
+    }
+    .checklist span {
+      overflow-wrap: anywhere;
+    }
+    .run {
+      margin-bottom: 24px;
+    }
+    .run .turn {
+      margin: 10px 0;
+    }
+    .tracebtn,
+    .reviewline button {
+      font-size: 12px;
+      color: #4e6680;
+      font-weight: 450;
+      padding: 5px 1px;
+    }
+    .tracebtn {
+      margin: 6px 0;
+      gap: 6px;
+    }
+    .tracebtn svg,
+    .reviewline svg {
+      width: 15px;
+    }
+    .tracebtn[aria-expanded="true"] svg:last-child {
+      transform: rotate(180deg);
+    }
+    .reviewline {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .reviewline button:hover,
+    .tracebtn:hover {
+      color: #104b91;
+      background: none;
+      text-decoration: underline;
+    }
+    .trail {
+      font-size: 12px;
+      padding: 4px 0 4px 2px;
+    }
+    .lineitem {
+      display: flex;
+      gap: 12px;
+      padding: 7px 0;
+      position: relative;
+    }
+    .lineitem:not(:last-of-type):after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 28px;
+      bottom: -4px;
+      width: 1px;
+      background: #dbe6ef;
+    }
+    .detail {
+      color: #52677d;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .lineitem small {
+      font-size: 10px;
+    }
+    .why {
+      padding: 12px 15px;
+      background: #eff6fd;
+      border-radius: 8px;
+      margin: 10px 0;
+      color: #244562;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .spin {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #d1e3f7;
+      border-top-color: #12528f;
+      animation: rotate 1s linear infinite;
+    }
+    @keyframes rotate {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    #reviewBox {
+      width: min(480px, 94vw);
+      padding: 24px;
+    }
+    #reviewBox label {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+      margin: 17px 0;
+    }
+    #reviewBox .sample {
+      padding: 12px 15px;
+      background: #f2f6fa;
+      border-radius: 8px;
+      max-height: 128px;
+      overflow: auto;
+      margin: 17px 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #reviewBox textarea,
+    #reviewBox select {
+      display: block;
+      width: 100%;
+      border: 1px solid #bbcbdc;
+      padding: 11px;
+      border-radius: 8px;
+      resize: vertical;
+      background: white;
+      color: var(--navy);
+      font:
+        14px Inter,
+        Arial,
+        sans-serif;
+      margin-top: 7px;
+    }
+    #reviewBox textarea {
+      height: 88px;
+    }
+    #reviewBox p.mut {
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+    #stars button {
+      padding: 4px;
+      color: #8294a8;
+    }
+    #stars svg {
+      width: 26px;
+      height: 26px;
+    }
+    #stars .chosenStar svg {
+      fill: #17569a;
+      color: #17569a;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .reviewlog {
+      padding: 23px;
+    }
+    .logentry {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    .reviewlog p {
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) {
+      #reviewBox {
+        padding: 17px;
+      }
+      #stars {
+        gap: 3px;
+      }
+      .reviewline {
+        gap: 9px;
+      }
+      .lineitem {
+        gap: 8px;
+      }
+      .reviewlog {
+        padding: 15px;
+      }
+    }
+    .rail {
+      width: 248px;
+      flex: none;
+    }
+    .rail .primary {
+      margin: 7px auto 12px;
+    }
+    .railItems {
+      overflow: auto;
+      min-height: 110px;
+    }
+    .rail .item {
+      overflow-wrap: anywhere;
+    }
+    .rail .item.active {
+      box-shadow: inset 3px 0 #134b87;
+    }
+    .rail .spin {
+      width: 11px;
+      height: 11px;
+    }
+    .rail a,
+    #home a {
+      color: #24496c;
+      font-size: 13px;
+      text-decoration: none;
+      padding: 10px;
+    }
+    .rail .item .dot {
+      margin: 0 3px 0 0;
+    }
+    .rail .item small {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #manager {
+      padding: 22px;
+      max-height: 90dvh;
+      width: min(475px, 95vw);
+    }
+    #manager p {
+      color: #526780;
+      font-size: 13px;
+      margin: 14px 0;
+    }
+    #manager label,
+    #manager h3 {
+      display: block;
+      margin-top: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #manager :is(select, input, textarea) {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      background: white;
+      border: 1px solid #c8d5e3;
+      color: #092342;
+      font:
+        14px Inter,
+        Arial,
+        sans-serif;
+      margin-top: 7px;
+    }
+    #manager textarea {
+      height: 170px;
+    }
+    #manager pre {
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow: auto;
+    }
+    #manager [role="alert"] {
+      color: #a83938;
+    }
+    .toolgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .toolgrid button {
+      background: #eef4fc;
+    }
+    .full {
+      width: 100%;
+    }
+    .bank {
+      overflow: auto;
+    }
+    .recordList {
+      overflow-wrap: anywhere;
+    }
+    .thread {
+      overflow-wrap: anywhere;
+    }
+    .head {
+      overflow: hidden;
+    }
+    .head b {
+      flex-shrink: 1;
+    }
+    .head button {
+      flex: none;
+    }
+    @media (max-width: 900px) {
+      .rail {
+        width: auto;
+      }
+      .head {
+        gap: 4px;
+      }
+      .railItems {
+        max-height: 60dvh;
+      }
+    }
+  </style>
+  <dialog id="manager"></dialog>
+  <dialog id="reviewBox"></dialog>
+  <div id="home" hidden></div>
+  <header>
+    <button class="brand" onclick="welcome()" aria-label="Home">
+      <i>logo</i><span class="desk">AusBank</span></button
+    ><button class="machine desk" onclick="historyView()">
+      <i>server</i>
+      <div>
+        <b id="host">Threads</b><br /><small id="hostsub">Workspace</small>
+      </div>
+      <i>down</i>
+    </button>
+    <nav id="nav" class="grow"></nav>
+    <button
+      onclick="pick('Commands')"
+      title="Command menu"
+      aria-label="Commands"
+    >
+      <i>cmd</i></button
+    ><button onclick="newThread()" title="New thread" aria-label="New thread">
+      <i>plus</i>
+    </button>
+  </header>
+  <main>
+    <aside id="rail" class="rail hide"></aside>
+    <div id="board"></div>
+  </main>
+  <footer>
+    <button onclick="pick('Sessions')">
+      <i>server</i><span id="foot"></span></button
+    ><span class="desk" id="path"></span><span class="grow"></span
+    ><span id="connection">Simulation</span
+    ><span class="desk">Synthetic records</span
+    ><button onclick="pick('Commands')"><i>cmd</i>K</button>
+  </footer>
+  <dialog id="menu">
+    <div class="row" style="padding: 0 8px; border-bottom: 1px solid #dce3eb">
+      <i>search</i
+      ><input id="find" oninput="filter()" placeholder="Search" /><button
+        onclick="$('menu').close()"
+        aria-label="Close"
+      >
+        <i>close</i>
+      </button>
+    </div>
+    <h3 id="label"></h3>
+    <div id="entries"></div>
+  </dialog>
+  <script>
+    let records = [],
+      sessions = [];
+
+    const $ = (s) => document.getElementById(s),
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+    const paths = {
+      logo: "M2 20 11 4h3L5 20zm6 0 7-12 8 12h-4l-4-7-3.6 7z",
+      server: "M3 4h18v13H3zM8 21h8M12 17v4",
+      down: "M6 9l6 6 6-6",
+      plus: "M12 4v16M4 12h16",
+      close: "M6 6l12 12M6 18 18 6",
+      cmd: "M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3z",
+      search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6",
+      agent:
+        "M12 2v20M2 12h20M5 5l14 14M5 19 19 5M8 3l8 18M3 16l18-8M3 8l18 8M8 21l8-18",
+      bank: "M2 9 12 3l10 6zM5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
+      file: "M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h5",
+      terminal: "M4 6l6 6-6 6m9 0h7",
+      split: "M2 4h20v16H2zM12 4v16",
+      stack: "M2 4h20v16H2zM2 12h20",
+      expand: "M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6",
+      tick: "M4 12l5 5L20 6",
+      arrow: "M12 20V4m-7 7 7-7 7 7",
+      panel: "M2 4h20v16H2zM9 4v16",
+      folder: "M2 5h8l2 3h10v12H2z",
+      clip: "M20 12 11 21a6 6 0 0 1-8-8L14 2a4 4 0 0 1 6 6L9 19a2 2 0 0 1-3-3l10-10",
+      back: "M19 12H5m6-6-6 6 6 6",
+      edit: "M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4",
+    };
+    const ic = (k) =>
+      '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="' +
+      (k === "logo" ? "currentColor" : "none") +
+      '"><path d="' +
+      paths[k] +
+      '"/></svg>';
+    document
+      .querySelectorAll("i")
+      .forEach((i) => (i.outerHTML = ic(i.textContent)));
+    const btn = (i, title, fn, cls = "") =>
+      `<button title="${title}" aria-label="${title}" class="${cls}" onclick="${fn}">${ic(i)}</button>`;
+    const mobile = () => innerWidth <= 900,
+      live = true;
+    let store = {},
+      events = [],
+      options = [],
+      model = false,
+      detached = false;
+    try {
+      store = JSON.parse(localStorage.abThreads || "{}");
+    } catch {}
+    let idx = store.idx || 0,
+      c,
+      s;
+    if (!live) events = store.events || [];
+    function persist() {
+      try {
+        localStorage.abThreads = JSON.stringify({
+          prefs: store.prefs,
+          styles: store.styles,
+          reviews: store.reviews,
+        });
+      } catch {}
+    }
+    const keys = ["agent", "bank", "file", "terminal"],
+      names = ["Chat", "Ledger", "handoff.md", "Activity"],
+      path = () => "/threads/" + c.id.slice(0, 8),
+      log = () => events.filter((e) => e.cid === c.id),
+      notes = () => log().filter((e) => e.kind === "note"),
+      base = () => c.finding + "\n\n" + c.next,
+      doc = () => notes().at(-1)?.q.slice(6) || base();
+    function select(i) {
+      stopVoice();
+      notice = "";
+      undoLayout = null;
+      idx = store.idx = i;
+      c = records[i];
+      s = store[c.id] ??= {
+        panes: [0],
+        focus: 0,
+        rail: false,
+        selected: c.rows.map((r, n) => n),
+        text: "",
+        w: 49,
+        h: 54,
+        filter: 0,
+      };
+      draw();
+    }
+    function program(i) {
+      notice = "";
+      undoLayout = null;
+      if (s.panes.length > 1) s.layout = [...s.panes];
+      s.focus = i;
+      s.panes = [i];
+      s.rail = false;
+      draw();
+    }
+    function split(i) {
+      notice = "";
+      undoLayout = null;
+      if (mobile()) return program(i);
+      s.rail = false;
+      if (!s.panes.includes(i)) {
+        if (s.panes.length === 3) s.panes.pop();
+        s.panes.push(i);
+      } else if (s.panes.length === 1) {
+        s.panes.push(i === 0 ? 1 : 0);
+      }
+      s.focus = i;
+      draw();
+    }
+    function resume() {
+      detached = false;
+      $("menu").close();
+      draw();
+      if (live) sync();
+    }
+    function detach() {
+      persist();
+      detached = true;
+      $("board").innerHTML = "";
+      $("rail").classList.add("hide");
+      $("nav").innerHTML = "";
+      $("connection").textContent = "Detached";
+      pick("Resume session");
+    }
+    function zoom(n) {
+      if (s.panes.length === 1) {
+        s.panes = s.layout?.includes(n) ? s.layout : [0, 1, 2];
+        s.rail = false;
+        draw();
+      } else program(n);
+    }
+    function tile() {
+      s.rail = false;
+      s.panes = [0, 1, 2];
+      s.focus = 0;
+      draw();
+    }
+    function closePane(i) {
+      s.panes = s.panes.filter((n) => n !== i);
+      if (!s.panes.length) s.panes = [0];
+      s.focus = s.panes[0];
+      draw();
+    }
+
+    function pane(n) {
+      let extra =
+        n === 0 ? btn("panel", "Toggle sessions", "historyView()") : "";
+      let name =
+        n === 0
+          ? sessions[idx]
+          : ["", "Account activity", "handoff.md", "Worker activity"][n];
+      return `<section id="pane${n}"><div class="head">${extra}${ic(keys[n])}<b class="ellipsis">${name}</b><span class="mut wide">${n === 0 ? " / " + esc(c.caseId || "General") : "　" + path()}</span><span class="grow"></span>${btn("split", "Split right", "pick('Split')", "desk")}${btn("stack", "Restore tiled view", "tile()", "desk")}${btn("expand", "Toggle focus", "zoom(" + n + ")", "desk")}${btn("close", "Hide pane", "closePane(" + n + ")", "desk")}</div>${[agent, bank, file, activity][n]()}</section>`;
+    }
+    function draw() {
+      if (detached) return;
+      stopVoice();
+      if (!c) return;
+      let scroll = $("feed")?.dataset.id === c.id ? $("feed").scrollTop : 0;
+      $("foot").textContent = c.caseId || "General";
+      $("path").textContent = path();
+      $("nav").innerHTML = names
+        .map(
+          (a, i) =>
+            `<button onclick="program(${i})" class="${i === s.focus ? "on" : ""}" title="Focus ${a}">${ic(keys[i])}<span class="${i === s.focus ? "" : "desk"}">${a}</span></button>`,
+        )
+        .join("");
+      renderRail();
+
+      let [a, b, d] = mobile() ? [s.focus] : s.panes;
+      $("board").innerHTML =
+        pane(a) +
+        (b != null
+          ? `<div id="x"></div><div id="right" style="width:${s.w}%">${pane(b)}${d != null ? '<div id="y"></div>' + pane(d) : ""}</div>`
+          : "");
+      if (d != null) $("pane" + b).style.flex = "0 0 " + s.h + "%";
+      for (let id of ["x", "y"])
+        if ($(id))
+          $(id).onpointerdown = (e) => {
+            e.preventDefault();
+            let el = $(id);
+            el.setPointerCapture(e.pointerId);
+            el.onpointermove = (v) => {
+              let r = $(id === "x" ? "board" : "right").getBoundingClientRect();
+              if (id === "x")
+                $("right").style.width =
+                  (s.w = Math.max(
+                    27,
+                    Math.min(73, (100 * (r.right - v.clientX)) / r.width),
+                  )) + "%";
+              else
+                $("pane" + b).style.flexBasis =
+                  (s.h = Math.max(
+                    23,
+                    Math.min(78, (100 * (v.clientY - r.top)) / r.height),
+                  )) + "%";
+            };
+            el.onlostpointercapture = () => {
+              el.onpointermove = null;
+              persist();
+            };
+          };
+      if ($("feed")) $("feed").scrollTop = scroll;
+      persist();
+    }
+    Object.assign(paths, {
+      mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6",
+      lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+      home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
+      settings: "M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8zM13 16h4v4h-4z",
+      chat: "M3 4h18v13H9l-6 4z",
+      card: "M2 5h20v14H2zM2 10h20M6 15h4",
+    });
+    Object.freeze(keys);
+    Object.freeze(names);
+    const prefs = (store.prefs ??= { mode: 0, done: false }),
+      prompts = [
+        "Did I pay twice for the train?",
+        "Trace a missing Osko payment",
+        "Check an unrecognised card purchase",
+      ],
+      modes = ["Follow my task", "Keep it in chat", "Show my workspace"];
+    let listener = null,
+      screen = "",
+      landingText = "",
+      notice = "",
+      undoLayout = null;
+    function wave() {
+      return (
+        '<div class="wave" aria-hidden="true">' +
+        [7, 15, 25, 17, 36, 53, 30, 45, 73, 52, 33, 61, 43, 22, 37, 25, 12, 7]
+          .map(
+            (n, i) =>
+              '<span style="--size:' + n + "px;--d:-" + i * 0.19 + 's"></span>',
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function voiceBtn() {
+      return (
+        '<button class="talk" onclick="voice()" aria-label="Voice input">' +
+        ic("mic") +
+        "<span>Speak</span></button>"
+      );
+    }
+    function stopVoice() {
+      let old = listener;
+      listener = null;
+      if (old) old.abort();
+      document.body.classList.remove("hearing");
+      document
+        .querySelectorAll(".talk span")
+        .forEach((e) => (e.textContent = "Speak"));
+    }
+    function voice() {
+      let home = !!screen,
+        input = $(home ? "startQ" : "q"),
+        hint = $(home ? "helpVoice" : "sayHint");
+      if (listener) {
+        listener.stop();
+        return;
+      }
+      let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      function fallback() {
+        stopVoice();
+        hint.textContent =
+          "On-device speech is unavailable here. Type or use the microphone on your keyboard.";
+        input.focus();
+      }
+      if (!Speech) return fallback();
+      try {
+        let r = new Speech();
+        if (!("processLocally" in r)) return fallback();
+        r.processLocally = true;
+        r.lang = "en-AU";
+        r.continuous = false;
+        r.interimResults = false;
+        let original = input.value;
+        listener = r;
+        r.onstart = () => {
+          if (listener !== r) return;
+          document.body.classList.add("hearing");
+          document
+            .querySelectorAll(".talk span")
+            .forEach((e) => (e.textContent = "Stop"));
+          hint.textContent =
+            "Listening… You can check the text before sending.";
+        };
+        r.onresult = (e) => {
+          if (listener !== r) return;
+          let text = (original + " " + e.results[0][0].transcript)
+            .trim()
+            .slice(0, 1100);
+          if (home) landingText = text;
+          else s.text = text;
+          input.value = text;
+          hint.textContent = "Check your words, then press the arrow to send.";
+          persist();
+        };
+        r.onerror = () => {
+          if (listener === r) fallback();
+        };
+        r.onend = () => {
+          if (listener === r) {
+            if (hint.textContent.startsWith("Listening"))
+              hint.textContent = "No speech captured. Try again or type.";
+            stopVoice();
+          }
+        };
+        r.start();
+      } catch {
+        fallback();
+      }
+    }
+    function leave() {
+      stopVoice();
+      screen = "";
+      $("home").hidden = true;
+      document.body.classList.remove("homeOn");
+    }
+    function welcome(t = "home") {
+      stopVoice();
+      screen = t;
+      document.body.classList.add("homeOn");
+      $("home").hidden = false;
+      let setup = t === "setup",
+        cases = t === "cases";
+      $("home").innerHTML =
+        `<header><button class="brand" onclick="welcome()">${ic("logo")}AusBank</button><span class="grow"></span><button onclick="welcome('cases')">${ic("folder")} Threads</button><button aria-label="Preferences" onclick="welcome('setup')">${ic("settings")}<span class="smallhide">Preferences</span></button></header><div class="centre">${wave()}
+${
+  setup
+    ? `<h1>How do you like to work?</h1><p>Choose a starting point. You can change it anytime.</p><div class="choices">${modes.map((n, i) => `<button onclick="setMode(${i})">${ic(["agent", "chat", "split"][i])}<div><b>${n}</b><small>${["Open the ledger for checks and the draft for handoffs.", "Keep tools tucked away until I ask.", "Start with chat, transactions and my draft together."][i]}</small></div>${prefs.mode === i ? '<span class="mark">' + ic("tick") + "</span>" : ""}</button>`).join("")}<div class="core">${ic("lock")}　Chat, Ledger, Handoff and Activity stay available in every layout. Your choices only change the view.</div></div><button style="margin:auto" onclick="welcome()">Back</button>`
+    : cases
+      ? `<h1>Pick up where you left off</h1><p>Choose a thread to continue.</p><div class="choices"><button onclick="newThread()">+ New thread</button>${records.map((r, i) => `<button onclick="openCase(${i})">${ic("folder")}<div><b>${sessions[i]}</b><small>${esc(r.caseId || "General")} · ${events.filter((e) => e.cid === r.id).length} messages</small></div></button>`).join("")}</div><button style="margin:auto" onclick="welcome()">Back</button>`
+      : `<h1>${prefs.done ? "What can I help with?" : "Welcome to AusBank."}</h1><p>${prefs.done ? "Tell me what you’re working on." : "Tell me what you need. We’ll work through it together."}</p><div class="ask"><textarea id="startQ" maxlength="1100" aria-label="Ask AusBank" placeholder="What would you like to do?" oninput="landingText=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();startTask()}">${esc(landingText)}</textarea><div class="row">${voiceBtn()}<span class="grow"></span>${btn("arrow", "Start task", "startTask()", "primary send")}</div><div class="hint" id="helpVoice" role="status"></div></div><div class="examples">${["Check a double charge", "Trace a payment", "Review a card purchase"].map((v, i) => `<button onclick="startTask(${i})">${ic(["card", "search", "file"][i])}${v}</button>`).join("")}</div>`
+}
+</div><div class="welcomeFoot"><div class="row">${ic("lock")} Simulation · Use sample details only</div><button class="link" ${setup ? "hidden" : ""} onclick="welcome('setup')">${prefs.done ? modes[prefs.mode] : "Set up my workspace"}　→</button></div>`;
+    }
+    function setMode(i) {
+      prefs.mode = i;
+      prefs.done = true;
+      persist();
+      welcome();
+    }
+    function openCase(i) {
+      leave();
+      select(i);
+      s.rail = false;
+      if (!s.started || s.policy !== prefs.mode) {
+        s.policy = prefs.mode;
+        s.panes = prefs.mode === 2 ? [0, 1, 2] : [0];
+        s.focus = 0;
+        s.started = true;
+        s.rail = false;
+      }
+      notice = "";
+      undoLayout = null;
+      draw();
+      if ($("feed")) $("feed").scrollTop = $("feed").scrollHeight;
+    }
+    async function startTask(k) {
+      let q = Number.isInteger(k) ? prompts[k] : landingText.trim();
+      if (!q) {
+        $("startQ").focus();
+        return;
+      }
+      if (
+        /^(set up|setup|personalise|customise|preferences|how do i start)/i.test(
+          q,
+        )
+      ) {
+        landingText = "";
+        welcome("setup");
+        return;
+      }
+      if (/^(resume|sessions|my sessions|open sessions)/i.test(q)) {
+        landingText = "";
+        welcome("cases");
+        return;
+      }
+      if (!Number.isInteger(k))
+        k = /osko|transfer|trace|missing payment/i.test(q)
+          ? 1
+          : /unrecogn|unknown|disput|fraud|purchase|east market/i.test(q)
+            ? 2
+            : /train|fare|rail|twice|double|duplicate/i.test(q)
+              ? 0
+              : -1;
+      const key =
+        ["CASE-DUP-4550", "CASE-OSKO-5501", "CASE-CARD-7712"][k] || "";
+      try {
+        await createThread(
+          cases.find((x) => x.id === key)?.title || "General support",
+          key,
+          q,
+        );
+        landingText = "";
+        prefs.done = true;
+        persist();
+      } catch {
+        $("helpVoice").textContent =
+          "Unable to start a thread. Check the server and try again.";
+      }
+    }
+    function layout(panes, message) {
+      undoLayout = { cid: c.id, panes: [...s.panes], focus: s.focus };
+      s.panes = panes;
+      s.focus = 0;
+      s.rail = false;
+      notice = message;
+      draw();
+    }
+    function undo() {
+      if (undoLayout?.cid === c.id) {
+        s.panes = undoLayout.panes;
+        s.focus = undoLayout.focus;
+      }
+      undoLayout = null;
+      notice = "";
+      draw();
+    }
+    function checklist() {
+      if (!s.list) return "";
+      return (
+        '<div class="checklist"><div class="row"><b class="grow">Case checklist</b><button onclick="s.list=null;draw()">Remove list</button></div>' +
+        s.list
+          .map(
+            (a, i) =>
+              '<label class="row"><input type="checkbox" ' +
+              (a.done ? "checked" : "") +
+              ' onchange="s.list[' +
+              i +
+              '].done=this.checked;persist()"><span>' +
+              esc(a.text) +
+              "</span></label>",
+          )
+          .join("") +
+        '<form class="row" onsubmit="event.preventDefault();addItem(this.elements.task.value)"><input class="grow" name="task" maxlength="130" placeholder="Add a task" required><button>Add</button></form></div>'
+      );
+    }
+    function addItem(t) {
+      if (!t.trim()) return;
+      (s.list ??= []).push({ text: t.trim().slice(0, 130), done: false });
+      draw();
+      $("feed").scrollTop = $("feed").scrollHeight;
+    }
+    function adapt(q) {
+      if (q === "/") {
+        toolbox();
+        return true;
+      }
+      let text = q.toLowerCase();
+      if (
+        /^(please )?(remove|delete) (the |my )?(case )?checklist[.!]?$/.test(
+          text,
+        )
+      ) {
+        s.list = null;
+        notice = "Checklist removed. Your case and tools are unchanged.";
+        undoLayout = null;
+        draw();
+        return true;
+      }
+      if (
+        /^(please )?(add|make|build|create|show|start|open).*check\s?list/.test(
+          text,
+        )
+      ) {
+        s.list ??= [
+          "Check the linked transactions",
+          c.next,
+          "Review the handoff before saving",
+        ].map((text) => ({ text, done: false }));
+        notice = "Added a checklist for this case.";
+        undoLayout = null;
+        draw();
+        $("feed").scrollTop = $("feed").scrollHeight;
+        return true;
+      }
+      if (/^add task /i.test(q)) {
+        addItem(q.slice(9));
+        return true;
+      }
+      if (
+        /always.*chat|keep it in chat|always.*workspace|follow my task/.test(
+          text,
+        )
+      ) {
+        let mode = /follow/.test(text) ? 0 : /chat/.test(text) ? 1 : 2;
+        prefs.mode = mode;
+        s.policy = mode;
+        layout(
+          mode === 2 ? [0, 1, 2] : [0],
+          modes[mode] + " saved in Preferences.",
+        );
+        undoLayout = null;
+        draw();
+        return true;
+      }
+      if (
+        /delete|remove|disable|destroy|uninstall|replace|modify core|change core/.test(
+          text,
+        )
+      ) {
+        notice =
+          "Core tools stay available. Say “just chat” to hide the other panes.";
+        undoLayout = null;
+        draw();
+        return true;
+      }
+      if (
+        /just chat|chat only|hide (the )?(tools|panels|ledger|draft)|close (all|the)/.test(
+          text,
+        )
+      ) {
+        layout([0], "Chat only. Your tools are still available.");
+        return true;
+      }
+      if (/show (everything|all)|full workspace|tile all/.test(text)) {
+        layout([0, 1, 2], "Workspace opened.");
+        return true;
+      }
+      let tool = /handoff|draft|note/.test(text)
+        ? 2
+        : /activity|history|log\b/.test(text)
+          ? 3
+          : /ledger|transaction|fare|train|rail|card|double|charge|twice|osko|transfer|payment|purchase|records/.test(
+                text,
+              )
+            ? 1
+            : 0;
+      let explicit = /^(please )?(open|show|bring up|display)\b/.test(text);
+      if (tool && (explicit || prefs.mode === 0) && !s.panes.includes(tool)) {
+        if (mobile() && explicit) {
+          program(tool);
+          return true;
+        }
+        layout(
+          [0, tool],
+          mobile()
+            ? names[tool] + " is ready in the top bar."
+            : "Opened " + names[tool] + " alongside chat.",
+        );
+      } else if (
+        prefs.mode === 2 &&
+        !explicit &&
+        s.panes.length === 1 &&
+        !mobile()
+      )
+        layout([0, 1, 2], "Restored your preferred view.");
+      if (explicit && tool && mobile()) {
+        program(tool);
+        return true;
+      }
+      if (
+        explicit &&
+        tool &&
+        /^(please )?(open|show|bring up|display) (the |my )?(ledger|draft|activity|handoff|history|transactions)[.!?]?$/.test(
+          text,
+        )
+      ) {
+        draw();
+        return true;
+      }
+      return false;
+    }
+    function agent() {
+      let history = log();
+      return `${notice ? '<div class="guide">' + esc(notice) + (undoLayout ? '<button onclick="undo()">Undo</button>' : "<button onclick=\"notice='';draw()\">OK</button>") + "</div>" : ""}<div class="scroll" id="feed" data-id="${c.id}"><div class="thread">
+${history.length ? history.map(transcript).join("") : '<div class="row agentName">' + ic("agent") + '<b>AusBank</b></div><p class="turn">What would you like to check?</p><button class="filelink" onclick="send(c.caseId?&quot;Check the case evidence&quot;:&quot;List skills&quot;)">' + (c.caseId ? "Check the case evidence" : "List skills") + " →</button>"}
+${checklist()}<div class="smallTools"><button onclick="transfer()">Hand off</button>${s.list ? "" : '<button onclick="adapt(&quot;Add checklist&quot;)">+ Checklist</button>'}<button onclick="split(1)">${ic("bank")} Transactions</button><button onclick="split(2)">${ic("file")} Review draft</button><button onclick="split(3)">${ic("terminal")} Activity</button></div></div></div>
+<div class="composer"><div class="box"><textarea id="q" placeholder="Ask a question or type / for tools" maxlength="1150" oninput="s.text=this.value;persist()" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();send()}">${esc(s.text)}</textarea><div class="row">${voiceBtn()}<span class="grow"></span><button onclick="toolbox()">Tools ${ic("down")}</button>${btn("arrow", "Send message", "send()", "send primary")}</div><div class="hint" id="sayHint" role="status"></div></div></div>`;
+    }
+    function bank() {
+      return `<div class="bank scroll"><div class="acct"><div class="plastic">${ic("logo")}</div><div><small>AusBank / ${esc(c.team)}</small><h2>${esc(c.caseId || "General support")}</h2><small>Linked records only</small></div></div>
+<div class="subnav">${["All activity", "Posted", "Pending"].map((t, i) => `<button class="${i === s.filter ? "active" : ""}" onclick="s.filter=${i};s.selected=c.rows.map((r,n)=>n).filter(n=>!s.filter||c.rows[n][3]===['','Posted','Pending'][s.filter]);draw()">${t}</button>`).join("")}</div>
+<table><thead><tr><th></th><th>Description</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>${
+        c.rows
+          .map((r, i) => {
+            let yes = s.selected.includes(i);
+            return s.filter && r[3] !== ["", "Posted", "Pending"][s.filter]
+              ? ""
+              : `<tr tabindex="0" role="checkbox" aria-checked="${yes}" class="${yes ? "chosen" : ""}" onclick="toggle(${i})" onkeydown="if(event.key==='Enter')toggle(${i})"><td><span class="tick">${yes ? ic("tick") : ""}</span></td><td><b>${esc(r[0])}</b><small>${esc(r[1].split(" · ")[0])}</small></td><td>${esc(r[1].split(" · ")[1])}</td><td><span class="dot ${r[3] === "Pending" ? "amber" : ""}"></span>${esc(r[3])}</td><td><b>${esc(r[2])}</b></td></tr>`;
+          })
+          .join("") || '<tr><td colspan="5">No matching records</td></tr>'
+      }</tbody></table><div class="row totals"><span>${s.selected.length} selected</span><span class="grow"></span><button onclick="compare()" ${s.selected.length ? "" : "disabled"}>${ic("agent")} Ask about selection →</button></div></div>`;
+    }
+    function toggle(n) {
+      s.selected = s.selected.includes(n)
+        ? s.selected.filter((i) => i !== n)
+        : [...s.selected, n];
+      draw();
+    }
+    function compare() {
+      let ids = s.selected.map((i) => c.rows[i][1].split(" ")[0]);
+      s.text = "/records " + ids.join(" ");
+      if (mobile() || !s.panes.includes(0)) program(0);
+      else draw();
+      $("q").focus();
+    }
+    function file() {
+      let old = notes().length
+        ? notes().at(-2)?.q.slice(6) || base()
+        : "No prior handoff saved.";
+      let value = s.draft ?? doc();
+      return `<div class="row editbar"><span class="grow ellipsis">${s.edit ? "Editing" : notes().length ? "Saved revision " + notes().length : "Proposed changes"}</span><button onclick="s.edit=!s.edit;draw()">${ic(s.edit ? "back" : "edit")}${s.edit ? "Changes" : "Edit"}</button><button class="primary" onclick="saveFile()">${notes().length && s.draft == null ? "Saved ✓" : "Save file"}</button></div><div class="scroll">${
+        s.edit
+          ? `<textarea aria-label="Edit handoff" maxlength="1180" class="mono edit" oninput="s.draft=this.value;persist();this.closest('section').querySelector('.primary').textContent='Save file'">${esc(value)}</textarea>`
+          : `<div class="diff mono"><div><em>1</em>　# ${c.team} / ${c.id}</div><div class="minus"><em>2</em><b>−</b><span>${esc(old)}</span></div>${value
+              .split("\n")
+              .filter(Boolean)
+              .map(
+                (a, i) =>
+                  '<div class="plus"><em>' +
+                  (i + 2) +
+                  "</em><b>+</b><span>" +
+                  esc(a) +
+                  "</span></div>",
+              )
+              .join("")}</div>`
+      }</div>`;
+    }
+    const reviews = (store.reviews ??= {}),
+      styles = (store.styles ??= {}),
+      opened = new Set();
+    const choices = [
+      "Standard",
+      "Lead with the next step",
+      "Include transaction references",
+    ];
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const caseFor = (e) => records.find((r) => r.id === e.cid);
+    function refresh(e) {
+      persist();
+      if (e.cid !== c.id || screen || detached) return;
+      let el = $("run" + e.uid);
+      if ($("pane3")) {
+        $("pane3").querySelector(".reviewlog").outerHTML = activity();
+      }
+      if (el) {
+        let feed = $("feed"),
+          down = feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 140;
+        el.innerHTML = bodyOf(e);
+        if (down) feed.scrollTop = feed.scrollHeight;
+      } else if ($("feed")) draw();
+    }
+    function explain(e) {
+      return (
+        e.trace.find((t) => t.title === "Checked case evidence")?.detail || ""
+      );
+    }
+
+    function traceOf(e) {
+      let info = explain(e);
+      return (
+        '<div class="trail">' +
+        (e.trace.length
+          ? e.trace
+              .map(
+                (t) =>
+                  '<div class="lineitem"><span class="' +
+                  (t.pending
+                    ? "spin"
+                    : t.title === "Run failed"
+                      ? "red"
+                      : "green") +
+                  '">' +
+                  (t.pending
+                    ? ""
+                    : t.title === "Run failed"
+                      ? "!"
+                      : ic("tick")) +
+                  '</span><div class="grow"><div class="row"><b>' +
+                  esc(t.title) +
+                  '</b><span class="grow"></span><small>' +
+                  new Date(t.at).toLocaleTimeString("en-AU", {
+                    hour12: false,
+                  }) +
+                  '</small></div><div class="detail">' +
+                  esc(t.detail) +
+                  "</div></div></div>",
+              )
+              .join("")
+          : "Waiting for worker…") +
+        (info
+          ? '<div class="why"><b>What the evidence supports</b><br>' +
+            esc(info) +
+            "</div>"
+          : "") +
+        "</div>"
+      );
+    }
+    function formatted(e) {
+      let raw = e.answer.replace(/^Fixture summary\n/, ""),
+        r = caseFor(e);
+      if (!explain(e) || e.q.startsWith("/") || raw.startsWith("Model draft"))
+        return raw;
+      if (styles[e.uid] === 1 && r.next) return r.next + "\n\n" + raw;
+      if (styles[e.uid] === 2 && r.rows.length)
+        return (
+          raw +
+          "\n\nLinked records · " +
+          r.rows.map((row) => row[1].split(" ")[0]).join(", ")
+        );
+      return raw;
+    }
+    function bodyOf(e) {
+      let f = reviews[e.uid],
+        open = opened.has(e.uid) || !e.answer,
+        failed = e.answer?.startsWith("Run failed");
+      return `<div class="row agentName">${ic("agent")}<b>AusBank</b></div>
+ <button class="tracebtn" aria-expanded="${open}" onclick="toggleRun('${e.uid}')">${e.answer ? ic("clock2") : '<span class="spin"></span>'}${!e.answer ? "Working…" : failed ? "Run failed" : e.trace.length ? "View work · " + e.trace.length + " steps" : "No recorded steps"} ${ic("down")}</button>
+ ${open ? traceOf(e) : ""}
+ ${e.answer ? `<div class="turn">${esc(formatted(e))}</div><div class="reviewline"><button onclick="reviewRun('${e.uid}')">${ic("rate")}${f ? "Your rating · " + f.score + "/5" : "Rate answer"}</button>${f ? "<small>Feedback saved</small>" : ""}<button ${e.kind === "ask" ? "" : "hidden"} onclick="rerun(\x27${e.uid}\x27)">${ic("again")} Run again</button></div>` : ""}`;
+    }
+    Object.assign(paths, {
+      clock2: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+      rate: "M12 2l3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z",
+      again: "M3 10a9 9 0 1 1 1 7M3 4v6h6",
+    });
+    const lookup = (id) => events.find((e) => e.uid === id);
+    function toggleRun(id) {
+      if (opened.has(id)) opened.delete(id);
+      else opened.add(id);
+      $("run" + id).innerHTML = bodyOf(lookup(id));
+    }
+    function rerun(id) {
+      let e = lookup(id);
+      if (e && c.id === e.cid && e.kind === "ask") send(e.q);
+    }
+    function transcript(e) {
+      if (e.kind === "note")
+        return (
+          '<button class="step" onclick="split(2)">' +
+          ic("tick") +
+          " Saved handoff.md</button>"
+        );
+      return (
+        '<div class="say">' +
+        esc(e.q) +
+        '</div><div id="run' +
+        e.uid +
+        '" class="run">' +
+        bodyOf(e) +
+        "</div>"
+      );
+    }
+    let rating = 0;
+    function score(n) {
+      rating = n;
+      document.querySelectorAll("#stars button").forEach((el, i) => {
+        el.classList.toggle("chosenStar", i < n);
+        el.setAttribute("aria-pressed", i + 1 === n);
+      });
+      $("scorelabel").textContent = [
+        "",
+        "Incorrect",
+        "Needs work",
+        "Partly helpful",
+        "Helpful",
+        "Excellent",
+      ][n];
+      $("saveReview").disabled = !n;
+    }
+    function reviewRun(id) {
+      let e = lookup(id),
+        f = reviews[id] || {};
+      $("reviewBox").innerHTML =
+        `<form onsubmit="event.preventDefault();submitRating('${id}')"><div class="row"><h2 class="grow">How was this answer?</h2>${'<button type="button" aria-label="Cancel" onclick="document.getElementById(\x27reviewBox\x27).close()">' + ic("close") + "</button>"}</div>
+ <p class="sample">${esc(formatted(e))}</p>
+ <div class="row" id="stars">${[1, 2, 3, 4, 5].map((i) => '<button type="button" aria-label="' + i + ' out of 5" onclick="score(' + i + ')">' + ic("rate") + "</button>").join("")}<small id="scorelabel"></small></div>
+ <label>What could be better? <small>Optional</small><textarea id="correction" maxlength="600" placeholder="Suggest a correction or tell us what helped.">${esc(f.text || "")}</textarea></label>
+ <label>Future case summaries<select id="format">${choices.map((x, i) => '<option value="' + i + '" ' + (i === (prefs.format || 0) ? "selected" : "") + ">" + x + "</option>").join("")}</select></label>
+ <p class="mut">Ratings and comments stay on this device. Only your selected format changes future sample summaries.</p>
+ <div class="row">${f.score ? '<button type="button" onclick="forgetReview(\x27' + id + '\x27)">Remove feedback</button>' : ""}<div class="grow"></div><button id="saveReview" class="primary">Save feedback</button></div></form>`;
+      score(f.score || 0);
+      $("reviewBox").showModal();
+    }
+    function submitRating(id) {
+      if (!rating) return;
+      prefs.format = Number($("format").value);
+      reviews[id] = {
+        score: rating,
+        text: $("correction").value.trim(),
+        at: Date.now(),
+        format: prefs.format,
+      };
+      $("reviewBox").close();
+      refresh(lookup(id));
+      draw();
+    }
+    function forgetReview(id) {
+      delete reviews[id];
+      $("reviewBox").close();
+      persist();
+      draw();
+    }
+    function activity() {
+      return (
+        '<div class="scroll reviewlog"><div class="row"><h2 class="grow">Run history</h2><small>' +
+        esc(c.id) +
+        "</small></div>" +
+        (events.some((e) => reviews[e.uid])
+          ? '<button onclick="exportReviews()">Export all reviews ↓</button>'
+          : "") +
+        log()
+          .slice()
+          .reverse()
+          .map((e) => {
+            let f = reviews[e.uid];
+            return e.kind === "note"
+              ? "<p>Saved handoff revision</p>"
+              : '<div class="logentry"><b>' +
+                  esc(e.q) +
+                  "</b>" +
+                  traceOf(e) +
+                  (f
+                    ? '<div class="why"><b>Your rating · ' +
+                      f.score +
+                      "/5</b><br>" +
+                      esc(f.text) +
+                      "</div>"
+                    : "") +
+                  (e.answer
+                    ? '<button onclick="reviewRun(\x27' +
+                      e.uid +
+                      '\x27)">' +
+                      (f ? "Edit feedback" : "Rate answer") +
+                      "</button>"
+                    : "") +
+                  "</div>";
+          })
+          .join("") +
+        (log().length ? "" : "<p>Ask a question to see the work here.</p>") +
+        "</div>"
+      );
+    }
+    function exportReviews() {
+      const data = events
+        .filter((e) => reviews[e.uid])
+        .map((e) => ({
+          run: e.uid,
+          case: e.cid,
+          question: e.q,
+          output: formatted(e),
+          steps: e.trace,
+          review: reviews[e.uid],
+          preferredFormat: choices[reviews[e.uid].format],
+        }));
+      const a = document.createElement("a");
+      a.download = "AusBank-Reviews.json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    async function saveFile() {
+      let ref = s,
+        v = (s.draft ?? doc()).trim();
+      if (!v) {
+        alert("Write a note before saving.");
+        return;
+      }
+      if (v === doc() && notes().length) {
+        s.edit = false;
+        draw();
+        return;
+      }
+      if (await send("/note " + v)) {
+        delete ref.draft;
+        ref.edit = false;
+        draw();
+      }
+    }
+    let cases = [],
+      jobs = [],
+      mailReady = false,
+      lastState = "",
+      generation = 0,
+      sidebar = true;
+    const safeName = (r) => esc(r.name);
+    async function submit(payload) {
+      const token = await (await fetch("/api/client-token")).json();
+      const r = await fetch("/api/threads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-thread-token": token.token,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!r.ok)
+        throw Error("Request declined. Check access, fields and schedule.");
+      return (await r.json()).id;
+    }
+    async function sync() {
+      if (detached) return;
+      const now = ++generation,
+        response = await fetch("/api/threads", { cache: "no-store" });
+      if (!response.ok) throw Error();
+      const payload = await response.json();
+      if (now !== generation || detached) return;
+      $("connection").textContent = "Connected";
+      const key = JSON.stringify(payload);
+      if (lastState === key) return;
+      lastState = key;
+      const old = JSON.stringify([c, c && log()]),
+        focus = document.activeElement,
+        pos = focus.selectionStart;
+      cases = payload.cases;
+      jobs = payload.jobs;
+      mailReady = payload.mailReady;
+      records = payload.threads;
+      sessions = records.map(safeName);
+      events = payload.events;
+      for (const e of events) styles[e.uid] ??= prefs.format || 0;
+      if (screen === "cases") welcome("cases");
+      if (!c) return;
+      idx = records.findIndex((t) => t.id === c.id);
+      c = records[idx];
+      if (!c) {
+        welcome();
+        return;
+      }
+      renderRail();
+      if (old === JSON.stringify([c, log()])) return;
+      const down =
+        $("feed") &&
+        $("feed").scrollTop + $("feed").clientHeight >=
+          $("feed").scrollHeight - 120;
+      draw();
+      const target =
+        focus.id === "q"
+          ? $("q")
+          : focus.matches(".edit")
+            ? document.querySelector(".edit")
+            : null;
+      if (target) {
+        target.focus();
+        target.setSelectionRange(pos, pos);
+      }
+      if (down && $("feed")) $("feed").scrollTop = $("feed").scrollHeight;
+    }
+    function renderRail() {
+      $("rail").classList.toggle("hide", mobile() ? !s.rail : !sidebar);
+      $("rail").innerHTML =
+        `<div class="row"><h3 class="grow">Threads</h3>${btn("search", "Find thread", "pick('Sessions')")}${btn("close", "Hide sidebar", "historyView()")}</div><button class="primary" onclick="newThread()">${ic("plus")} New thread</button><div class="railItems">${records
+          .map((r, i) => {
+            const turns = events.filter((e) => e.cid === r.id),
+              pending = turns.some((e) => !e.answer),
+              latest = turns.at(-1);
+            const state = pending
+              ? "Working"
+              : latest?.answer?.startsWith("Run failed")
+                ? "Failed"
+                : latest?.kind === "handoff"
+                  ? "Handoff received"
+                  : latest
+                    ? "Ready"
+                    : "New";
+            return `<button class="item ${idx === i ? "active" : ""}" onclick="openCase(${i})"><small>${ic("folder")}　${esc(r.caseId || "General support")}</small><b>${sessions[i]}</b><small><span class="${pending ? "spin" : "dot"}"></span> ${state}　·　${turns.length} turns ${jobs.some((j) => j.cid === r.id) ? " · Scheduled" : ""}</small></button>`;
+          })
+          .reverse()
+          .join(
+            "",
+          )}</div><div class="grow"></div><button onclick="toolbox()">${ic("settings")} Thread tools</button><button onclick="transfer()">${ic("arrow")} Hand off</button><a href="/" target="_blank" rel="noopener">Banking desk ↗</a>`;
+    }
+    function historyView() {
+      if (mobile()) s.rail = !s.rail;
+      else sidebar = !sidebar;
+      renderRail();
+    }
+    function form(title, body, save, button = "Continue") {
+      const d = $("manager");
+      d.innerHTML = `<form><div class="row"><h2 class="grow">${title}</h2><button type="button" onclick="$('manager').close()" aria-label="Close">${ic("close")}</button></div>${body}<p role="alert"></p>${save ? '<button class="primary full">' + button + "</button>" : ""}</form>`;
+      if (!d.open) d.showModal();
+      d.querySelector("form").onsubmit = async (e) => {
+        e.preventDefault();
+        const el = e.submitter;
+        if (el) el.disabled = true;
+        try {
+          await save(new FormData(e.target));
+          if (d.contains(e.target)) d.close();
+        } catch (err) {
+          e.target.querySelector("[role=alert]").textContent = err.message;
+          if (el) el.disabled = false;
+        }
+      };
+    }
+    async function createThread(name, caseId, q = "") {
+      const id = await submit({ op: "new", name, caseId });
+      await sync();
+      if (!records.some((r) => r.id === id)) await sync();
+      openCase(records.findIndex((r) => r.id === id));
+      if (q) {
+        s.text = q;
+        await send();
+      }
+    }
+    function newThread() {
+      form(
+        "New thread",
+        `<label>Thread name<input name="name" required maxlength="70" placeholder="e.g. Settlement review"></label><label>Case<select name="caseId"><option value="">General support</option>${cases.map((r) => '<option value="' + esc(r.id) + '">' + esc(r.title) + "</option>").join("")}</select></label><p>Each thread keeps its own chat, files, schedule and mailbox permission.</p>`,
+        (f) => createThread(f.get("name"), f.get("caseId")),
+        "Create thread",
+      );
+    }
+    function transfer(file) {
+      if (records.length < 2)
+        return form(
+          "One more thread needed",
+          '<p>Create another thread to receive this handoff.</p><button type="button" class="primary" onclick="newThread()">New thread</button>',
+        );
+      const source = c,
+        preview =
+          s.draft ||
+          notes().at(-1)?.q.slice(6) ||
+          log()
+            .filter((e) => e.answer && e.kind === "ask")
+            .at(-1)?.answer ||
+          doc();
+      form(
+        file ? "Share read-only file" : "Hand off to a thread",
+        `<label>Send to<select name="to">${records
+          .filter((r) => r.id !== source.id)
+          .map(
+            (r) =>
+              '<option value="' +
+              r.id +
+              '">' +
+              safeName(r) +
+              " · " +
+              esc(r.caseId || "General") +
+              "</option>",
+          )
+          .join(
+            "",
+          )}</select></label>${file ? "<p>" + esc(file.title) + "</p><pre>" + esc(file.body) + "</pre>" : '<label>Review the note<textarea name="note" required maxlength="4000">' + esc(preview.slice(0, 4000)) + "</textarea></label>"}<p>Only this ${file ? "file" : "note and source label"} goes to the selected thread. Permissions stay separate.</p>`,
+        async (f) => {
+          const to = f.get("to");
+          await submit(
+            file
+              ? { op: "share", file: file.id, id: source.id, to }
+              : { op: "handoff", id: source.id, to, note: f.get("note") },
+          );
+          await sync();
+          openCase(records.findIndex((r) => r.id === to));
+        },
+        file ? "Share file" : "Confirm handoff",
+      );
+    }
+    async function changeTool(data) {
+      try {
+        await submit({ ...data, id: c.id });
+        await sync();
+        toolbox();
+      } catch (err) {
+        $("manager").querySelector("[role=alert]").textContent = err.message;
+      }
+    }
+    function schedule(cron = "0 9 * * 1-5") {
+      const key = c.id;
+      form(
+        "Schedule work",
+        `<label>Task<select name="task">${c.caseId ? '<option value="check">Check case evidence</option>' : ""}<option value="report">Create a private report</option></select></label><label>Five-field cron · UTC<input name="cron" value="${esc(cron)}" required></label><p>Default runs at 09:00 UTC on weekdays. Runs while the server is online. No shell commands or outgoing mail.</p>`,
+        async (f) => {
+          await submit({
+            op: "schedule",
+            id: key,
+            cron: f.get("cron"),
+            task: f.get("task"),
+          });
+          await sync();
+          draw();
+        },
+        "Enable schedule",
+      );
+    }
+    function downloadFile(i) {
+      const f = c.files[i],
+        a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([f.body], { type: "text/markdown" }),
+      );
+      a.download = f.title;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function toolbox() {
+      const j = jobs.find((x) => x.cid === c.id);
+      form(
+        "Thread tools",
+        `<p>${safeName(c)} · ${esc(c.caseId || "General")}</p>
+ <div class="toolgrid">${[
+   ["/docs", "Check documents"],
+   ["/report", "Create report"],
+   ["/files", "Read files"],
+   ["/risk", "Assess risk"],
+   ["/auto", "Run checks"],
+   ["/handoff", "Draft handoff"],
+ ]
+   .map(
+     ([q, label]) =>
+       `<button type="button" onclick="$('manager').close();program(0);send('${q}')">${label}</button>`,
+   )
+   .join("")}</div>
+ <h3>Files</h3>${c.files.map((f, i) => `<div class="row"><button type="button" onclick="downloadFile(${i})">${esc(f.title)} ↓</button>${f.cid === c.id ? `<button type="button" onclick="transfer(c.files[${i}])">Share</button>` : "<small>Read only</small>"}</div>`).join("") || "<small>No files yet</small>"}
+ <h3>Schedule</h3>${j ? `<p>${j.task} · ${esc(j.cron)} UTC<br>Next run · ${new Date(j.due).toLocaleString()}</p><button type="button" onclick="changeTool({op:'cancel',job:'${j.id}'})">Cancel schedule</button>` : '<button type="button" onclick="schedule()">Add schedule</button>'}
+ <h3>Email access</h3><small>${mailReady ? "Latest five subject lines only. Results remain in this thread." : "Off · A dedicated test mailbox must be configured on the server."}</small>
+ ${mailReady || c.mail ? `<button type="button" onclick="changeTool({op:'mail',allow:${!c.mail}})">${c.mail ? "Revoke access" : "Allow this thread to read subjects"}</button>` : ""}
+ ${c.mail ? "<button type=\"button\" onclick=\"document.getElementById('manager').close();send('/mail')\">Check inbox</button>" : ""}
+ <h3>Permissions</h3><small>No payments, outbound email, sign-off, arbitrary commands or changes to core tools.</small>`,
+      );
+    }
+    async function send(cmd) {
+      const ref = s,
+        id = c.id,
+        q = cmd || s.text.trim();
+      if (!q) return false;
+      if (!cmd) {
+        stopVoice();
+        if (/^\/(cron|schedule)\b/i.test(q) || /^schedule\b/i.test(q)) {
+          schedule(q.match(/[\d*][\d* ,\/-]*$/)?.[0] || undefined);
+          return true;
+        }
+        if (/^\/transfer|^hand off to/i.test(q)) {
+          transfer();
+          return true;
+        }
+        if (/^\/tools$/i.test(q)) {
+          toolbox();
+          return true;
+        }
+        ref.text = "";
+        if ($("q")) $("q").value = "";
+        if (
+          !/^(read|check|show|search) (the |my )?(docs|documents|files|shared files|email|mail|inbox)/i.test(
+            q,
+          ) &&
+          !/^\/(mail|docs|files|report|records|ask|investigate|diagnose|auto|redact|handoff|risk)\b/i.test(
+            q,
+          ) &&
+          adapt(q)
+        )
+          return true;
+      }
+      try {
+        await submit(
+          q.startsWith("/note ")
+            ? { op: "save", id, body: q.slice(6) }
+            : { op: "ask", id, q },
+        );
+        await sync();
+        if (s === ref && $("feed"))
+          $("feed").scrollTop = $("feed").scrollHeight;
+        return true;
+      } catch {
+        if (!cmd) ref.text = q;
+        notice = "Message could not be submitted. Check the server and retry.";
+        draw();
+        return false;
+      }
+    }
+    async function poll() {
+      try {
+        await sync();
+      } catch {
+        $("connection").textContent = "Reconnecting…";
+      }
+      setTimeout(poll, 900);
+    }
+
+    function pick(t) {
+      $("label").textContent = t;
+      $("find").value = "";
+      $("find").placeholder =
+        t === "Sessions" ? "Find a session…" : "Search commands and programs…";
+      let items = names.map((n, i) => [
+        keys[i],
+        n,
+        () => (t === "Split" ? split(i) : program(i)),
+        t === "Split" ? "Split" : "Focus",
+      ]);
+      let sessionsList = records.map((r, i) => [
+        "server",
+        sessions[i],
+        () => {
+          select(i);
+          s.rail = false;
+          draw();
+        },
+        r.id,
+      ]);
+      let actions = [
+        ["bank", "Choose transaction records", () => split(1), "Ledger"],
+        [
+          "file",
+          "Read current handoff",
+          () => {
+            program(0);
+            send("/handoff");
+          },
+          "/handoff",
+        ],
+        [
+          "agent",
+          "Check next step",
+          () => {
+            program(0);
+            send("/next");
+          },
+          "/next",
+        ],
+        [
+          "edit",
+          "Edit handoff.md",
+          () => {
+            s.edit = true;
+            split(2);
+          },
+          "Files",
+        ],
+      ];
+      options =
+        t === "Resume session"
+          ? records.map((r, i) => [
+              "server",
+              sessions[i],
+              () => {
+                select(i);
+                resume();
+              },
+              r.id,
+            ])
+          : t === "Sessions"
+            ? [
+                ...sessionsList,
+                ["back", "Detach workspace", detach, "Disconnect"],
+              ]
+            : t === "Actions"
+              ? actions
+              : t === "Commands"
+                ? [
+                    ["stack", "Restore tiled workspace", tile, "⌘ 0"],
+                    ["panel", "Toggle session history", historyView, "⌘ B"],
+                    ...items,
+                    ...sessionsList,
+                    ...actions,
+                    ["back", "Detach workspace", detach, "Disconnect"],
+                  ]
+                : [...items, ["stack", "Restore tiled workspace", tile, "⌘ 0"]];
+      filter();
+      $("menu").showModal();
+      $("find").focus();
+    }
+    function filter() {
+      $("entries").innerHTML =
+        options
+          .map(([k, n, f, a], i) =>
+            (n + a).toLowerCase().includes($("find").value.toLowerCase())
+              ? `<button class="entry" onclick="$('menu').close();options[${i}][2]()">${ic(k)}${n}<span class="grow"></span><small>${a}</small></button>`
+              : "",
+          )
+          .join("") || "<small>No matching programs or sessions</small>";
+    }
+    $("find").onkeydown = (e) => {
+      if (e.key === "Enter") $("entries").querySelector("button")?.click();
+    };
+    $("menu").oncancel = (e) => {
+      if (detached) {
+        e.preventDefault();
+        resume();
+      }
+    };
+    $("menu").onclose = () => {
+      if (detached && !$("menu").open) resume();
+    };
+    document.onkeydown = (e) => {
+      if ($("manager").open || detached || screen || $("reviewBox").open)
+        return;
+      if (!e.metaKey && !e.ctrlKey) return;
+      let k = e.key.toLowerCase();
+      if (!["b", "k", "0"].includes(k)) return;
+      e.preventDefault();
+      $("menu").close();
+      if (k === "b") historyView();
+      else if (k === "0") tile();
+      else pick("Commands");
+    };
+    matchMedia("(max-width:900px)").onchange = draw;
+    welcome();
+    poll();
+  </script>
+</html>

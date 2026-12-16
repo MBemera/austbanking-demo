@@ -421,6 +421,7 @@ export function App() {
           AusBank
         </b>
         <nav>
+          <button onClick={() => window.location.assign("/threads.html")}>Threads</button>
           <button aria-current={page === "Cases" && mobile !== "Review" ? "page" : undefined}
             onClick={() => navigate("Cases")}>
             <Inbox size={17} /> Cases

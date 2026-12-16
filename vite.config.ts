@@ -19,6 +19,7 @@ export default defineConfig({
         "*.{crt,pem,key}",
         "**/.git/**",
         "**/secrets/**",
+        "**/.run/**",
         "**/data/**",
         "**/logs/**",
         "**/knowledge/**"

@@ -24,6 +24,7 @@ for (const skippedCase of caseLoad.skipped) {
 }
 
 const app = createHttpApp({ clientTokenService, database, settings });
+const stopThreads = app.locals.startThreads();
 const server = http.createServer(app);
 
 server.on("error", (error) => logger.error("HTTP server error", { errorMessage: error.message }));
@@ -47,6 +48,7 @@ function shutDown(signal: string): void {
   }
 
   isShuttingDown = true;
+  stopThreads();
   logger.info("Shutting down", { signal });
 
   server.close(() => {

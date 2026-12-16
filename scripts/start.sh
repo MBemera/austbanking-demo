@@ -27,5 +27,5 @@ echo $! > "${RUN_DIR}/web.pid"
 
 echo
 echo "API server  -> http://127.0.0.1:8787   (diagnostic log: logs/server.log)"
-echo "Web app     -> http://127.0.0.1:5173    (logs: logs/web.log)"
+echo "Web app     -> http://127.0.0.1:5173/threads.html    (logs: logs/web.log)"
 echo "Stop both   -> scripts/stop.sh  (or npm run stop)"

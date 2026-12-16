@@ -7,6 +7,10 @@ questions, works through sample cases, shows the evidence behind each answer,
 hides sensitive text, and keeps an audit trail. It uses only synthetic data.
 It never moves money, changes customer accounts, or touches real customer data. Operators can edit demo documents, track controls and record review decisions.
 
+## Persistent threads
+
+After installing dependencies and configuring the local settings below, run `bash scripts/threads.sh` and open [Threads](http://127.0.0.1:5173/threads.html). The [thread guide](harness/README.md) covers the pinned RadSim runtime, tmux, shared documents, read-only email, scheduling, handoffs and operator permissions. The regular banking desk remains available at the root URL.
+
 ## Working a case
 
 The queue, agent and review open together on desktops at least 1220 pixels wide. Use Back to chat to focus on the conversation. Narrower displays start in chat and keep review one click away.
